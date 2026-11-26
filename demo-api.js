@@ -3,7 +3,7 @@
    Data lives in this browser's localStorage; nothing is sent anywhere. The real site uses server.js. */
 (function () {
   'use strict';
-  const KEY = 'depilaser-demo-v12', STEP = 15;
+  const KEY = 'depilaser-demo-v13', STEP = 15;
   let mem = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return mem; } };
   const save = db => { mem = db; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
@@ -28,6 +28,7 @@
     name: 'Depilaser', tagline: 'Depilación láser médica con láser diodo. Piel suave, sin jalones. Reserva en un minuto.',
     about: 'Depilación láser médica en Santa Cruz. Cada visita empieza con una breve consulta, y cada cabina se limpia entre clientes.',
     phone: '+591 600 35789', email: '', address: 'Av. Alemana y 2do Anillo, Santa Cruz', cur: 'Bs', promos: [{ id: 1, name: 'Black Friday', name_en: 'Black Friday', starts: '2026-11-05', ends: '2026-11-29' }], waAlertTo: '+591 70000000', waCmb: [], booths: 3, cancelHours: 24, leadHours: 2, windowDays: 60,
+    rewards: { per10: 1, classes: [{ key: 'gold', min: 0, mult: 1 }, { key: 'platinum', min: 2500, mult: 1.25 }, { key: 'diamond', min: 4500, mult: 1.5 }] },
     hours: { 0: null, 1: ['09:00', '19:00'], 2: ['09:00', '19:00'], 3: ['09:00', '19:00'], 4: ['09:00', '19:00'], 5: ['09:00', '19:00'], 6: ['09:00', '15:00'] }
   };
   const TREATS = [
@@ -46,8 +47,22 @@
     ['Piernas completas', 'Depilación láser por zona', 'Muslos, rodillas y pantorrillas, por delante y por detrás.', 60, 10, 0, 2, 'Full legs', 'Laser hair removal by area', 'Thighs, knees and calves, front and back.'],
   ];
 
+  const REWARDS = [
+    ['Sesión extra de zona pequeña', 'Extra small-area session', 'En un horario libre: axilas, bozo, mentón y similares.', 'In a free slot: underarms, upper lip, chin and similar.', 110],
+    ['Sesión extra de zona mediana', 'Extra medium-area session', 'En un horario libre: rostro, brazos, bikini y similares.', 'In a free slot: face, arms, bikini and similar.', 220],
+    ['Sesión de zona pequeña para una amiga', 'Small-area session for a friend', 'Regala una sesión a alguien que aún no es clienta.', 'Give a session to someone who isn’t a client yet.', 110],
+    ['Control de piel con la especialista (15 min)', 'Skin check with the specialist (15 min)', '', '', 150],
+    ['Horario de sábado prioritario por un mes', 'Priority Saturday slot for a month', '', '', 200],
+    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Para socias con membresía.', 'For members.', 250],
+    ['Bolso o botella Depilaser', 'Depilaser tote bag or water bottle', '', '', 250],
+    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Para socias con membresía.', 'For members.', 500],
+    ['Kit de cuidado: gel calmante y FPS 50', 'After-care kit: soothing gel and SPF 50', '', '', 400],
+    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Para socias con membresía.', 'For members.', 600],
+    ['20% de descuento en un paquete para un familiar', '20% off a package for a family member', '', '', 350],
+  ];
   async function seed() {
-    const now = Date.now(), db = { settings: { ...DEFAULTS }, treatments: [], users: [], bookings: [], blocks: [], pkgs: [], me: null, n: 100 };
+    const now = Date.now(), db = { settings: { ...DEFAULTS }, treatments: [], users: [], bookings: [], blocks: [], pkgs: [], points: [], rewards: [], me: null, n: 100 };
+    REWARDS.forEach((r, i) => db.rewards.push({ id: ++db.n, name: r[0], name_en: r[1], description: r[2], description_en: r[3], points: r[4], active: 1, sort: i }));
     TREATS.forEach((t, i) => db.treatments.push({ id: i + 1, name: t[0], category: t[1], description: t[2], mins: t[3], buffer: t[4], price: t[5], max_parallel: t[6], name_en: t[7], category_en: t[8], description_en: t[9], sessions: +(t[0].match(/(\d+)\s*sesiones/i) || [0, 1])[1], active: 1, sort: i }));
     const mk = async (role, name, email, phone, pw, extra = {}) => { const salt = rid(); const u = { id: ++db.n, role, name, email, phone, notes: '', salt, password_hash: pw ? await hash(pw, salt) : null, must_change: 0, created_at: now - 864e5 * 20, last_login: null, ...extra }; db.users.push(u); return u; };
     await mk('admin', 'Administración', 'admin@depilaser.demo', '', 'demo1234');
@@ -75,7 +90,17 @@
     db.pkgs.push(pk);
     [-84, -56, -28].forEach((off, k) => { const day = addDays(todayKey(), off), end = 600 + ceilStep(bk.mins + bk.buffer);
       db.bookings.push({ id: ++db.n, client_id: lu.id, day, start: 600, end, status: 'done', notes: '', price: k ? 0 : bk.price, created_at: now + off * 864e5 - 864e5 * 7, created_by: 'client', items: [{ id: ++db.n, treatment_id: bk.id, name: bk.name, start: 600, end, price: k ? 0 : bk.price, package_id: pk.id, session_no: k + 1 }] }); });
-    pk.used = 3;
+    pk.used = 3; pk.origin_booking = db.bookings.find(b => b.client_id === lu.id && b.price > 0).id; // paid on its first visit, like a package booked online
+    const adm = db.users.find(u => u.role === 'admin'), rec = db.users.find(u => u.role === 'desk'), at = d => now + d * 864e5;
+    // Lucía: points for paying her package on the first visit, and one small reward redeemed at the front desk.
+    db.points.push({ id: ++db.n, client_id: lu.id, delta: 75, kind: 'visit', label: bk.name, booking_id: db.bookings.find(b => b.client_id === lu.id && b.price > 0).id, by_user: adm.id, by_name: adm.name, by_role: 'admin', created_at: at(-84) });
+    db.points.push({ id: ++db.n, client_id: lu.id, delta: 25, kind: 'adjust', label: 'Points added', note: 'Bono de bienvenida por crear su cuenta', by_user: adm.id, by_name: adm.name, by_role: 'admin', created_at: at(-80) });
+    // María: two packages sold at the clinic (Bs 2.950 in the last year: Platinum), one reward already redeemed.
+    const ma = c[0], t30 = db.treatments.find(t => t.name.startsWith('30 sesiones')), tf = db.treatments.find(t => t.name.startsWith('Rostro ·')), tl = db.treatments.find(t => t.name.startsWith('Piernas ·'));
+    [[t30, -150], [tf, -60], [tl, -20]].forEach(([t, d], k) => { const p = { id: ++db.n, client_id: ma.id, treatment_id: t.id, name: t.name, total: t.sessions, used: k ? 1 : 6, price: t.price, status: 'active', created_at: at(d) }; db.pkgs.push(p);
+      db.points.push({ id: ++db.n, client_id: ma.id, delta: Math.floor(t.price / 10), kind: 'package', label: t.name, package_id: p.id, by_user: adm.id, by_name: adm.name, by_role: 'admin', created_at: at(d) }); });
+    const kit = db.rewards.find(r => r.points === 150);
+    db.points.push({ id: ++db.n, client_id: ma.id, delta: -kit.points, kind: 'redeem', label: kit.name, note: 'Control antes de su próxima sesión', reward_id: kit.id, by_user: rec.id, by_name: rec.name, by_role: 'desk', created_at: at(-12) });
     for (let d = 2; d <= 9; d++) { const day = addDays(todayKey(), d); if (!db.settings.hours[dow(day)]) continue; try { book(db, lu.id, [bk], day, 660, 'Cuarta sesión', 'client', false); break; } catch (e) {} }
     const lunch = addDays(todayKey(), 1); if (db.settings.hours[dow(lunch)]) db.blocks.push({ id: ++db.n, day: lunch, start: 780, end: 840, capacity: 2, reason: 'Almuerzo de Andrea (cabina 3)', kind: 'break', cabins: '[3]', by_name: 'Administración', created_at: Date.now() });
     save(db); return db;
@@ -181,8 +206,10 @@
   const openPackage = (db, cid, tid) => (db.pkgs || (db.pkgs = [])).filter(p => p.client_id === cid && p.treatment_id === tid && p.status === 'active').find(p => p.used + pendingOf(db, p.id) < p.total);
   const pkgsOf = (db, cid) => (db.pkgs || []).filter(p => p.client_id === cid).sort((a, b) => (b.status === 'active') - (a.status === 'active') || b.id - a.id).map(p => ({ ...p, pending: pendingOf(db, p.id) }));
   const withPkg = (db, b) => ({ ...b, items: b.items.map(i => i.package_id ? { ...i, pkg_total: (db.pkgs || []).find(p => p.id === i.package_id)?.total } : i) });
-  function setStatus(db, b, status) {
-    if (!b || b.status === status) return; const was = b.status; b.status = status; const d = (status === 'done') - (was === 'done');
+  function setStatus(db, b, status, by) {
+    if (!b || b.status === status) return; const was = b.status;
+    if (status === 'done') visitPts(db, b, by); else if (was === 'done') reverseFor(db, 'booking_id', b.id, by, 'Visit marked as not done');
+    b.status = status; const d = (status === 'done') - (was === 'done');
     for (const i of b.items.filter(i => i.package_id)) {
       const p = (db.pkgs || []).find(p => p.id === i.package_id); if (!p) continue;
       if (d && p.status !== 'cancelled') { p.used = Math.max(0, Math.min(p.total, p.used + d)); p.status = p.used >= p.total ? 'completed' : 'active'; }
@@ -194,6 +221,31 @@
   const pub = u => u && { id: u.id, role: u.role, name: u.name, email: u.email, phone: u.phone, wa_optin: u.wa_optin !== 0, must_change: !!u.must_change };
   const byPhone = (db, phone, except = 0) => { const k = waNorm(phone); return k ? db.users.filter(u => u.role === 'client' && u.id !== except && waNorm(u.phone) === k).sort((a, b) => !!b.password_hash - !!a.password_hash)[0] : null; };
   const clientsOnly = db => db.users.filter(u => u.role === 'client').sort((a, b) => a.name.localeCompare(b.name));
+
+  // ---- rewards (same rules as server.js): a ledger of point movements, never edited; mistakes are undone with a reversing row
+  const rwRules = db => { const r = db.settings.rewards || DEFAULTS.rewards; return { per10: +r.per10 || 0, classes: [...r.classes].sort((a, b) => a.min - b.min) }; };
+  const balanceOf = (db, cid) => (db.points || []).filter(p => p.client_id === cid).reduce((a, p) => a + p.delta, 0);
+  function spendOf(db, cid, except = 0) {
+    const since = addDays(todayKey(), -365), cut = Date.now() - 365 * 864e5;
+    return db.bookings.filter(b => b.client_id === cid && b.status === 'done' && b.day >= since && b.id !== except).reduce((a, b) => a + (+b.price || 0), 0)
+      + (db.pkgs || []).filter(p => p.client_id === cid && !p.origin_booking && p.status !== 'cancelled' && p.created_at >= cut).reduce((a, p) => a + (+p.price || 0), 0);
+  }
+  const classFor = (db, spend) => { const cl = rwRules(db).classes; return cl.filter(c => spend >= c.min).at(-1) || cl[0]; };
+  function ptsSummary(db, cid) { const rs = rwRules(db), spend = spendOf(db, cid), cls = classFor(db, spend), nx = rs.classes.find(c => c.min > spend); return { balance: balanceOf(db, cid), spend, class: cls, next: nx ? { ...nx, remaining: nx.min - spend } : null, per10: rs.per10, classes: rs.classes }; }
+  const isRev = (db, id) => (db.points || []).some(r => r.reverses === id);
+  const histOf = (db, cid, n = 100) => (db.points || []).filter(p => p.client_id === cid).sort((a, b) => b.id - a.id).slice(0, n).map(p => ({ ...p, reversed: isRev(db, p.id) ? 1 : null }));
+  const addPts = (db, cid, delta, kind, f = {}) => { const r = { id: ++db.n, client_id: cid, delta, kind, label: f.label || '', note: f.note || '', booking_id: f.booking_id ?? null, package_id: f.package_id ?? null, reward_id: f.reward_id ?? null, reverses: f.reverses ?? null, by_user: f.by?.id ?? null, by_name: f.by?.name || '', by_role: f.by?.role || '', created_at: Date.now() }; (db.points = db.points || []).push(r); return r.id; };
+  const earned = (db, cid, amount, except) => Math.floor((amount / 10) * rwRules(db).per10 * classFor(db, spendOf(db, cid, except)).mult);
+  function visitPts(db, b, by) {
+    if (!(b.price > 0) || (db.points || []).some(p => p.booking_id === b.id && p.kind === 'visit' && !isRev(db, p.id))) return;
+    const n = earned(db, b.client_id, b.price, b.id); if (n > 0) addPts(db, b.client_id, n, 'visit', { label: b.items.map(i => i.name).join(', '), booking_id: b.id, by });
+  }
+  function reverseFor(db, col, id, by, note) {
+    for (const r of (db.points || []).filter(p => p[col] === id && ['visit', 'package'].includes(p.kind) && !p.reverses && !isRev(db, p.id)))
+      addPts(db, r.client_id, -r.delta, 'reversal', { label: r.label, note, booking_id: r.booking_id, package_id: r.package_id, reverses: r.id, by });
+  }
+  const byOf = u => u && { id: u.id, name: u.name, role: u.role };
+  const activeRewards = db => (db.rewards || []).filter(r => r.active).sort((a, b) => a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active }));
 
   // ---------- routes ----------
   async function handle(method, path, q, body) {
@@ -267,6 +319,44 @@
       me.salt = rid(); me.password_hash = await hash(String(body.next), me.salt); me.must_change = 0; return done({ ok: true });
     }
 
+    // ---- rewards
+    if (R('GET', /^my\/points$/)) { need(); return { ...ptsSummary(db, me.id), history: histOf(db, me.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: activeRewards(db) }; }
+    if (R('GET', /^staff\/points\/\d+$/)) { need('staff'); const c = db.users.find(u => u.id === id && u.role === 'client'); if (!c) throw bad('Choose a client.'); return { client: { id: c.id, name: c.name, phone: c.phone }, ...ptsSummary(db, c.id), history: histOf(db, c.id), rewards: activeRewards(db) }; }
+    if (R('POST', /^staff\/points\/redeem$/)) {
+      need('staff'); const cid = +body.client, r = (db.rewards || []).find(x => x.id === +body.reward && x.active);
+      if (!db.users.some(u => u.id === cid && u.role === 'client')) throw bad('Choose a client.'); if (!r) throw bad('Choose a reward.');
+      const bal = balanceOf(db, cid); if (bal < r.points) throw bad(`Not enough points: this reward needs ${r.points} and the client has ${bal}.`);
+      const pid = addPts(db, cid, -r.points, 'redeem', { label: r.name, note: str(body.note, 300), reward_id: r.id, by: byOf(me) }); return done({ id: pid, balance: balanceOf(db, cid) });
+    }
+    if (R('POST', /^staff\/points\/\d+\/undo$/)) {
+      need('staff'); const r = (db.points || []).find(x => x.id === id && x.kind === 'redeem'); if (!r) throw bad('That redemption no longer exists.');
+      if (isRev(db, r.id)) throw bad('That redemption was already undone.');
+      if (me.role === 'desk' && (r.by_user !== me.id || new Date(r.created_at).toDateString() !== new Date().toDateString())) throw bad('The front desk can only undo its own redemptions, on the same day. Ask the admin.', 403);
+      addPts(db, r.client_id, -r.delta, 'reversal', { label: r.label, note: str(body.note, 300) || 'Redemption undone', reward_id: r.reward_id, reverses: r.id, by: byOf(me) }); return done({ ok: true, balance: balanceOf(db, r.client_id) });
+    }
+    if (R('POST', /^admin\/points\/adjust$/)) {
+      need('admin'); const cid = +body.client, delta = Math.round(+body.delta), note = str(body.note, 300);
+      if (!db.users.some(u => u.id === cid && u.role === 'client')) throw bad('Choose a client.'); if (!delta || Math.abs(delta) > 100000) throw bad('Enter the points to add or take off.');
+      if (note.length < 3) throw bad('Write a note explaining the change. It’s required.'); if (balanceOf(db, cid) + delta < 0) throw bad('That would leave the client with fewer than 0 points.');
+      addPts(db, cid, delta, 'adjust', { label: delta > 0 ? 'Points added' : 'Points taken off', note, by: byOf(me) }); return done({ ok: true, balance: balanceOf(db, cid) });
+    }
+    if (R('GET', /^admin\/points\/log$/)) { need('admin'); return { log: [...(db.points || [])].sort((a, b) => b.id - a.id).slice(0, 300).map(p => ({ ...p, client_name: db.users.find(u => u.id === p.client_id)?.name || '—', reversed: isRev(db, p.id) ? 1 : null })) }; }
+    if (R('GET', /^admin\/rewards$/)) { need('admin'); return { rewards: [...(db.rewards || [])].sort((a, b) => b.active - a.active || a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active, used: (db.points || []).filter(p => p.reward_id === r.id && p.kind === 'redeem').length })), rules: rwRules(db) }; }
+    if (R('POST', /^admin\/rewards$/) || R('PUT', /^admin\/rewards\/\d+$/)) {
+      need('admin'); const r = { name: str(body.name, 80), name_en: str(body.name_en, 80), description: str(body.description, 300), description_en: str(body.description_en, 300), points: Math.round(+body.points), active: body.active === false ? 0 : 1, sort: Math.round(+body.sort || 0) };
+      if (!r.name) throw bad('Name the reward.'); if (!(r.points >= 1 && r.points <= 100000)) throw bad('A reward costs between 1 and 100000 points.');
+      if (method === 'POST') { const n = { id: ++db.n, ...r }; (db.rewards = db.rewards || []).push(n); return done({ id: n.id }); }
+      Object.assign((db.rewards || []).find(x => x.id === id) || {}, r); return done({ ok: true });
+    }
+    if (R('DELETE', /^admin\/rewards\/\d+$/)) { need('admin'); const used = (db.points || []).some(p => p.reward_id === id && p.kind === 'redeem'); if (used) { const r = db.rewards.find(x => x.id === id); if (r) r.active = 0; } else db.rewards = (db.rewards || []).filter(x => x.id !== id); return done({ ok: true, hidden: used }); }
+    if (R('PUT', /^admin\/rewards-rules$/)) {
+      need('admin'); const per10 = +body.per10, cl = body.classes, cur = rwRules(db);
+      if (!(per10 >= 0 && per10 <= 100)) throw bad('Points per Bs 10 must be between 0 and 100.'); if (!Array.isArray(cl) || cl.length !== cur.classes.length) throw bad('Fill in every class.');
+      const classes = cur.classes.map((c, i) => ({ key: c.key, min: i ? Math.round(+cl[i].min) : 0, mult: +cl[i].mult }));
+      if (classes.some(c => !(c.min >= 0) || !(c.mult >= 1 && c.mult <= 5))) throw bad('Each class needs a spend of 0 or more and a multiplier from 1 to 5.');
+      if (classes.some((c, i) => i && c.min <= classes[i - 1].min)) throw bad('Each class must need more spend than the one before.');
+      db.settings.rewards = { per10, classes }; return done({ ok: true });
+    }
     if (R('GET', /^admin\/day$/)) {
       need('staff'); const day = String(q.get('day')); if (!validDay(day)) throw bad('Pick a valid date.');
       const st = dayState(db, day), timeline = [];
@@ -280,9 +370,9 @@
       const day = String(body.day), start = +body.start; if (!validDay(day) || !(start >= 0 && start < 1440 && start % STEP === 0)) throw bad('Pick a valid time.');
       const bid = book(db, +body.client, treatsFrom(db, body.items, true), day, start, str(body.notes, 1000), admin ? 'staff' : 'desk', admin && !!body.force); waBooked(db, db.bookings.find(x => x.id === bid), !!body.wa); return done({ id: bid });
     }
-    if (R('PATCH', /^admin\/bookings\/\d+$/)) { need('admin'); if (!['booked', 'done', 'no-show', 'cancelled'].includes(body.status)) throw bad('Unknown status.'); const b = db.bookings.find(x => x.id === id); setStatus(db, b, body.status); return done({ ok: true }); }
+    if (R('PATCH', /^admin\/bookings\/\d+$/)) { need('admin'); if (!['booked', 'done', 'no-show', 'cancelled'].includes(body.status)) throw bad('Unknown status.'); const b = db.bookings.find(x => x.id === id); setStatus(db, b, body.status, byOf(me)); return done({ ok: true }); }
 
-    if (R('GET', /^desk\/clients$/)) { need('staff'); return { clients: clientsOnly(db).map(u => ({ id: u.id, name: u.name, phone: u.phone })) }; }
+    if (R('GET', /^desk\/clients$/)) { need('staff'); return { clients: clientsOnly(db).map(u => ({ id: u.id, name: u.name, phone: u.phone, points: balanceOf(db, u.id), class: classFor(db, spendOf(db, u.id)).key })) }; }
     if (R('POST', /^desk\/clients$/)) {
       need('staff'); const name = str(body.name, 100), phone = str(body.phone, 40), email = str(body.email).toLowerCase() || null;
       if (!name) throw bad('Enter a name.'); if (!phone) throw bad('Add a phone number for the walk-in client.');
@@ -303,10 +393,11 @@
       const temp = tempPw(); u.salt = rid(); u.password_hash = await hash(temp, u.salt); u.must_change = 1; return done({ temp });
     }
     if (R('DELETE', /^admin\/staff\/\d+$/)) { need('admin'); db.users = db.users.filter(u => !(u.id === id && u.role === 'desk')); return done({ ok: true }); }
-    if (R('GET', /^admin\/clients$/)) { need('admin'); return { clients: clientsOnly(db).map(u => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, notes: u.notes, created_at: u.created_at, last_login: u.last_login, must_change: u.must_change, has_password: u.password_hash ? 1 : 0, bookings: sorted(db.bookings.filter(b => b.client_id === u.id).map(b => withPkg(db, withClient(db, b)))), packages: pkgsOf(db, u.id) })) }; }
+    if (R('GET', /^admin\/clients$/)) { need('admin'); return { clients: clientsOnly(db).map(u => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, notes: u.notes, created_at: u.created_at, last_login: u.last_login, must_change: u.must_change, has_password: u.password_hash ? 1 : 0, bookings: sorted(db.bookings.filter(b => b.client_id === u.id).map(b => withPkg(db, withClient(db, b)))), packages: pkgsOf(db, u.id), points: balanceOf(db, u.id), class: classFor(db, spendOf(db, u.id)).key })) }; }
     if (R('POST', /^admin\/clients\/\d+\/packages$/)) { need('admin'); const t = db.treatments.find(x => x.id === +body.treatment_id); if (!t || !(t.sessions > 1)) throw bad('Choose a package treatment.'); if (!db.users.some(u => u.id === id && u.role === 'client')) throw bad('Choose a client.');
-      const p = { id: ++db.n, client_id: id, treatment_id: t.id, name: t.name, total: t.sessions, used: Math.max(0, Math.min(t.sessions, Math.round(+body.used || 0))), price: t.price, status: 'active', created_at: Date.now() }; (db.pkgs = db.pkgs || []).push(p); return done({ id: p.id }); }
-    if (R('PATCH', /^admin\/packages\/\d+$/)) { need('admin'); const p = (db.pkgs || []).find(x => x.id === id); if (!p) throw bad('That package no longer exists.'); if (body.status === 'cancelled') { p.status = 'cancelled'; return done({ ok: true }); }
+      const n = earned(db, id, t.price), p = { id: ++db.n, client_id: id, treatment_id: t.id, name: t.name, total: t.sessions, used: Math.max(0, Math.min(t.sessions, Math.round(+body.used || 0))), price: t.price, status: 'active', created_at: Date.now() }; (db.pkgs = db.pkgs || []).push(p);
+      if (n > 0 && body.points !== false) addPts(db, id, n, 'package', { label: t.name, package_id: p.id, by: byOf(me) }); return done({ id: p.id }); }
+    if (R('PATCH', /^admin\/packages\/\d+$/)) { need('admin'); const p = (db.pkgs || []).find(x => x.id === id); if (!p) throw bad('That package no longer exists.'); if (body.status === 'cancelled') { p.status = 'cancelled'; reverseFor(db, 'package_id', p.id, byOf(me), 'Package cancelled'); return done({ ok: true }); }
       p.used = Math.max(0, Math.min(p.total, Math.round(+body.used))); p.status = p.used >= p.total ? 'completed' : 'active'; return done({ ok: true }); }
     if (R('POST', /^admin\/clients$/)) {
       need('admin'); const name = str(body.name, 100), email = str(body.email).toLowerCase() || null;
@@ -394,7 +485,7 @@
   addEventListener('DOMContentLoaded', () => {
     const chip = document.createElement('div');
     chip.className = 'demo-chip'; chip.setAttribute('role', 'region'); chip.setAttribute('aria-label', 'Demo');
-    chip.innerHTML = '<span>Demo · datos de ejemplo, guardados solo en este dispositivo.</span><span>Cliente de prueba: celular <b>711 22334</b> · Administración: <b>admin@depilaser.demo</b> · Recepción: <b>recepcion@depilaser.demo</b> · contraseña <b>demo1234</b></span><button type="button" class="sm">Reiniciar demo</button>';
+    chip.innerHTML = '<span>Demo · datos de ejemplo, guardados solo en este dispositivo.</span><span>Clientes de prueba: celular <b>711 22334</b> (Lucía) o <b>700 11111</b> (María, clase Platino) · Administración: <b>admin@depilaser.demo</b> · Recepción: <b>recepcion@depilaser.demo</b> · contraseña <b>demo1234</b></span><button type="button" class="sm">Reiniciar demo</button>';
     chip.querySelector('button').addEventListener('click', () => { try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch (e) {} mem = null; location.hash = '#home'; location.reload(); });
     document.querySelector('footer .wrap')?.appendChild(chip);
   });
