@@ -1,0 +1,936 @@
+'use strict';
+{
+/* ---------- language ---------- */
+// English text is the key; ES holds the Spanish. Spanish is the default.
+const ES = {
+  'Home': 'Inicio', 'Treatments': 'Tratamientos', 'Offers': 'Ofertas', 'Treatments & offers': 'Tratamientos y ofertas', 'Current promotion': 'Promoción vigente',
+  'Treatments in this category show the promotion tag and package note. Renaming it here renames the category on every treatment in it. Leave it empty when there’s no promotion.': 'Los tratamientos de esta categoría muestran la etiqueta de la promoción y la nota del paquete. Si le cambias el nombre aquí, se cambia en todos sus tratamientos. Déjalo vacío cuando no haya promoción.',
+  'Promotion': 'Promoción',
+  "Note (optional)": "Nota (opcional)",
+  "Required for the front desk. It stays on record with your name, and the admin can see every block and who removed it.": "Obligatoria para recepción. Queda registrada con tu nombre, y el administrador ve cada bloqueo y quién lo quitó.",
+  "Removed by {n}": "Quitado por {n}",
+  "Block history (who blocked and unblocked)": "Historial de bloqueos (quién bloqueó y desbloqueó)",
+  "No blocks in the last 30 days.": "No hubo bloqueos en los últimos 30 días.",
+  "Only the admin can remove a block made by someone else.": "Solo el administrador puede quitar un bloqueo hecho por otra persona.",
+  "Pick today or a later date.": "Elige hoy o una fecha posterior.",
+  "The front desk blocks one day at a time.": "Recepción bloquea un día a la vez.",
+
+  "Staff absent": "Falta de personal",
+  "Equipment fault": "Equipo con falla",
+  "Maintenance": "Mantenimiento",
+  "Training": "Capacitación",
+  "Lunch or break": "Almuerzo o descanso",
+  "Holiday or closure": "Feriado o cierre",
+  "Other": "Otro",
+  "Cabin {n}": "Cabina {n}",
+  "All cabins": "Todas las cabinas",
+  "Cabins {l}": "Cabinas {l}",
+  "By {n}": "Por {n}",
+  "Cabins to block": "Cabinas a bloquear",
+  "Reason": "Motivo",
+  "Note (required)": "Nota (obligatoria)",
+  "e.g. Andrea is off sick; the laser in cabin 2 shows error E4, technician coming Thursday": "p. ej. Andrea faltó por enfermedad; el láser de la cabina 2 marca error E4, el técnico viene el jueves",
+  "Only staff see this. It stays on record with your name.": "Solo la ve el personal. Queda registrada con tu nombre.",
+  "Choose which cabins to block.": "Elige qué cabinas bloquear.",
+  "Choose the reason for the block.": "Elige el motivo del bloqueo.",
+  "Write a note explaining the block. It’s required.": "Escribe una nota que explique el bloqueo. Es obligatoria.",
+  "Heads up: these bookings no longer have a free cabin, move them or let the clients know: {l}.": "Atención: estas reservas ya no tienen cabina libre, reprográmalas o avisa a los clientes: {l}.",
+  "Unblock {c} from {t}": "Desbloquear {c} desde las {t}",
+  "Block cabins from {t}": "Bloquear cabinas desde las {t}",
+  "Block cabins on this day": "Bloquear cabinas este día",
+  "For a staff member who didn’t come in, equipment that isn’t working, or a break. Bookings already made stay; the site stops offering the blocked cabins.": "Para cuando falta alguien del personal, un equipo no funciona o hay un descanso. Las reservas ya hechas se mantienen; el sitio deja de ofrecer las cabinas bloqueadas.",
+  "Block cabins": "Bloquear cabinas",
+  "Close one or more cabins, or all of them, for part of a day, a whole day or several days in a row.": "Cierra una o varias cabinas, o todas, por parte de un día, un día entero o varios días seguidos.",
+  "Remove block: {c}, {d}": "Quitar bloqueo: {c}, {d}",
+  "Block form set to start at {t}. Choose the cabins, the reason and a note.": "Formulario de bloqueo desde las {t}. Elige las cabinas, el motivo y una nota.",
+
+  'Depilaser logo': 'Logo de Depilaser',
+  "Confirm booking · included in your package": "Confirmar reserva · incluida en tu paquete",
+  "Included in your package": "Incluida en tu paquete",
+
+  "Session {n} of {t}": "Sesión {n} de {t}",
+  "included in your package": "incluida en tu paquete",
+  "package of {t} sessions; this is session 1": "paquete de {t} sesiones; esta es la sesión 1",
+  "My packages": "Mis paquetes",
+  "{u} of {t} sessions used": "{u} de {t} sesiones usadas",
+  "{n} session booked": "{n} sesión reservada",
+  "{n} sessions booked": "{n} sesiones reservadas",
+  "{n} session left to book": "Te queda {n} sesión por reservar",
+  "{n} sessions left to book": "Te quedan {n} sesiones por reservar",
+  "All sessions are booked": "Todas las sesiones están reservadas",
+  "Book my next session": "Reservar mi próxima sesión",
+  "Completed": "Completado",
+  "You have this package: {n} sessions left to book.": "Tienes este paquete: te quedan {n} sesiones por reservar.",
+  "Sessions updated.": "Sesiones actualizadas.",
+  "Package cancelled.": "Paquete anulado.",
+  "Choose a package.": "Elige un paquete.",
+  "Package added.": "Paquete agregado.",
+  "Packages": "Paquetes",
+  "One session fewer for {x}": "Una sesión menos en {x}",
+  "One session more for {x}": "Una sesión más en {x}",
+  "Cancel package": "Anular paquete",
+  "No packages yet. They’re created when the client books a package, or add one sold at the clinic:": "Aún no tiene paquetes. Se crean cuando el cliente reserva un paquete, o agrega uno vendido en el local:",
+  "Add a package sold at the clinic": "Agregar un paquete vendido en el local",
+  "Package": "Paquete",
+  "Choose…": "Elige…",
+  "Sessions already used": "Sesiones ya usadas",
+  "Add package": "Agregar paquete",
+  "Sessions included": "Sesiones incluidas",
+  "“Sessions included”: 1 for a single session; 8 for a package of 8. A package is charged on its first visit and each later visit uses one session.": "“Sesiones incluidas”: 1 para una sesión suelta; 8 para un paquete de 8. El paquete se cobra en la primera visita y cada visita siguiente usa una sesión.",
+  "Choose a package treatment.": "Elige un tratamiento de paquete.",
+  "That package no longer exists.": "Ese paquete ya no existe.",
+  "Enter the sessions used.": "Escribe las sesiones usadas.",
+  "Add a mobile number or an email for this client first.": "Primero agrega un celular o un email para este cliente.",
+  "Another account already signs in with this phone number.": "Otra cuenta ya inicia sesión con este número.",
+
+  "Show password": "Mostrar contraseña",
+  "Show": "Mostrar",
+  "Hide": "Ocultar",
+  "Mobile (WhatsApp)": "Celular (WhatsApp)",
+  "You’ll sign in with this number. We use it for your appointment confirmations.": "Con este número inicias sesión. Lo usamos para confirmar tus citas.",
+  "Email (optional)": "Email (opcional)",
+  "Another way to sign in and to recover your account.": "Otra forma de iniciar sesión y de recuperar tu cuenta.",
+  "Send me my appointment confirmations on WhatsApp": "Quiero recibir la confirmación de mis citas por WhatsApp",
+  "We keep your name, phone and visit history to manage your appointments. You can change your details any time in My account.": "Guardamos tu nombre, teléfono e historial de visitas para gestionar tus citas. Puedes cambiar tus datos cuando quieras en Mi cuenta.",
+  "Reset your password": "Restablecer tu contraseña",
+  "Ask us at the front desk, or message us on WhatsApp at {p}, and we’ll give you a temporary password.": "Pídelo en recepción o escríbenos por WhatsApp al {p} y te daremos una contraseña temporal.",
+  "We’ll send a 6-digit code to the WhatsApp of your account.": "Te enviaremos un código de 6 dígitos al WhatsApp de tu cuenta.",
+  "Send me a code": "Enviarme un código",
+  "If {p} has an account, a code is on its way by WhatsApp. It works for 15 minutes.": "Si {p} tiene una cuenta, el código va en camino por WhatsApp. Sirve por 15 minutos.",
+  "Demo: this is the WhatsApp message the client receives.": "Demo: este es el mensaje de WhatsApp que recibe el cliente.",
+  "Code": "Código",
+  "New password, 8 or more characters": "Nueva contraseña, 8 caracteres o más",
+  "Save new password": "Guardar nueva contraseña",
+  "Send a new code": "Enviar un código nuevo",
+  "Back to sign in": "Volver a iniciar sesión",
+  "Mobile or email": "Celular o email",
+  "Clients: your mobile number. Staff: your email.": "Clientes: tu número de celular. Personal: tu email.",
+  "Forgot your password?": "¿Olvidaste tu contraseña?",
+  "Create your account": "Crea tu cuenta",
+  "You sign in with this number.": "Con este número inicias sesión.",
+  "Enter your full name.": "Escribe tu nombre completo.",
+  "Enter your mobile number.": "Escribe tu número de celular.",
+  "Choose a password of 8 or more characters.": "Elige una contraseña de 8 caracteres o más.",
+  "Password changed. You’re signed in.": "Contraseña cambiada. Ya iniciaste sesión.",
+  "{n} was already a client with that phone, so the visit is booked under their record.": "{n} ya era cliente con ese teléfono, así que la visita quedó a su nombre.",
+  "Enter a valid mobile number, e.g. 7123 4567.": "Escribe un celular válido, p. ej. 7123 4567.",
+  "Too many new accounts from this connection. Try again later or ask us at the front desk.": "Demasiadas cuentas nuevas desde esta conexión. Intenta más tarde o pídelo en recepción.",
+  "There’s already an account with this phone number. Sign in, or use “Forgot your password?”.": "Ya existe una cuenta con este número. Inicia sesión o usa “¿Olvidaste tu contraseña?”.",
+  "We already have a client record with this phone from an earlier visit. To protect your details, ask us at the front desk or on WhatsApp to activate your access.": "Ya tenemos una ficha de cliente con este número de una visita anterior. Para proteger tus datos, pide en recepción o por WhatsApp que activemos tu acceso.",
+  "That phone or email and password don’t match.": "El celular o email y la contraseña no coinciden.",
+  "Another account already uses that phone number.": "Otra cuenta ya usa ese número.",
+  "Another account already uses that email.": "Otra cuenta ya usa ese email.",
+  "Staff accounts need an email to sign in.": "Las cuentas del personal necesitan un email para iniciar sesión.",
+  "Too many codes requested. Wait an hour or ask us at the front desk.": "Pediste demasiados códigos. Espera una hora o pídelo en recepción.",
+  "That code has expired. Ask for a new one.": "Ese código venció. Pide uno nuevo.",
+  "That code isn’t right. Check the WhatsApp message and try again.": "Ese código no es correcto. Revisa el mensaje de WhatsApp e intenta de nuevo.",
+  "Password reset code": "Código para cambiar contraseña",
+  "Test mode: the hello_world sample can’t carry a code. Set WA_TEMPLATES=custom once the codigo_acceso template is approved.": "Modo de prueba: el ejemplo hello_world no puede llevar un código. Usa WA_TEMPLATES=custom cuando Meta apruebe la plantilla codigo_acceso.",
+
+  "Last day": "Último día",
+  "Ends tomorrow": "Termina mañana",
+  "Ends in {n} days": "Termina en {n} días",
+  "Until {d}": "Hasta el {d}",
+  "Running": "En curso",
+  "Scheduled": "Programada",
+  "Ended": "Terminada",
+  "{a} to {b}": "Del {a} al {b}",
+  "From {a}": "Desde el {a}",
+  "No dates: always on": "Sin fechas: siempre visible",
+  "New promotion": "Nueva promoción",
+  "Edit promotion": "Editar promoción",
+  "e.g. Christmas": "p. ej. Navidad",
+  "Starts": "Empieza",
+  "Ends (last day)": "Termina (último día)",
+  "Its treatments appear on the website from the start date and disappear after the end date, on their own. Leave a date empty for no limit. Bookings already made are kept.": "Sus tratamientos aparecen en el sitio desde la fecha de inicio y desaparecen después de la fecha de fin, solos. Deja una fecha vacía para no poner límite. Las reservas ya hechas se mantienen.",
+  "Renaming it moves its {n} treatments with it.": "Si le cambias el nombre, sus {n} tratamientos se mueven con ella.",
+  "Then add treatments and choose this promotion as their category.": "Después agrega tratamientos y elige esta promoción como su categoría.",
+  "Save promotion": "Guardar promoción",
+  "Promotions": "Promociones",
+  "+ Schedule a promotion": "+ Programar una promoción",
+  "Give each promotion its dates: it switches on and off by itself. Schedule the next one ahead of time.": "Ponle fechas a cada promoción: se activa y se apaga sola. Programa la siguiente con anticipación.",
+  "Edit {x}": "Editar {x}",
+  "Edit": "Editar",
+  "No promotions yet.": "Aún no hay promociones.",
+  "Part of the promotion “{p}”: {r}.": "Parte de la promoción “{p}”: {r}.",
+  "Promotion deleted.": "Promoción eliminada.",
+  "Promotion saved.": "Promoción guardada.",
+  "Name the promotion.": "Ponle un nombre a la promoción.",
+  "There’s already a promotion with that name.": "Ya existe una promoción con ese nombre.",
+  "Pick valid dates.": "Elige fechas válidas.",
+  "The end date is before the start date.": "La fecha de fin es anterior a la de inicio.",
+  "That promotion no longer exists.": "Esa promoción ya no existe.",
+  "Move or delete this promotion’s treatments first.": "Primero mueve o elimina los tratamientos de esta promoción.",
+
+  "Alerts via CallMeBot": "Avisos por CallMeBot",
+  "Booking alerts go to {p} through CallMeBot. Client confirmations need Meta’s WhatsApp API (see the README, “WhatsApp”).": "Los avisos de reserva llegan a {p} por CallMeBot. Las confirmaciones a clientes necesitan la API de WhatsApp de Meta (ver README, “WhatsApp”).",
+  "Send it for real to your WhatsApp": "Enviarlo de verdad a tu WhatsApp",
+  "Free alerts with CallMeBot": "Avisos gratis con CallMeBot",
+  "Free for personal use. It can only message the phone that signs up, so it’s for the booking alert to the business, not for clients.": "Gratis para uso personal. Solo puede escribir al teléfono que se registra, así que sirve para el aviso de reserva a la empresa, no para clientes.",
+  "On the phone that should get the alerts, open": "En el teléfono que recibirá los avisos, abre",
+  "CallMeBot’s WhatsApp page": "la página de WhatsApp de CallMeBot",
+  "and save the bot’s number it shows as a contact.": "y guarda como contacto el número del bot que aparece ahí.",
+  "Send it on WhatsApp:": "Envíale por WhatsApp:",
+  "Within about 2 minutes it replies with your API key. Enter the phone and the key here.": "En unos 2 minutos te responde con tu clave (API key). Escribe aquí el teléfono y la clave.",
+  "Phone that receives the alerts": "Teléfono que recibe los avisos",
+  "CallMeBot API key": "Clave de CallMeBot (API key)",
+  "Saved (ends in {k}). Leave empty to keep it.": "Guardada (termina en {k}). Déjalo vacío para mantenerla.",
+  "Save": "Guardar",
+  "Send test alert": "Enviar aviso de prueba",
+  "Through Meta’s WhatsApp API. A phone saved for CallMeBot above gets its alert from CallMeBot instead.": "Por la API de WhatsApp de Meta. Si un teléfono está guardado arriba para CallMeBot, su aviso llega por CallMeBot.",
+  "Test alert added to the list. Tap “Send it for real” to get it on WhatsApp.": "Aviso de prueba agregado a la lista. Toca “Enviarlo de verdad” para recibirlo en WhatsApp.",
+  "CallMeBot saved. Booking alerts now go to that phone.": "CallMeBot guardado. Los avisos de reserva ahora llegan a ese teléfono.",
+  "CallMeBot removed.": "CallMeBot quitado.",
+  "Save a CallMeBot phone and key first.": "Primero guarda un teléfono y una clave de CallMeBot.",
+  "Enter the API key CallMeBot sent to that phone.": "Escribe la clave que CallMeBot envió a ese teléfono.",
+  "Client confirmations need Meta’s WhatsApp API (WA_TOKEN / WA_PHONE_ID). CallMeBot can only message phones registered with it.": "Las confirmaciones a clientes necesitan la API de WhatsApp de Meta (WA_TOKEN / WA_PHONE_ID). CallMeBot solo puede escribir a teléfonos registrados en él.",
+  "Meta’s WhatsApp API is not connected yet (WA_TOKEN / WA_PHONE_ID)": "La API de WhatsApp de Meta aún no está conectada (WA_TOKEN / WA_PHONE_ID)",
+  "No valid phone number": "Sin un teléfono válido",
+
+  "Send me the confirmation on WhatsApp ({p})": "Enviarme la confirmación por WhatsApp ({p})",
+  "Send me the confirmation on WhatsApp (add your phone in My account)": "Enviarme la confirmación por WhatsApp (agrega tu teléfono en Mi cuenta)",
+  "We sent your confirmation by WhatsApp. Reply to that message to chat with us.": "Te enviamos la confirmación por WhatsApp. Responde a ese mensaje para escribirnos.",
+  "WhatsApp preview (demo)": "Vista previa de WhatsApp (demo)",
+  "The demo sends nothing. These are the messages the live site sends at this moment:": "La demo no envía nada. Estos son los mensajes que el sitio real envía en este momento:",
+  "Send WhatsApp confirmation to the client": "Enviar confirmación por WhatsApp al cliente",
+  "Booking alert to the business": "Aviso de reserva a la empresa",
+  "Confirmation to the client": "Confirmación al cliente",
+  "Cancellation alert": "Aviso de cancelación",
+  "Client’s reply": "Respuesta del cliente",
+  "Simulated": "Simulado",
+  "Sending": "Enviando",
+  "Sent": "Enviado",
+  "Delivered": "Entregado",
+  "Read": "Leído",
+  "Failed": "Falló",
+  "Not sent": "No enviado",
+  "Received": "Recibido",
+  "from {p}": "de {p}",
+  "to {p}": "para {p}",
+  "Demo": "Demo",
+  "This demo builds the exact messages but sends nothing. The live site sends them through Meta’s WhatsApp Cloud API once it’s connected.": "Esta demo arma los mensajes exactos pero no envía nada. El sitio real los envía por la API de WhatsApp de Meta una vez conectada.",
+  "Connected": "Conectado",
+  "Test mode: every message goes out as Meta’s “hello_world” sample, to check the connection. Switch to your own templates once Meta approves them.": "Modo de prueba: cada mensaje sale como el ejemplo “hello_world” de Meta, para comprobar la conexión. Cambia a tus propias plantillas cuando Meta las apruebe.",
+  "Sending your approved templates ({a}, {c}, {x}).": "Enviando tus plantillas aprobadas ({a}, {c}, {x}).",
+  "Sending number ID ending in {n}.": "ID del número que envía: termina en {n}.",
+  "Delivery receipts and replies are on.": "Las confirmaciones de entrega y las respuestas están activas.",
+  "Delivery receipts and replies are off until the webhook is set up.": "Las confirmaciones de entrega y las respuestas se activan al configurar el webhook.",
+  "Not connected": "Sin conectar",
+  "Bookings work normally; messages are logged as “Not sent”. To connect, add WA_TOKEN and WA_PHONE_ID to the server settings (see the README, “WhatsApp”).": "Las reservas funcionan normalmente; los mensajes quedan registrados como “No enviado”. Para conectar, agrega WA_TOKEN y WA_PHONE_ID a la configuración del servidor (ver README, “WhatsApp”).",
+  "WhatsApp messages": "Mensajes de WhatsApp",
+  "Recent messages": "Mensajes recientes",
+  "Refresh": "Actualizar",
+  "Simulate the client replying": "Simular respuesta del cliente",
+  "No messages yet. Make a booking to see the alert and the confirmation here.": "Aún no hay mensajes. Haz una reserva para ver aquí el aviso y la confirmación.",
+  "Booking alerts go to": "Los avisos de reserva van a",
+  "Phone numbers (up to 5, separated by commas)": "Teléfonos (hasta 5, separados por comas)",
+  "The owner’s or front desk’s own WhatsApp. It must be a different number from the one that sends the messages: a WhatsApp number can’t message itself.": "El WhatsApp del dueño o de recepción. Debe ser un número distinto al que envía los mensajes: un número de WhatsApp no puede escribirse a sí mismo.",
+  "Save numbers": "Guardar números",
+  "Send a test": "Enviar una prueba",
+  "Phone number": "Teléfono",
+  "With Meta’s free test number, only phones you’ve verified in the Meta dashboard (up to 5) can receive messages.": "Con el número de prueba gratuito de Meta, solo reciben mensajes los teléfonos verificados en el panel de Meta (hasta 5).",
+  "Send test message": "Enviar mensaje de prueba",
+  "Message texts": "Textos de los mensajes",
+  "These go into WhatsApp Manager as “Utility” templates for Meta to approve. {v} are filled in for each booking.": "Se cargan en WhatsApp Manager como plantillas de “Utilidad” para que Meta las apruebe. {v} se completan en cada reserva.",
+  "Updated.": "Actualizado.",
+  "Reply added (simulated).": "Respuesta agregada (simulada).",
+  "Alert numbers saved.": "Números de aviso guardados.",
+  "Test message simulated. See it in the list.": "Mensaje de prueba simulado. Míralo en la lista.",
+  "Test sent. Check the phone and the list.": "Prueba enviada. Revisa el teléfono y la lista.",
+  "Use up to 5 phone numbers.": "Usa hasta 5 teléfonos.",
+  "Add a phone number to send the test to.": "Agrega un teléfono para enviar la prueba.",
+  "Message not found.": "No se encontró el mensaje.",
+ 'Promotion name in English': 'Nombre de la promoción en inglés',
+  'English version (shown when visitors switch to EN)': 'Versión en inglés (se muestra cuando el visitante cambia a EN)', 'Name in English': 'Nombre en inglés', 'Category in English': 'Categoría en inglés', 'Description in English': 'Descripción en inglés', 'Leave empty to show the Spanish text in English too.': 'Si lo dejas vacío, en inglés se mostrará el texto en español.', 'See offers': 'Ver ofertas', 'Price on request': 'Precio a consultar', 'per session': 'por sesión', 'Package price': 'Precio del paquete',
+  'Laser hair removal packages and single zones. Add one or more to your visit; times shown are per session.': 'Paquetes y zonas de depilación láser. Agrega uno o varios a tu visita; los tiempos indicados son por sesión.',
+  'Prices are for the full package. Booking reserves your first session; we schedule the rest with you.': 'El precio es por el paquete completo. Tu reserva aparta la primera sesión; las demás las agendamos contigo.',
+  'Each zone is priced after a short assessment. Ask us on WhatsApp or at your visit.': 'Cada zona se cotiza tras una breve evaluación. Consúltanos por WhatsApp o en tu visita.', 'Admin': 'Administración', 'My account': 'Mi cuenta', 'Sign in': 'Iniciar sesión', 'Book now': 'Reservar', 'Menu': 'Menú',
+  'Book an appointment': 'Reservar una cita', 'See treatments': 'Ver tratamientos',
+  'Choose one treatment or combine several into a single visit. We schedule them back to back.': 'Elige un tratamiento o combina varios en una sola visita. Los programamos uno tras otro.',
+  '{n} treatment': '{n} tratamiento', '{n} treatments': '{n} tratamientos', 'from {p}': 'desde {p}', ' and more': ' y más', 'View {c}': 'Ver {c}',
+  'How booking works': 'Cómo reservar', 'Choose treatments': 'Elige tus tratamientos', 'Add one or more treatments to your visit from the treatments page.': 'Agrega uno o más tratamientos a tu visita desde la página de tratamientos.',
+  'Pick a time': 'Elige un horario', 'See real availability in 15-minute steps. Times that are full never show.': 'Ve la disponibilidad real cada 15 minutos. Los horarios llenos no aparecen.',
+  'Confirm': 'Confirma', 'Sign in or create an account in seconds. Manage or cancel your visit from your account.': 'Inicia sesión o crea una cuenta en segundos. Gestiona o cancela tu visita desde tu cuenta.',
+  'About us': 'Sobre nosotros', 'Opening hours': 'Horarios', 'Closed': 'Cerrado', 'Visit us': 'Visítanos', 'Phone': 'Teléfono', 'Email': 'Correo',
+  'Contact details appear here once they’re added in Admin → Settings.': 'Los datos de contacto aparecen aquí cuando se agregan en Administración → Sitio web.',
+  'Add as many treatments as you like to one visit. Times shown are hands-on treatment time.': 'Agrega a tu visita todos los tratamientos que quieras. Los tiempos indicados son de tratamiento.',
+  'All': 'Todos', 'Filter by category': 'Filtrar por categoría', 'Add to booking': 'Agregar a la reserva', 'Added · Remove': 'Agregado · Quitar', 'Treatments will be listed here soon.': 'Pronto verás aquí nuestros tratamientos.',
+  'Choose a time': 'Elegir horario', 'Book a visit': 'Reserva tu visita', 'Start by choosing one or more treatments.': 'Empieza eligiendo uno o más tratamientos.',
+  'Book your visit': 'Reserva tu visita', 'Your visit': 'Tu visita', 'Move {x} earlier': 'Mover {x} antes', 'Move {x} later': 'Mover {x} después', 'Remove {x}': 'Quitar {x}',
+  '{d} of treatments': '{d} de tratamientos', '+ Add another treatment': '+ Agregar otro tratamiento', 'Pick a day': 'Elige un día', '{n} times': '{n} horarios', 'Full': 'Lleno',
+  'No free times in the next three weeks for this combination. Try fewer treatments or call us.': 'No hay horarios libres en las próximas tres semanas para esta combinación. Prueba con menos tratamientos o llámanos.',
+  'Morning': 'Mañana', 'Afternoon': 'Tarde', 'Evening': 'Noche', 'No times left on this day.': 'No quedan horarios este día.',
+  'Arrive by {t}': 'Llega a las {t}', 'Pick a day and time to continue.': 'Elige un día y un horario para continuar.',
+  'Anything we should know? (optional)': '¿Algo que debamos saber? (opcional)', 'Skin sensitivities, first visit, preferences…': 'Sensibilidad de la piel, primera visita, preferencias…',
+  'Booking as': 'Reservando como', 'Confirm booking · {p}': 'Confirmar reserva · {p}', 'Sign in to confirm': 'Inicia sesión para confirmar',
+  'Free cancellation online up to {h} hours before your visit. Payment is taken at the clinic.': 'Cancelación gratuita en línea hasta {h} horas antes de tu visita. El pago se realiza en el local.',
+  'You’re booked': '¡Reserva confirmada!', 'We look forward to seeing you, {n}.': 'Te esperamos, {n}.', 'Total': 'Total',
+  'You can cancel online up to {h} hours before. Please arrive 5 minutes early.': 'Puedes cancelar en línea hasta {h} horas antes. Por favor llega 5 minutos antes.',
+  'My bookings': 'Mis reservas', 'Back to home': 'Volver al inicio', 'Your account': 'Tu cuenta', 'Choose a new password': 'Elige una nueva contraseña',
+  'You signed in with a temporary password. Set your own to continue.': 'Iniciaste sesión con una contraseña temporal. Crea la tuya para continuar.',
+  'Hello, {n}': 'Hola, {n}', 'Upcoming visits': 'Próximas visitas', 'Book again': 'Reservar otra vez', 'Tap again to cancel': 'Toca otra vez para cancelar', 'Cancel': 'Cancelar',
+  'Within {h} h: call to change': 'Faltan menos de {h} h: llama para cambiarla', 'No upcoming visits.': 'No tienes visitas próximas.', 'Past visits': 'Visitas anteriores',
+  'Your details': 'Tus datos', 'Name': 'Nombre', 'Signed in as {e}': 'Sesión iniciada como {e}', 'Save details': 'Guardar datos', 'Change password': 'Cambiar contraseña',
+  'Open admin': 'Abrir administración', 'Sign out': 'Cerrar sesión', 'Temporary password': 'Contraseña temporal', 'Current password': 'Contraseña actual', 'New password': 'Nueva contraseña',
+  'Sign in or create account': 'Iniciar sesión o crear cuenta', 'Create account': 'Crear cuenta', 'Full name': 'Nombre completo', 'Password, 8 or more characters': 'Contraseña, 8 caracteres o más', 'Password': 'Contraseña',
+  'Forgot your password? Call or message us and we’ll reset it.': '¿Olvidaste tu contraseña? Llámanos o escríbenos y la restablecemos.',
+  // statuses
+  'Booked': 'Reservada', 'Done': 'Realizada', 'No-show': 'No asistió', 'Cancelled': 'Cancelada', 'Undo': 'Deshacer',
+  // admin
+  'Schedule': 'Agenda', 'Clients': 'Clientes', 'Hours & blocks': 'Horarios y bloqueos', 'Website': 'Sitio web',
+  'Previous day': 'Día anterior', 'Today': 'Hoy', 'Next day': 'Día siguiente', 'Go to date': 'Ir a la fecha',
+  'Closed on {d}. Change opening days under': 'Cerrado los {d}. Cambia los días de atención en', 'bookings': 'reservas', 'booth time booked': 'tiempo de cabinas reservado', 'booths': 'cabinas',
+  'blocked or reduced slots': 'franjas bloqueadas o reducidas', 'booked value': 'valor reservado', 'Booth use': 'Uso de cabinas', 'booked / available booths, every 15 min': 'reservadas / disponibles, cada 15 min',
+  '{n} booth open': '{n} cabina abierta', '{n} booths open': '{n} cabinas abiertas', 'blocked': 'bloqueado', 'until {t}': 'hasta las {t}', 'Unblock': 'Desbloquear', 'Block': 'Bloquear',
+  'Block time on this day': 'Bloquear horario este día', 'From': 'Desde', 'To': 'Hasta', 'Booths open': 'Cabinas abiertas', '{i} of {n}': '{i} de {n}', 'None (blocked)': 'Ninguna (bloqueado)',
+  'Reason (staff only)': 'Motivo (solo personal)', 'Lunch, maintenance, staff training…': 'Almuerzo, mantenimiento, capacitación…', 'Block this time': 'Bloquear este horario',
+  'Bookings': 'Reservas', 'No bookings on this day.': 'No hay reservas este día.', 'New booking': 'Nueva reserva', 'Add a client on the': 'Primero agrega un cliente en la pestaña', 'tab first.': '.',
+  'Client': 'Cliente', 'Choose a client…': 'Elige un cliente…', 'Treatments, in order': 'Tratamientos, en orden', 'hidden': 'oculto', 'Allow overbooking (ignore booth limits)': 'Permitir sobrecupo (ignorar límite de cabinas)',
+  'Notes': 'Notas', 'Start time': 'Hora de inicio', 'No free times for this combination on this day.': 'No hay horarios libres para esta combinación este día.', 'Tick treatments to see free times.': 'Marca tratamientos para ver horarios libres.',
+  'Online account': 'Cuenta en línea', 'No login': 'Sin acceso', 'Close': 'Cerrar', 'Visits': 'Visitas', '{n} completed': '{n} realizadas', '{n} no-shows': '{n} inasistencias', '{n} no-show': '{n} inasistencia', 'Spent': 'Gastado',
+  'Login email': 'Correo de acceso', 'Staff notes (skin type, patch test, consent…) · clients never see these': 'Notas del personal (tipo de piel, prueba de parche, consentimiento…) · el cliente no las ve',
+  'Save changes': 'Guardar cambios', 'Login information': 'Información de acceso', 'Account': 'Cuenta', 'Stored securely (bcrypt hash)': 'Guardada de forma segura (hash bcrypt)', 'Not set': 'Sin definir',
+  'Joined': 'Registro', 'Last sign-in': 'Último acceso', 'Give it to {n} privately. They must change it at first sign-in. It won’t be shown again.': 'Entrégasela a {n} en privado. Deberá cambiarla al iniciar sesión. No se volverá a mostrar.',
+  'Reset password': 'Restablecer contraseña', 'Create login': 'Crear acceso', 'Tap again to delete': 'Toca otra vez para eliminar', 'Delete client': 'Eliminar cliente', 'None yet.': 'Ninguna todavía.',
+  'Add a client': 'Agregar cliente', 'For phone or walk-in clients. Add an email and use “Create login” to give them online access.': 'Para clientes por teléfono o sin cita. Agrega un correo y usa “Crear acceso” para darles acceso en línea.',
+  'Staff notes': 'Notas del personal', 'Add client': 'Agregar cliente', 'Search by name, email or phone': 'Buscar por nombre, correo o teléfono', 'Next visit': 'Próxima visita', 'Login': 'Acceso',
+  'No clients match.': 'Ningún cliente coincide.', 'No clients yet. They appear when someone creates an account.': 'Aún no hay clientes. Aparecen cuando alguien crea una cuenta.',
+  'New treatment': 'Nuevo tratamiento', 'Edit treatment': 'Editar tratamiento', 'Category': 'Categoría', 'Description': 'Descripción', 'Treatment time (min)': 'Tiempo de tratamiento (min)',
+  'Clean-up / prep (min)': 'Limpieza / preparación (min)', 'The booth is held for {d} (rounded up to 15 min). Clients see the treatment time only.': 'La cabina se reserva {d} (redondeado a 15 min). El cliente solo ve el tiempo de tratamiento.',
+  'Price': 'Precio', 'Max at once (0 = no limit)': 'Máximo a la vez (0 = sin límite)', 'Order': 'Orden',
+  '“Max at once” limits how many of this treatment run at the same time, e.g. 2 if you own two laser machines.': '“Máximo a la vez” limita cuántos de este tratamiento se hacen al mismo tiempo, p. ej. 2 si tienes dos equipos láser.',
+  'Show on the website': 'Mostrar en el sitio web', 'Save treatment': 'Guardar tratamiento', 'Delete': 'Eliminar',
+  'Pick a treatment to change its time, clean-up time, price or machine limit, or add a new one.': 'Elige un tratamiento para cambiar su tiempo, limpieza, precio o límite de equipos, o agrega uno nuevo.',
+  'Add a treatment': 'Agregar tratamiento', 'Treatment': 'Tratamiento', 'Time': 'Tiempo', 'Booth held': 'Cabina ocupada', 'Max at once': 'Máx. a la vez', 'Status': 'Estado', 'On website': 'En el sitio', 'Hidden': 'Oculto', '+ New': '+ Nuevo',
+  'Hours & booths': 'Horarios y cabinas', 'Treatment booths': 'Cabinas de tratamiento',
+  'How many clients can be in treatment at the same moment. Each booked treatment occupies one booth for its time plus clean-up.': 'Cuántos clientes pueden estar en tratamiento al mismo tiempo. Cada tratamiento ocupa una cabina durante su tiempo más la limpieza.',
+  'Weekly opening hours': 'Horario semanal', '{d} opens': '{d} abre', '{d} closes': '{d} cierra', 'Booking rules': 'Reglas de reserva', 'Online cancel up to (hours before)': 'Cancelación en línea hasta (horas antes)',
+  'Minimum notice (hours)': 'Anticipación mínima (horas)', 'Book up to (days ahead)': 'Reservar hasta (días antes)', 'Save hours & rules': 'Guardar horarios y reglas', 'Block time': 'Bloquear horario',
+  'Close the spa or reduce booths for part of a day, a whole day, or several days in a row (holidays, maintenance, training).': 'Cierra el spa o reduce cabinas por parte de un día, un día completo o varios días seguidos (feriados, mantenimiento, capacitación).',
+  'Date': 'Fecha', 'All day': 'Todo el día', 'Repeat for (days)': 'Repetir durante (días)', 'Holiday, machine service…': 'Feriado, mantenimiento del equipo…', 'Add block': 'Agregar bloqueo',
+  'Upcoming blocks': 'Próximos bloqueos', 'Blocked': 'Bloqueado', 'Remove': 'Quitar', 'No blocks coming up.': 'No hay bloqueos próximos.', 'Website details': 'Datos del sitio web', 'Business name': 'Nombre del negocio',
+  'Currency': 'Moneda', 'Tagline': 'Frase principal', 'About': 'Sobre nosotros', 'Address': 'Dirección', 'Save website details': 'Guardar datos del sitio',
+  // messages
+  'Your visit is cancelled.': 'Tu visita fue cancelada.', 'Booking cancelled; the time is free again.': 'Reserva cancelada; el horario quedó libre.', 'Booking updated.': 'Reserva actualizada.',
+  'Blocked {t}.': 'Bloqueado {t}.', 'Block removed.': 'Bloqueo eliminado.', 'Choose a client first.': 'Primero elige un cliente.', 'Booked for {t}.': 'Reservado para las {t}.',
+  'Client deleted.': 'Cliente eliminado.', 'Treatment deleted.': 'Tratamiento eliminado.', 'Welcome! Your account is ready.': '¡Bienvenida/o! Tu cuenta está lista.', 'Password changed.': 'Contraseña cambiada.',
+  'Details saved.': 'Datos guardados.', 'The end time must be after the start.': 'La hora final debe ser posterior a la inicial.', 'Blocked {a} – {b}.': 'Bloqueado de {a} a {b}.', 'Pick a date.': 'Elige una fecha.',
+  'Time blocked.': 'Horario bloqueado.', 'Hours and rules saved.': 'Horarios y reglas guardados.', 'Website details saved.': 'Datos del sitio guardados.', 'Client added.': 'Cliente agregado.', 'Client saved.': 'Cliente guardado.', 'Treatment saved.': 'Tratamiento guardado.',
+  'That area is for staff only.': 'Esa sección es solo para el personal.', 'Sign in with a staff account to open admin.': 'Inicia sesión con una cuenta del personal para abrir la administración.',
+  'We couldn’t reach the booking system. Please refresh the page.': 'No pudimos conectar con el sistema de reservas. Actualiza la página.', 'Something went wrong. Please try again.': 'Algo salió mal. Inténtalo de nuevo.',
+  'A calm treatment room with warm light through an arched window': 'Una cabina tranquila con luz cálida entrando por una ventana en arco', 'midnight': '24:00', 'Skip to main content': 'Saltar al contenido principal', 'Main menu': 'Menú principal', 'Booths in use': 'Cabinas ocupadas', 'Starting': 'Comienzan', 'Actions': 'Acciones',
+  '{u} of {c} booths in use': '{u} de {c} cabinas ocupadas', '{x} added to your booking': '{x} agregado a tu reserva', '{x} removed from your booking': '{x} quitado de tu reserva', 'Selected {t}. Confirm your booking to finish.': 'Seleccionaste las {t}. Confirma tu reserva para terminar.', 'Staff login': 'Acceso del personal',
+  'Switch to light mode': 'Cambiar a modo claro', 'Switch to dark mode': 'Cambiar a modo oscuro', 'Front desk': 'Recepción', 'Open front desk': 'Abrir recepción', 'Team': 'Equipo', 'Role': 'Rol',
+  'New walk-in': 'Cliente sin cita', 'Existing client': 'Cliente registrado', 'No clients yet. Use New walk-in.': 'Aún no hay clientes. Usa “Cliente sin cita”.',
+  'Enter the walk-in client’s name and phone.': 'Ingresa el nombre y teléfono del cliente sin cita.', 'Front desk account removed.': 'Cuenta de recepción eliminada.', 'Tap again to remove': 'Toca otra vez para quitar',
+  'Front desk accounts can see the schedule and booth availability, book appointments for walk-ins and existing clients, and block cabins with a required note (they can only remove their own blocks). They can’t see client history, notes or emails, change bookings or edit settings.': 'Las cuentas de recepción ven la agenda y la disponibilidad de cabinas, reservan citas para clientes sin cita y existentes, y bloquean cabinas con una nota obligatoria (solo pueden quitar sus propios bloqueos). No ven el historial, las notas ni los emails de los clientes, ni cambian reservas o la configuración.',
+  'Temporary password for {n}': 'Contraseña temporal de {n}', 'Share it privately. They sign in at My account and must choose their own password first. It won’t be shown again.': 'Compártela en privado. Inician sesión en Mi cuenta y primero deben elegir su propia contraseña. No se volverá a mostrar.',
+  'Add front desk login': 'Agregar acceso de recepción', 'Reception': 'Recepción', 'You’ll get a temporary password to hand over. Each person at the desk can have their own login, so you can remove access when someone leaves.': 'Recibirás una contraseña temporal para entregar. Cada persona de recepción puede tener su propio acceso, así puedes quitarlo cuando alguien deje el equipo.',
+  'Add a phone number for the walk-in client.': 'Agrega un teléfono para el cliente sin cita.', 'Enter a name and a valid email.': 'Ingresa un nombre y un correo válido.', 'That email is already in use.': 'Ese correo ya está en uso.',
+  'That front desk account no longer exists.': 'Esa cuenta de recepción ya no existe.', 'Staff accounts book from the schedule.': 'Las cuentas del personal reservan desde la agenda.',
+  // server messages
+  'Send JSON.': 'Solicitud no válida.', 'Please sign in.': 'Inicia sesión.', 'Staff only.': 'Solo para el personal.', 'Something went wrong.': 'Algo salió mal.',
+  'Choose between 1 and 8 treatments.': 'Elige entre 1 y 8 tratamientos.', 'A chosen treatment is no longer offered.': 'Uno de los tratamientos elegidos ya no está disponible.',
+  'That time was just taken. Please pick another.': 'Ese horario acaba de ocuparse. Elige otro, por favor.', 'Enter your name and a valid email.': 'Ingresa tu nombre y un correo válido.',
+  'Add a phone number so we can reach you about your visit.': 'Agrega un teléfono para poder contactarte sobre tu visita.', 'Use 8 or more characters for your password.': 'Usa 8 caracteres o más para tu contraseña.',
+  'An account with that email already exists. Sign in instead, or ask us to set up your login.': 'Ya existe una cuenta con ese correo. Inicia sesión o pídenos que configuremos tu acceso.',
+  'Too many tries. Wait a few minutes and try again.': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.', 'That email and password don’t match.': 'El correo y la contraseña no coinciden.',
+  'That booking can’t be cancelled.': 'Esa reserva no se puede cancelar.', 'Enter your name.': 'Ingresa tu nombre.', 'Your current password is wrong.': 'Tu contraseña actual es incorrecta.',
+  'Use 8 or more characters.': 'Usa 8 caracteres o más.', 'Pick a valid date.': 'Elige una fecha válida.', 'Choose a client.': 'Elige un cliente.', 'Pick a valid time.': 'Elige un horario válido.',
+  'Unknown status.': 'Estado desconocido.', 'Enter a name.': 'Ingresa un nombre.', 'That email doesn’t look right.': 'Ese correo no parece válido.', 'A client with that email already exists.': 'Ya existe un cliente con ese correo.',
+  'Another client uses that email.': 'Otro cliente usa ese correo.', 'Add an email for this client first.': 'Primero agrega un correo para este cliente.', 'Name the treatment.': 'Ponle nombre al tratamiento.',
+  'Treatment time must be 5 to 480 minutes, clean-up up to 120.': 'El tiempo de tratamiento debe ser de 5 a 480 minutos y la limpieza de hasta 120.',
+  'Opening hours must be on the quarter hour, and closing after opening.': 'Los horarios deben ser en cuartos de hora y el cierre posterior a la apertura.',
+  'Pick a start and end time on the quarter hour.': 'Elige hora de inicio y fin en cuartos de hora.',
+};
+const SERVER_PATTERNS = [
+  [/^“(.+)” doesn’t look like a phone number\.$/, x => `“${x}” no parece un número de teléfono.`],
+  [/^Online cancellation closes (\d+) hours before your visit\. Please call us\.$/, h => `La cancelación en línea cierra ${h} horas antes de tu visita. Por favor llámanos.`],
+  [/^\w+ must be between (\d+) and (\d+)\.$/, (a, b) => `El valor debe estar entre ${a} y ${b}.`],
+];
+let THEME = (() => { try { return localStorage.getItem('spa-theme'); } catch { return null; } })(); // 'light' | 'dark' | null = follow device
+// Our own choice lives in data-mode: the claude.ai viewer (and some hosts) set data-theme on <html> themselves.
+const effTheme = () => THEME || (['light', 'dark'].includes(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const applyTheme = () => { if (THEME) document.documentElement.dataset.mode = THEME; else delete document.documentElement.dataset.mode; };
+const SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+let LANG = (() => { try { return localStorage.getItem('spa-lang') || 'es'; } catch { return 'es'; } })();
+const t = (s, v = {}) => (LANG === 'es' ? (ES[s] ?? s) : s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+const tServer = m => { if (LANG !== 'es') return m; if (ES[m]) return ES[m]; for (const [re, f] of SERVER_PATTERNS) { const x = m.match(re); if (x) return f(...x.slice(1)); } return m; };
+const LOC = () => LANG === 'es' ? 'es-BO' : 'en-US';
+const plural = (n, one, many) => t(n === 1 ? one : many, { n });
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const dateOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const TODAY = keyOf(new Date());
+const mm = x => { const [h, m] = String(x).split(':').map(Number); return h * 60 + (m || 0); };
+const tl = n => {
+  if (n >= 1440) return t('midnight');
+  let h = Math.floor(n / 60); const m = n % 60;
+  if (LANG === 'es') return h + ':' + pad(m);
+  const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap;
+};
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+const dl = (k, o = { weekday: 'short', day: 'numeric', month: 'short' }) => cap1(dateOf(k).toLocaleDateString(LOC(), o));
+const dlong = k => dl(k, { weekday: 'long', day: 'numeric', month: 'long' });
+const dayName = i => cap1(new Date(2024, 0, 7 + i).toLocaleDateString(LOC(), { weekday: 'long' })); // 2024-01-07 is a Sunday
+const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+const ceil15 = n => Math.ceil(n / 15) * 15;
+const until = (day, start) => (dateOf(day) - new Date()) / 6e4 + start;
+const when = x => x ? new Date(x).toLocaleString(LOC(), { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+const stName = s => t({ booked: 'Booked', done: 'Done', 'no-show': 'No-show', cancelled: 'Cancelled' }[s] || s);
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
+
+const S = {
+  user: null, cfg: {}, treats: [], cart: store.get('dl-cart', []), route: 'home', msg: null, working: false, cat: 'All', menu: false,
+  bk: { day: null, start: null, tab: 'login' }, cal: {}, slots: [], my: [], last: null,
+  adm: { day: TODAY, data: null, clients: [], treatments: [], settings: null, blocks: [], sel: null, q: '', editT: null, temp: null, confirm: null, nb: { items: [], client: '', force: false, slots: [] } },
+};
+const cfg = () => S.cfg;
+const money = p => { const c = cfg().cur || '$', n = (+p).toFixed(+p % 1 ? 2 : 0).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'es' ? '.' : ','); return (/[A-Za-z]$/.test(c) ? c + ' ' : c) + n; };
+const priceLabel = p => +p ? money(p) : t('Price on request');
+const tById = id => S.treats.find(x => x.id === +id) || (S.pkgTreats || []).find(x => x.id === +id) || S.adm.treatments.find(x => x.id === +id);
+const cartTreats = () => S.cart.map(tById).filter(Boolean);
+const isAdmin = () => S.user?.role === 'admin';
+const isDesk = () => S.user?.role === 'desk';
+const isStaff = () => isAdmin() || isDesk();
+const saveCart = () => { S.cart = S.cart.filter(id => S.treats.some(x => x.id === id) || (S.pkgTreats || []).some(x => x.id === id)); store.set('dl-cart', S.cart); };
+
+async function api(path, method = 'GET', body) {
+  const send = method !== 'GET'; // every change is sent as JSON, which the server requires (protection against cross-site requests)
+  const r = await fetch('/api/' + path, { method, headers: send ? { 'Content-Type': 'application/json' } : {}, body: send ? JSON.stringify(body || {}) : undefined, credentials: 'same-origin' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(j.error ? tServer(j.error) : t('Something went wrong. Please try again.'));
+  return j;
+}
+
+/* ---------- loaders ---------- */
+async function loadConfig() { const c = await api('config'); S.cfg = c.settings; S.treatsRaw = c.treatments; locTreats(); saveCart(); }
+// Show each treatment in the visitor's language: English fields when chosen and filled in, Spanish otherwise.
+// Promotions currently running (the server only sends active ones), shown under the visitor's language.
+const promoLabel = p => (LANG === 'en' && p.name_en) || p.name;
+const promoOf = cat => (cfg().promos || []).find(p => p.name === cat || promoLabel(p) === cat);
+function locTreats() {
+  const en = LANG === 'en';
+  S.treats = (S.treatsRaw || []).map(x => { const p = promoOf(x.category); return !en ? x : { ...x, name: x.name_en || x.name, description: x.description_en || x.description, category: p ? promoLabel(p) : x.category_en || x.category }; });
+}
+// "Ends today / tomorrow / in 3 days / until 29 Nov" for a promotion's end date.
+function endsLabel(p) {
+  if (!p?.ends) return '';
+  const n = Math.round((new Date(p.ends + 'T12:00') - new Date((cfg().today || TODAY) + 'T12:00')) / 864e5);
+  return n <= 0 ? t('Last day') : n === 1 ? t('Ends tomorrow') : n <= 7 ? t('Ends in {n} days', { n }) : t('Until {d}', { d: dl(p.ends, { day: 'numeric', month: 'long' }) });
+}
+const iName = i => S.treats?.find(x => x.id === i.treatment_id)?.name || i.name;
+async function loadCal() {
+  if (!S.cart.length) { S.cal = {}; S.slots = []; return; }
+  S.cal = (await api('calendar?items=' + S.cart.join(','))).counts;
+  if (!S.bk.day || !S.cal[S.bk.day]) S.bk.day = Object.keys(S.cal).find(k => S.cal[k] > 0) || null;
+  await loadSlots();
+}
+async function loadSlots() {
+  S.slots = S.bk.day && S.cart.length ? (await api(`availability?day=${S.bk.day}&items=${S.cart.join(',')}`)).slots : [];
+  if (!S.slots.includes(S.bk.start)) S.bk.start = null;
+}
+async function loadMy() { S.my = S.user ? (await api('my/bookings')).bookings : []; S.pkgs = S.user?.role === 'client' ? (await api('my/packages')).packages : []; locPkgs(); }
+// The client's packages, and their treatments (bookable even after the promotion that sold them has ended).
+function locPkgs() {
+  const en = LANG === 'en';
+  S.pkgTreats = (S.pkgs || []).filter(p => p.status === 'active' && p.treatment).map(p => { const x = p.treatment; return en ? { ...x, name: x.name_en || x.name, description: x.description_en || x.description } : x; });
+}
+// Session the next booking of treatment x would use: from an open package, or the first of a new one.
+function pkgFor(x) {
+  if (!x || !(x.sessions > 1)) return null;
+  const p = (S.pkgs || []).find(p => p.status === 'active' && p.treatment_id === x.id && p.used + p.pending < p.total);
+  return p ? { included: true, n: p.used + p.pending + 1, total: p.total, left: p.total - p.used - p.pending } : { included: false, n: 1, total: x.sessions };
+}
+const sessLabel = (n, total) => t('Session {n} of {t}', { n, t: total });
+async function loadAdminBasics() {
+  if (!S.adm.treatments.length) S.adm.treatments = (await api('admin/treatments')).treatments;
+  S.adm.clients = (await api(isDesk() ? 'desk/clients' : 'admin/clients')).clients;
+  if (!S.adm.nb.mode) S.adm.nb.mode = isDesk() ? 'new' : 'existing';
+}
+async function loadDay() { S.adm.data = await api('admin/day?day=' + S.adm.day); await loadNb(); }
+async function loadNb() {
+  const nb = S.adm.nb, h = S.adm.data?.hours;
+  if (!nb.items.length || !h) { nb.slots = []; return; }
+  if (nb.force) { const len = nb.items.map(tById).reduce((a, x) => a + ceil15(x.mins + x.buffer), 0); nb.slots = []; for (let n = h[0]; n + len <= h[1]; n += 15) nb.slots.push(n); }
+  else nb.slots = (await api(`availability?day=${S.adm.day}&items=${nb.items.join(',')}`)).slots;
+}
+async function loadSettings() { const r = await api('admin/settings'); S.adm.settings = r.settings; S.adm.blocks = r.blocks; }
+
+/* ---------- shared pieces ---------- */
+const msgBox = () => S.msg ? `<div class="msg${S.msg.err ? ' err' : S.msg.warn ? ' warn' : ''}" id="msg" tabindex="-1">${esc(S.msg.t)}</div>` : '';
+// one persistent live region, so screen readers hear every update even though the page is re-rendered
+const announce = text => { const l = document.getElementById('live'); if (!l || !text) return; l.textContent = ''; setTimeout(() => { l.textContent = text; }, 60); };
+// Sign in / create account / forgot password. Clients sign in with their phone (or email); staff with their email.
+const pwField = (id, label, ac) => `<label for="${id}">${label}</label><div class="pw"><input id="${id}" type="password" minlength="8" required autocomplete="${ac}"><button type="button" class="sm" data-act="pwshow" data-for="${id}" aria-pressed="false" aria-label="${t('Show password')}">${t('Show')}</button></div>`;
+function authForms(where) {
+  const tab = S.bk.tab || 'login', c = cfg();
+  if (tab === 'register' && !S.regShown) S.regShown = Date.now();
+  const tabs = `<div class="tabs" role="group" aria-label="${t('Sign in or create account')}"><button class="sm" data-act="tab" data-t="login" aria-pressed="${tab === 'login'}">${t('Sign in')}</button><button class="sm" data-act="tab" data-t="register" aria-pressed="${tab === 'register'}">${t('Create account')}</button></div>`;
+  if (tab === 'register') return `${tabs}<form data-form="reg" data-where="${where}" novalidate>
+    <label for="r-n">${t('Full name')}</label><input id="r-n" required autocomplete="name">
+    <label for="r-p">${t('Mobile (WhatsApp)')}</label><input id="r-p" type="tel" required autocomplete="tel" inputmode="tel" placeholder="7123 4567" aria-describedby="r-p-h"><p class="note" id="r-p-h">${t('You’ll sign in with this number. We use it for your appointment confirmations.')}</p>
+    <label for="r-e">${t('Email (optional)')}</label><input id="r-e" type="email" autocomplete="email" aria-describedby="r-e-h"><p class="note" id="r-e-h">${t('Another way to sign in and to recover your account.')}</p>
+    ${pwField('r-w', t('Password, 8 or more characters'), 'new-password')}
+    <div class="hp" aria-hidden="true"><label for="r-web">Website</label><input id="r-web" tabindex="-1" autocomplete="off"></div>
+    <label class="check"><input type="checkbox" id="r-wa" checked> ${t('Send me my appointment confirmations on WhatsApp')}</label>
+    <button class="pri" style="width:100%;margin-top:16px">${t('Create account')}</button>
+    <p class="note" style="margin-top:10px">${t('We keep your name, phone and visit history to manage your appointments. You can change your details any time in My account.')}</p></form>`;
+  if (tab === 'forgot') {
+    const F = S.fp || {};
+    const off = !c.wa || c.wa === 'off';
+    return `${tabs}<h2 class="sub">${t('Reset your password')}</h2>${off ? `<p>${t('Ask us at the front desk, or message us on WhatsApp at {p}, and we’ll give you a temporary password.', { p: esc(c.phone || '') })}</p>`
+      : !F.sent ? `<form data-form="forgot"><p class="note">${t('We’ll send a 6-digit code to the WhatsApp of your account.')}</p><label for="f-p">${t('Mobile (WhatsApp)')}</label><input id="f-p" type="tel" required autocomplete="tel" inputmode="tel" value="${esc(F.phone || '')}"><button class="pri" style="width:100%;margin-top:16px">${t('Send me a code')}</button></form>`
+      : `<form data-form="reset"><p class="note">${t('If {p} has an account, a code is on its way by WhatsApp. It works for 15 minutes.', { p: esc(F.phone) })}</p>${F.preview?.length ? `<div class="wa-demo"><p class="note">${t('Demo: this is the WhatsApp message the client receives.')}</p>${F.preview.map(waBubble).join('')}</div>` : ''}
+        <label for="f-c">${t('Code')}</label><input id="f-c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>${pwField('f-w', t('New password, 8 or more characters'), 'new-password')}
+        <button class="pri" style="width:100%;margin-top:16px">${t('Save new password')}</button><button type="button" class="linkbtn" style="margin-top:10px" data-act="fpagain">${t('Send a new code')}</button></form>`}
+      <p style="margin-top:12px"><button class="linkbtn" data-act="tab" data-t="login">${t('Back to sign in')}</button></p>`;
+  }
+  return `${tabs}<form data-form="login" data-where="${where}"><label for="l-e">${t('Mobile or email')}</label><input id="l-e" required autocomplete="username" aria-describedby="l-e-h"><p class="note" id="l-e-h">${t('Clients: your mobile number. Staff: your email.')}</p>${pwField('l-w', t('Password'), 'current-password')}<button class="pri" style="width:100%;margin-top:16px">${t('Sign in')}</button></form>
+    <p style="margin-top:10px"><button class="linkbtn" data-act="tab" data-t="forgot">${t('Forgot your password?')}</button></p>`;
+}
+const itemsList = b => b.items.map(i => `${esc(iName(i))}${i.session_no ? ` <span class="chip sess">${i.session_no}/${i.pkg_total}</span>` : ''} <span class="note">${tl(i.start)}</span>`).join('<br>');
+
+/* ---------- public pages ---------- */
+function vHome() {
+  const c = cfg(), cats = [...new Set(S.treats.map(x => x.category))];
+  return `<section class="hero"><div class="wrap"><div><h1 class="brand">${esc(c.name)}</h1><p class="lead">${esc(c.tagline)}</p>
+    <div class="acts"><a class="btn light" href="#treatments">${t('Book an appointment')}</a><a class="btn ghost" href="#treatments">${t('See offers')}</a></div></div><div class="hero-logo"><img src="img/logo.svg" alt="${t('Depilaser logo')}" width="440" height="440"></div></div></section>
+  <section class="band"><div class="wrap"><h2>${t('Offers')}</h2><p class="note" style="max-width:40em">${t('Choose one treatment or combine several into a single visit. We schedule them back to back.')}</p>
+    <div class="cards" style="margin-top:20px">${cats.map(cat => { const ts = S.treats.filter(x => x.category === cat); return `<div class="card"><h3>${esc(cat)}</h3><p class="note">${ts.slice(0, 4).map(x => esc(x.name)).join(' · ')}${ts.length > 4 ? t(' and more') : ''}</p><div class="meta"><span>${plural(ts.length, '{n} treatment', '{n} treatments')}</span><b>${ts.some(x => +x.price) ? t('from {p}', { p: esc(money(Math.min(...ts.filter(x => +x.price).map(x => x.price)))) }) : t('Price on request')}</b></div><button data-act="cat" data-c="${esc(cat)}">${t('View {c}', { c: esc(cat.toLowerCase()) })}</button></div>`; }).join('')}</div></div></section>
+  <section class="band alt"><div class="wrap"><h2>${t('How booking works')}</h2><div class="steps" style="margin-top:20px">
+    <div><b>${t('Choose treatments')}</b><p>${t('Add one or more treatments to your visit from the treatments page.')}</p></div>
+    <div><b>${t('Pick a time')}</b><p>${t('See real availability in 15-minute steps. Times that are full never show.')}</p></div>
+    <div><b>${t('Confirm')}</b><p>${t('Sign in or create an account in seconds. Manage or cancel your visit from your account.')}</p></div></div></div></section>
+  <section class="band"><div class="wrap info">
+    <div><h2>${t('About us')}</h2><p>${esc(c.about)}</p></div>
+    <div><h2>${t('Opening hours')}</h2><table class="hours"><caption class="sr-only">${t('Opening hours')}</caption>${[1, 2, 3, 4, 5, 6, 0].map(i => { const h = c.hours?.[i]; return `<tr><th scope="row">${dayName(i)}</th><td>${h ? tl(mm(h[0])) + ' – ' + tl(mm(h[1])) : t('Closed')}</td></tr>`; }).join('')}</table></div>
+    <div><h2>${t('Visit us')}</h2>${c.address ? `<p>${esc(c.address)}</p>` : ''}${c.phone ? `<p>${t('Phone')}: <a href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a></p>` : ''}${c.email ? `<p>${t('Email')}: <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>` : ''}
+      ${!c.address && !c.phone && !c.email ? `<p class="note">${t('Contact details appear here once they’re added in Admin → Settings.')}</p>` : ''}<a class="btn pri" href="#treatments">${t('Book now')}</a></div></div></section>`;
+}
+function vTreatments() {
+  const cats = [...new Set(S.treats.map(x => x.category))]; if (!cats.includes(S.cat)) S.cat = 'All'; const show = S.cat === 'All' ? cats : cats.filter(c => c === S.cat);
+  return `<div class="wrap page"><h1>${t('Treatments & offers')}</h1><p class="note" style="max-width:42em">${t('Laser hair removal packages and single zones. Add one or more to your visit; times shown are per session.')}</p>
+  <div class="chips" role="group" aria-label="${t('Filter by category')}">${['All', ...cats].map(c => `<button class="sm" data-act="cat" data-c="${esc(c)}" aria-pressed="${S.cat === c}">${c === 'All' ? t('All') : esc(c)}</button>`).join('')}</div>
+  ${show.map(cat => { const ts = S.treats.filter(x => x.category === cat), pr = promoOf(cat), pk = !!pr, none = ts.every(x => !+x.price), el = endsLabel(pr); return `<h2 class="cat${pk ? ' promo' : ''}">${esc(cat)}${el ? ` <span class="ends">${esc(el)}</span>` : ''}</h2>${pk ? `<p class="note catnote">${t('Prices are for the full package. Booking reserves your first session; we schedule the rest with you.')}</p>` : none ? `<p class="note catnote">${t('Each zone is priced after a short assessment. Ask us on WhatsApp or at your visit.')}</p>` : ''}<div class="cards">${ts.map(x => { const on = S.cart.includes(x.id); return `<article class="card${pk ? ' offer' : ''}">${pk ? `<span class="tag">${esc(cat)}</span>` : ''}<h3>${esc(x.name)}</h3><p>${esc(x.description)}</p>${(pk => pk?.included ? `<p class="own">${t('You have this package: {n} sessions left to book.', { n: pk.left })}</p>` : '')(pkgFor(x))}<div class="meta"><span>${dur(x.mins)}${pk ? ' · ' + t('per session') : ''}</span><b>${esc(priceLabel(x.price))}</b></div><button data-act="toggle" data-id="${x.id}" aria-pressed="${on}" class="${on ? '' : 'pri'}">${on ? t('Added · Remove') : t('Add to booking')}</button></article>`; }).join('')}</div>`; }).join('')}
+  ${S.treats.length ? '' : `<p>${t('Treatments will be listed here soon.')}</p>`}</div>`;
+}
+function cartBar() {
+  if (!S.cart.length || !['home', 'treatments'].includes(S.route)) return '';
+  const ts = cartTreats(), mins = ts.reduce((a, x) => a + x.mins, 0), price = ts.reduce((a, x) => a + x.price, 0);
+  return `<div class="cartbar" role="region" aria-label="${t('Your visit')}"><div class="wrap"><span><b>${plural(ts.length, '{n} treatment', '{n} treatments')}</b> · ${dur(mins)} · ${esc(money(price))}</span><a class="btn light" href="#book">${t('Choose a time')}</a></div></div>`;
+}
+function vBook() {
+  const c = cfg(), ts = cartTreats();
+  if (!ts.length) return `<div class="wrap page"><h1>${t('Book a visit')}</h1><div class="panel"><p>${t('Start by choosing one or more treatments.')}</p><a class="btn pri" href="#treatments">${t('Choose treatments')}</a></div></div>`;
+  const mins = ts.reduce((a, x) => a + x.mins, 0), price = ts.reduce((a, x) => a + (pkgFor(x)?.included ? 0 : x.price), 0);
+  let days = ''; for (let i = 0; i < 21; i++) {
+    const k = addDays(TODAY, i), open = !!c.hours?.[dateOf(k).getDay()], n = S.cal[k] ?? 0;
+    days += `<button class="day" data-act="bday" data-k="${k}" aria-pressed="${k === S.bk.day}"${!open || !n ? ' disabled' : ''}><small>${dl(k, { weekday: 'short' })}</small><b>${dateOf(k).getDate()}</b><span class="sr-only">${esc(dateOf(k).toLocaleDateString(LOC(), { month: 'long' }))},</span><small>${!open ? t('Closed') : n ? t('{n} times', { n }) : t('Full')}</small></button>`;
+  }
+  const groups = [['Morning', 0, 720], ['Afternoon', 720, 1140], ['Evening', 1140, 1440]].map(([l, a, b]) => [t(l), S.slots.filter(n => n >= a && n < b)]).filter(g => g[1].length);
+  const sel = S.bk.start != null;
+  let at = S.bk.start; const sched = sel ? ts.map(x => { const s = at; at += ceil15(x.mins + x.buffer); return `<li><span>${esc(x.name)}</span><span class="note nw">${tl(s)}</span></li>`; }).join('') : '';
+  return `<div class="wrap page"><h1>${t('Book your visit')}</h1>${msgBox()}<div class="grid"><div>
+  <section class="panel"><h2>${t('Your visit')}</h2><ul class="visit">${ts.map((x, i) => `<li><span><b>${esc(x.name)}</b><br><span class="note">${dur(x.mins)} · ${(pk => !pk ? esc(priceLabel(x.price)) : pk.included ? `${sessLabel(pk.n, pk.total)} · ${t('included in your package')}` : `${esc(priceLabel(x.price))} · ${t('package of {t} sessions; this is session 1', { t: pk.total })}`)(pkgFor(x))}</span></span><span class="ord"><button class="icon sm" data-act="mv" data-i="${i}" data-d="-1" aria-label="${t('Move {x} earlier', { x: esc(x.name) })}"${i ? '' : ' disabled'}>↑</button><button class="icon sm" data-act="mv" data-i="${i}" data-d="1" aria-label="${t('Move {x} later', { x: esc(x.name) })}"${i < ts.length - 1 ? '' : ' disabled'}>↓</button><button class="icon sm warn" data-act="toggle" data-id="${x.id}" aria-label="${t('Remove {x}', { x: esc(x.name) })}">✕</button></span></li>`).join('')}</ul>
+    <div class="total"><span>${t('{d} of treatments', { d: dur(mins) })}</span><span>${esc(money(price))}</span></div><p style="margin-top:12px"><a href="#treatments">${t('+ Add another treatment')}</a></p></section>
+  <section class="panel"><h2>${t('Pick a day')}</h2><div class="strip">${days}</div>
+    <h2 style="margin-top:20px">${t('Pick a time')}</h2>${!S.bk.day ? `<p class="note">${t('No free times in the next three weeks for this combination. Try fewer treatments or call us.')}</p>` : groups.length ? groups.map(([l, list], gi) => `<h3 id="sg${gi}">${l}</h3><div class="slots" role="group" aria-labelledby="sg${gi}">${list.map(n => `<button class="slot" data-act="bslot" data-n="${n}" aria-pressed="${n === S.bk.start}">${tl(n)}</button>`).join('')}</div>`).join('') : `<p class="note">${t('No times left on this day.')}</p>`}</section></div>
+  <aside class="panel"><h2>${t('Confirm')}</h2>${sel ? `<div class="summary"><b>${dlong(S.bk.day)}</b><br>${t('Arrive by {t}', { t: tl(S.bk.start) })}<ul class="visit" style="margin-top:8px">${sched}</ul></div>` : `<p class="note">${t('Pick a day and time to continue.')}</p>`}
+    <label for="bk-notes">${t('Anything we should know? (optional)')}</label><textarea id="bk-notes" placeholder="${t('Skin sensitivities, first visit, preferences…')}"></textarea>
+    ${S.user ? `<p class="note" style="margin-top:12px">${t('Booking as')} <b>${esc(S.user.name)}</b> (${esc(S.user.phone || S.user.email || '')})</p>${c.wa && c.wa !== 'off' && S.user.role === 'client' ? `<label class="check wa-opt"><input type="checkbox" id="bk-wa"${S.user.wa_optin !== false ? ' checked' : ''}> <span>${WA_ICON}${S.user.phone ? t('Send me the confirmation on WhatsApp ({p})', { p: esc(S.user.phone) }) : t('Send me the confirmation on WhatsApp (add your phone in My account)')}</span></label>` : ''}<button class="pri" style="width:100%" data-act="confirm"${sel ? '' : ' disabled'}>${price || !ts.every(x => pkgFor(x)?.included) ? t('Confirm booking · {p}', { p: esc(money(price)) }) : t('Confirm booking · included in your package')}</button>`
+      : `<h3>${t('Sign in to confirm')}</h3>${authForms('book')}`}
+    <p class="note" style="margin-top:14px">${t('Free cancellation online up to {h} hours before your visit. Payment is taken at the clinic.', { h: +c.cancelHours })}</p></aside></div></div>`;
+}
+function vBooked() {
+  const b = S.last; if (!b) return vAccount();
+  return `<div class="wrap page"><div class="panel" style="max-width:620px;margin:0 auto"><h1>${t('You’re booked')}</h1><p>${t('We look forward to seeing you, {n}.', { n: esc(S.user?.name?.split(' ')[0] || '') })}</p>
+  <div class="summary"><b>${dlong(b.day)}</b> · ${t('Arrive by {t}', { t: tl(b.start) })}<ul class="visit" style="margin-top:8px">${b.items.map(i => `<li><span>${esc(iName(i))}${i.session_no ? `<br><span class="note">${sessLabel(i.session_no, i.pkg_total)}</span>` : ''}</span><span class="note">${tl(i.start)}</span></li>`).join('')}</ul><div class="total"><span>${t('Total')}</span><span>${b.price || !b.items.every(i => i.session_no > 1) ? esc(money(b.price)) : t('Included in your package')}</span></div></div>
+  ${S.lastWa?.sent ? `<p class="wa-note">${WA_ICON}<span>${t('We sent your confirmation by WhatsApp. Reply to that message to chat with us.')}</span></p>` : ''}
+  ${S.lastWa?.preview?.length ? `<section class="wa-demo" aria-labelledby="wap"><h2 id="wap">${t('WhatsApp preview (demo)')}</h2><p class="note">${t('The demo sends nothing. These are the messages the live site sends at this moment:')}</p>${S.lastWa.preview.map(m => waBubble(m)).join('')}</section>` : ''}
+  <p class="note">${t('You can cancel online up to {h} hours before. Please arrive 5 minutes early.', { h: +cfg().cancelHours })}</p><div class="acts"><a class="btn pri" href="#account">${t('My bookings')}</a><a class="btn" href="#home">${t('Back to home')}</a></div></div></div>`;
+}
+const pwForm = forced => `<form data-form="cpw"><label for="c-o">${forced ? t('Temporary password') : t('Current password')}</label><input id="c-o" type="password" required autocomplete="current-password"><label for="c-n">${t('New password')}</label><input id="c-n" type="password" minlength="8" required autocomplete="new-password"><button class="pri" style="margin-top:12px">${t('Change password')}</button></form>`;
+function vAccount() {
+  if (!S.user) return `<div class="wrap page"><div class="panel" style="max-width:480px;margin:0 auto"><h1 style="font-size:40px">${S.bk.tab === 'register' ? t('Create your account') : t('My account')}</h1>${msgBox()}${authForms('account')}</div></div>`;
+  const u = S.user, c = cfg();
+  if (isStaff() && !u.must_change) return `<div class="wrap page"><h1>${t('Hello, {n}', { n: esc(u.name.split(' ')[0]) })}</h1>${msgBox()}<div class="grid"><section class="panel"><h2>${isDesk() ? t('Front desk') : t('Admin')}</h2><p class="note">${t('Signed in as {e}', { e: esc(u.email) })}</p><div class="acts"><a class="btn pri" href="#admin">${isDesk() ? t('Open front desk') : t('Open admin')}</a><button data-act="out">${t('Sign out')}</button></div></section>
+    <aside class="panel"><h2>${t('Change password')}</h2>${pwForm(false)}</aside></div></div>`;
+  if (u.must_change) return `<div class="wrap page"><div class="panel" style="max-width:480px;margin:0 auto"><h1 style="font-size:40px">${t('Choose a new password')}</h1>${msgBox()}<p class="note">${t('You signed in with a temporary password. Set your own to continue.')}</p>${pwForm(true)}</div></div>`;
+  const up = S.my.filter(b => b.status === 'booked' && until(b.day, b.end) > 0), past = S.my.filter(b => !up.includes(b)).reverse().slice(0, 10);
+  const pk = S.pkgs || [], act = pk.filter(p => p.status === 'active'), old = pk.filter(p => p.status !== 'active');
+  const pkPanel = pk.length ? `<section class="panel"><h2>${t('My packages')}</h2><ul class="pkgs">${act.map(p => { const left = p.total - p.used - p.pending; return `<li><div class="pk-h"><b>${esc(iName({ treatment_id: p.treatment_id, name: p.name }))}</b><span class="note">${t('{u} of {t} sessions used', { u: p.used, t: p.total })}</span></div>
+      <progress max="${p.total}" value="${p.used}" aria-label="${esc(t('{u} of {t} sessions used', { u: p.used, t: p.total }))}"></progress>
+      <p class="note">${[p.pending ? plural(p.pending, '{n} session booked', '{n} sessions booked') : '', left ? plural(left, '{n} session left to book', '{n} sessions left to book') : t('All sessions are booked')].filter(Boolean).join(' · ')}</p>
+      ${left ? `<button class="sm pri" data-act="pkbook" data-id="${p.treatment_id}">${t('Book my next session')}</button>` : ''}</li>`; }).join('')}
+      ${old.map(p => `<li class="done"><div class="pk-h"><b>${esc(iName({ treatment_id: p.treatment_id, name: p.name }))}</b><span class="chip ${p.status === 'completed' ? 'done' : 'cancelled'}">${p.status === 'completed' ? t('Completed') : t('Cancelled')}</span></div><p class="note">${t('{u} of {t} sessions used', { u: p.used, t: p.total })}</p></li>`).join('')}</ul></section>` : '';
+  return `<div class="wrap page"><h1>${t('Hello, {n}', { n: esc(u.name.split(' ')[0]) })}</h1>${msgBox()}<div class="grid"><div>${pkPanel}<section class="panel"><div class="bar"><h2>${t('Upcoming visits')}</h2><a class="btn pri sm" href="#treatments">${t('Book again')}</a></div>
+    ${up.length ? `<ul class="blist">${up.map(b => { const can = until(b.day, b.start) >= c.cancelHours * 60; return `<li><div class="t">${tl(b.start)}</div><div class="c"><div><b>${dlong(b.day)}</b><div class="note">${itemsList(b)}</div></div>${can ? `<button class="sm warn" data-act="mycancel" data-id="${b.id}">${S.adm.confirm === 'b' + b.id ? t('Tap again to cancel') : t('Cancel')}</button>` : `<span class="note">${t('Within {h} h: call to change', { h: +c.cancelHours })}</span>`}</div></li>`; }).join('')}</ul>` : `<p class="note">${t('No upcoming visits.')}</p>`}</section>
+    ${past.length ? `<section class="panel"><h2>${t('Past visits')}</h2><ul class="blist">${past.map(b => `<li class="${esc(b.status)}"><div class="t">${dl(b.day, { day: 'numeric', month: 'short' })}</div><div class="c"><div class="who">${b.items.map(i => esc(iName(i)) + (i.session_no ? ` <span class="chip sess">${i.session_no}/${i.pkg_total}</span>` : '')).join(', ')}</div><span class="chip ${esc(b.status)}">${esc(stName(b.status === 'booked' ? 'done' : b.status))}</span></div></li>`).join('')}</ul></section>` : ''}</div>
+  <aside class="panel"><h2>${t('Your details')}</h2><form data-form="profile"><label for="pf-n">${t('Name')}</label><input id="pf-n" value="${esc(u.name)}" required autocomplete="name"><label for="pf-p">${t('Mobile (WhatsApp)')}</label><input id="pf-p" type="tel" value="${esc(u.phone || '')}" autocomplete="tel" aria-describedby="pf-p-h"><p class="note" id="pf-p-h">${t('You sign in with this number.')}</p><label for="pf-e">${t('Email (optional)')}</label><input id="pf-e" type="email" value="${esc(u.email || '')}" autocomplete="email"><label class="check"><input type="checkbox" id="pf-wa"${u.wa_optin !== false ? ' checked' : ''}> ${t('Send me my appointment confirmations on WhatsApp')}</label><button class="sm">${t('Save details')}</button></form>
+    <details style="margin-top:16px"><summary style="cursor:pointer;min-height:32px">${t('Change password')}</summary>${pwForm(false)}</details>
+    <div class="acts" style="margin-top:16px">${isAdmin() ? `<a class="btn pri" href="#admin">${t('Open admin')}</a>` : ''}<button data-act="out">${t('Sign out')}</button></div></aside></div></div>`;
+}
+
+/* ---------- admin ---------- */
+const subnav = () => `<nav class="subnav" aria-label="${t('Admin')}">${[['admin', 'Schedule'], ['admin-clients', 'Clients'], ['admin-treatments', 'Treatments'], ['admin-hours', 'Hours & blocks'], ['admin-team', 'Team'], ['admin-whatsapp', 'WhatsApp'], ['admin-settings', 'Website']].map(([k, l]) => `<a href="#${k}"${S.route === k ? ' aria-current="page"' : ''}>${t(l)}</a>`).join('')}</nav>`;
+const timeOpts = (from, to, sel) => { let o = ''; for (let n = from; n <= to; n += 15) o += `<option value="${n}"${n === sel ? ' selected' : ''}>${tl(n)}</option>`; return o; };
+// Blocks: which cabins, why, and a required note.
+const BLOCK_KINDS = { staff: 'Staff absent', equipment: 'Equipment fault', maintenance: 'Maintenance', training: 'Training', break: 'Lunch or break', holiday: 'Holiday or closure', other: 'Other' };
+const cabName = n => t('Cabin {n}', { n });
+function cabText(b) {
+  const c = b.cabins == null || b.cabins === '' ? null : b.cabins === 'all' ? 'all' : JSON.parse(b.cabins);
+  if (c === 'all') return t('All cabins');
+  if (c) return c.length === 1 ? cabName(c[0]) : t('Cabins {l}', { l: c.join(', ') });
+  return b.capacity ? plural(b.capacity, '{n} booth open', '{n} booths open') : t('Blocked');
+}
+const blockText = b => `<span><b>${esc(cabText(b))}</b>${b.kind ? ' · ' + esc(t(BLOCK_KINDS[b.kind] || b.kind)) : ''}</span>${b.reason ? `<span class="bnote">${esc(b.reason)}</span>` : ''}${b.by_name ? `<span class="note">${t('By {n}', { n: esc(b.by_name) })}${b.by_role === 'desk' && b.by_name !== t('Front desk') ? ' (' + t('Front desk') + ')' : ''}${b.created_at ? ' · ' + esc(when(b.created_at)) : ''}</span>` : ''}${b.removed_at ? `<span class="note rem">${t('Removed by {n}', { n: esc(b.removed_by || '—') })} · ${esc(when(b.removed_at))}</span>` : ''}`;
+function blockFields(p, booths) {
+  return `<fieldset class="cabs"><legend>${t('Cabins to block')}</legend><div class="cabgrid">${Array.from({ length: booths }, (_, i) => `<label class="check"><input type="checkbox" id="${p}-cab${i + 1}" data-cab="${i + 1}"> ${cabName(i + 1)}</label>`).join('')}<label class="check"><input type="checkbox" id="${p}-caball" data-act="caball" data-p="${p}"> ${t('All cabins')}</label></div></fieldset>
+    <label for="${p}-kind">${t('Reason')}</label><select id="${p}-kind" required><option value="">${t('Choose…')}</option>${Object.entries(BLOCK_KINDS).map(([k, v]) => `<option value="${k}">${t(v)}</option>`).join('')}</select>
+    <label for="${p}-note">${isDesk() ? t('Note (required)') : t('Note (optional)')}</label><textarea id="${p}-note"${isDesk() ? ' required minlength="3"' : ''} maxlength="300" placeholder="${t('e.g. Andrea is off sick; the laser in cabin 2 shows error E4, technician coming Thursday')}" aria-describedby="${p}-note-h"></textarea><p class="note" id="${p}-note-h">${isDesk() ? t('Required for the front desk. It stays on record with your name, and the admin can see every block and who removed it.') : t('Only staff see this. It stays on record with your name.')}</p>`;
+}
+function readBlock(p) {
+  const all = checked(p + '-caball'), cabins = all ? 'all' : [...document.querySelectorAll(`[id^="${p}-cab"][data-cab]`)].filter(x => x.checked).map(x => +x.dataset.cab);
+  if (!all && !cabins.length) { say(t('Choose which cabins to block.'), 1); $(`#${p}-cab1`)?.focus(); return null; }
+  if (!val(p + '-kind')) { say(t('Choose the reason for the block.'), 1); $(`#${p}-kind`)?.focus(); return null; }
+  if (isDesk() && val(p + '-note').length < 3) { say(t('Write a note explaining the block. It’s required.'), 1); $(`#${p}-note`)?.focus(); return null; }
+  return { cabins, kind: val(p + '-kind'), reason: val(p + '-note') };
+}
+// After blocking, list bookings that no longer have a free cabin.
+const clashMsg = (base, r) => ({ t: base + (r.clashes?.length ? ' ' + t('Heads up: these bookings no longer have a free cabin, move them or let the clients know: {l}.', { l: r.clashes.map(c => `${c.name} (${dl(c.day, { weekday: 'short', day: 'numeric' })}, ${tl(c.start)})`).join('; ') }) : ''), warn: !!r.clashes?.length });
+const boothOpts = n => Array.from({ length: n }, (_, i) => `<option value="${i}">${i ? t('{i} of {n}', { i, n }) : t('None (blocked)')}</option>`).join('');
+const head = () => isDesk() ? `<div class="wrap page"><h1>${t('Front desk')}</h1>${msgBox()}` : `<div class="wrap page"><h1>${t('Admin')}</h1>${subnav()}${msgBox()}`;
+function vAdmin() {
+  const d = S.adm.data; if (!d) return '';
+  const bs = d.bookings, live = bs.filter(b => b.status !== 'cancelled');
+  const used = d.timeline.reduce((a, x) => a + x.used, 0), capT = d.timeline.reduce((a, x) => a + x.cap, 0), blocked = d.timeline.filter(x => x.cap < d.booths).length;
+  const rowsHtml = d.timeline.map(x => {
+    const blks = d.blocks.filter(b => x.t >= b.start && x.t < b.end), blk = blks[0], starting = blks.filter(b => b.start === x.t), starts = live.filter(b => b.items.some(i => i.start === x.t));
+    const cls = x.cap === 0 ? 'blocked full' : x.used >= x.cap ? 'full' : x.cap < d.booths ? 'blocked' : '';
+    return `<tr class="${cls}"><th scope="row">${tl(x.t)}</th><td><span class="sr-only">${t('{u} of {c} booths in use', { u: x.used, c: x.cap })}${x.cap === 0 ? ', ' + t('blocked') : ''}</span><div class="meter" aria-hidden="true"><i><span style="width:${x.cap ? Math.min(100, x.used / x.cap * 100) : 100}%"></span></i><em>${x.used}/${x.cap}</em></div></td><td>${starts.map(b => esc(b.client_name.split(' ')[0])).join(', ')}${starting.map(b => `<div class="blk">${blockText(b)}<span class="note">${t('until {t}', { t: tl(b.end) })}</span></div>`).join('')}</td>
+      <td style="text-align:right">${starting.filter(b => !isDesk() || b.by_user === S.user.id).map(b => `<button class="sm" data-act="unblock" data-id="${b.id}" aria-label="${esc(t('Unblock {c} from {t}', { c: cabText(b), t: tl(b.start) }))}">${t('Unblock')}</button>`).join('') + (x.cap > 0 ? `<button class="sm" data-act="block1" data-t="${x.t}" aria-label="${t('Block cabins from {t}', { t: tl(x.t) })}">${t('Block')}</button>` : '')}</td></tr>`;
+  }).join('');
+  const nb = S.adm.nb, cl = S.adm.clients;
+  const btn = (b, s, l, w) => `<button class="sm${w ? ' warn' : ''}" data-act="st" data-id="${b.id}" data-s="${s}">${t(l)}</button>`;
+  const dayPl = dayName(dateOf(S.adm.day).getDay()).toLowerCase();
+  return `${head()}
+  <div class="bar"><h2>${dlong(S.adm.day)}</h2><div class="acts"><button class="sm icon" data-act="aday" data-n="-1" aria-label="${t('Previous day')}">‹</button><button class="sm" data-act="aday" data-n="0">${t('Today')}</button><button class="sm icon" data-act="aday" data-n="1" aria-label="${t('Next day')}">›</button><input type="date" id="ad-date" data-fresh value="${S.adm.day}" style="width:auto" aria-label="${t('Go to date')}"></div></div>
+  ${!d.hours ? `<div class="panel"><p>${t('Closed on {d}. Change opening days under', { d: dayPl })} ${isDesk() ? '' : `<a href="#admin-hours">${t('Hours & blocks')}</a>`}.</p></div>` : `
+  <div class="stats"><div class="stat"><b>${live.length}</b>${t('bookings')}</div><div class="stat"><b>${capT ? Math.round(used / capT * 100) : 0}%</b>${t('booth time booked')}</div><div class="stat"><b>${d.booths}</b>${t('booths')}</div><div class="stat"><b>${blocked}</b>${t('blocked or reduced slots')}</div>${isDesk() ? '' : `<div class="stat"><b>${esc(money(live.reduce((a, b) => a + b.price, 0)))}</b>${t('booked value')}</div>`}</div>
+  <div class="grid${isDesk() ? ' desk' : ''}"><div><section class="panel"><div class="bar"><h2>${t('Booth use')}</h2><span class="note">${t('booked / available booths, every 15 min')}</span></div><div style="overflow-x:auto"><table class="tl"><caption class="sr-only">${t('Booth use')}: ${t('booked / available booths, every 15 min')}</caption><thead class="sr-only"><tr><th scope="col">${t('Time')}</th><th scope="col">${t('Booths in use')}</th><th scope="col">${t('Starting')}</th><th scope="col">${t('Actions')}</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+    ${`<form data-form="blockrange"><h3 id="brh">${t('Block cabins on this day')}</h3><p class="note">${t('For a staff member who didn’t come in, equipment that isn’t working, or a break. Bookings already made stay; the site stops offering the blocked cabins.')}</p><div class="row"><div><label for="br-f">${t('From')}</label><select id="br-f">${timeOpts(d.hours[0], d.hours[1] - 15, d.hours[0])}</select></div><div><label for="br-t">${t('To')}</label><select id="br-t">${timeOpts(d.hours[0] + 15, d.hours[1], d.hours[1])}</select></div></div>${blockFields('br', d.booths)}<button class="pri" style="margin-top:12px">${t('Block this time')}</button></form>`}</section></div>
+  <div><section class="panel"><h2>${t('Bookings')}</h2>${bs.length ? `<ul class="blist">${bs.map(b => `<li class="${esc(b.status)}"><div class="t">${tl(b.start)}</div><div class="c"><div class="who"><b>${esc(b.client_name)}</b> <span class="note nw">${esc(b.client_phone || '')}</span><div class="note">${itemsList(b)}</div>${b.notes ? `<div class="note">“${esc(b.notes)}”</div>` : ''}</div><div class="acts"><span class="chip ${esc(b.status)}">${esc(stName(b.status))}</span>${isDesk() ? '' : b.status === 'booked' ? btn(b, 'done', 'Done') + btn(b, 'no-show', 'No-show') + btn(b, 'cancelled', 'Cancel', 1) : btn(b, 'booked', 'Undo')}</div></div></li>`).join('')}</ul>` : `<p class="note">${t('No bookings on this day.')}</p>`}</section>
+  <section class="panel nbpanel"><h2>${t('New booking')}</h2>${`
+    <div class="tabs" role="group" aria-label="${t('Client')}"><button class="sm" data-act="nbmode" data-m="new" aria-pressed="${nb.mode === 'new'}">${t('New walk-in')}</button><button class="sm" data-act="nbmode" data-m="existing" aria-pressed="${nb.mode !== 'new'}">${t('Existing client')}</button></div>
+    ${nb.mode === 'new' ? `<div class="row"><div><label for="wi-n">${t('Name')}</label><input id="wi-n" autocomplete="off"></div><div><label for="wi-p">${t('Phone')}</label><input id="wi-p" type="tel" autocomplete="off"></div></div>`
+    : cl.length ? `<label for="nb-c">${t('Client')}</label><select id="nb-c" data-nb="client"><option value="">${t('Choose a client…')}</option>${cl.map(x => `<option value="${x.id}"${String(x.id) === String(nb.client) ? ' selected' : ''}>${esc(x.name)}${x.phone ? ' · ' + esc(x.phone) : ''}</option>`).join('')}</select>` : `<p class="note">${t('No clients yet. Use New walk-in.')}</p>`}
+    <label>${t('Treatments, in order')}</label><div class="tchecks">${S.adm.treatments.map(x => { const i = nb.items.indexOf(x.id); return `<label><input type="checkbox" data-act="nbt" data-id="${x.id}"${i >= 0 ? ' checked' : ''}> ${i >= 0 ? `<b>${i + 1}.</b> ` : ''}${esc(x.name)} <span class="note">${dur(x.mins)}${x.active ? '' : ' · ' + t('hidden')}</span></label>`; }).join('')}</div>
+    ${isDesk() ? '' : `<label class="check"><input type="checkbox" data-act="nbforce"${nb.force ? ' checked' : ''}> ${t('Allow overbooking (ignore booth limits)')}</label>`}
+    ${cfg().wa && cfg().wa !== 'off' ? `<label class="check"><input type="checkbox" id="nb-wa"> ${t('Send WhatsApp confirmation to the client')}</label>` : ''}
+    <label for="nb-n">${t('Notes')}</label><input id="nb-n">
+    <h3 id="nbst">${t('Start time')}</h3>${nb.items.length ? nb.slots.length ? `<div class="slots" role="group" aria-labelledby="nbst">${nb.slots.map(n => `<button class="slot" data-act="nbook" data-n="${n}">${tl(n)}</button>`).join('')}</div>` : `<p class="note">${t('No free times for this combination on this day.')}</p>` : `<p class="note">${t('Tick treatments to see free times.')}</p>`}`}</section></div></div>`}</div>`;
+}
+function vAdminClients() {
+  const q = S.adm.q.toLowerCase(), all = S.adm.clients;
+  const acct = c => c.has_password ? (c.must_change ? t('Temporary password') : t('Online account')) : t('No login');
+  const next = c => { const b = c.bookings.find(b => b.status === 'booked' && until(b.day, b.start) > 0); return b ? dl(b.day) + ', ' + tl(b.start) : '—'; };
+  const list = all.filter(c => !q || [c.name, c.email, c.phone].join(' ').toLowerCase().includes(q));
+  const c = all.find(x => x.id === S.adm.sel); let side;
+  if (c) {
+    const id = c.id, visits = c.bookings.filter(b => b.status === 'done').length, ns = c.bookings.filter(b => b.status === 'no-show').length;
+    side = `<div class="bar"><h2>${esc(c.name)}</h2><button class="sm" data-act="csel" data-id="">${t('Close')}</button></div>
+    <dl class="kv"><dt>${t('Visits')}</dt><dd>${t('{n} completed', { n: visits })}${ns ? ', ' + plural(ns, '{n} no-show', '{n} no-shows') : ''}</dd><dt>${t('Spent')}</dt><dd>${esc(money(c.bookings.filter(b => b.status === 'done').reduce((a, b) => a + b.price, 0)))}</dd></dl>
+    <form data-form="editc" data-id="${id}"><label for="en-${id}">${t('Name')}</label><input id="en-${id}" value="${esc(c.name)}" required><label for="ee-${id}">${t('Login email')}</label><input id="ee-${id}" type="email" value="${esc(c.email || '')}"><label for="ep-${id}">${t('Phone')}</label><input id="ep-${id}" type="tel" value="${esc(c.phone || '')}">
+      <label for="eo-${id}">${t('Staff notes (skin type, patch test, consent…) · clients never see these')}</label><textarea id="eo-${id}">${esc(c.notes || '')}</textarea><button class="pri" style="margin-top:12px">${t('Save changes')}</button></form>
+    <h3>${t('Login information')}</h3><dl class="kv"><dt>${t('Account')}</dt><dd>${acct(c)}</dd><dt>${t('Login email')}</dt><dd>${esc(c.email || '—')}</dd><dt>${t('Password')}</dt><dd>${c.has_password ? t('Stored securely (bcrypt hash)') : t('Not set')}</dd><dt>${t('Joined')}</dt><dd>${esc(when(c.created_at))}</dd><dt>${t('Last sign-in')}</dt><dd>${esc(when(c.last_login))}</dd></dl>
+    ${S.adm.temp?.id === id ? `<p class="msg">${t('Temporary password')}: <b>${esc(S.adm.temp.pw)}</b><br>${t('Give it to {n} privately. They must change it at first sign-in. It won’t be shown again.', { n: esc(c.name) })}</p>` : ''}
+    <div class="acts">${c.email || c.phone ? `<button class="sm" data-act="reset" data-id="${id}">${c.has_password ? t('Reset password') : t('Create login')}</button>` : ''}<button class="sm warn" data-act="cdel" data-id="${id}">${S.adm.confirm === 'c' + id ? t('Tap again to delete') : t('Delete client')}</button></div>
+    <h3>${t('Packages')}</h3>${(c.packages || []).length ? `<ul class="pkgs adm">${c.packages.map(p => `<li class="${p.status === 'active' ? '' : 'done'}"><div class="pk-h"><b>${esc(p.name)}</b>${p.status === 'active' ? '' : `<span class="chip ${p.status === 'completed' ? 'done' : 'cancelled'}">${p.status === 'completed' ? t('Completed') : t('Cancelled')}</span>`}</div>
+      <progress max="${p.total}" value="${p.used}" aria-label="${esc(t('{u} of {t} sessions used', { u: p.used, t: p.total }))}"></progress><p class="note">${t('{u} of {t} sessions used', { u: p.used, t: p.total })}${p.pending ? ' · ' + plural(p.pending, '{n} session booked', '{n} sessions booked') : ''}</p>
+      ${p.status !== 'cancelled' ? `<div class="acts"><button class="sm" data-act="pkadj" data-id="${p.id}" data-d="-1"${p.used ? '' : ' disabled'} aria-label="${t('One session fewer for {x}', { x: esc(p.name) })}">−1</button><button class="sm" data-act="pkadj" data-id="${p.id}" data-d="1"${p.used < p.total ? '' : ' disabled'} aria-label="${t('One session more for {x}', { x: esc(p.name) })}">+1</button><button class="sm warn" data-act="pkcancel" data-id="${p.id}">${S.adm.confirm === 'k' + p.id ? t('Tap again to cancel') : t('Cancel package')}</button></div>` : ''}</li>`).join('')}</ul>` : `<p class="note">${t('No packages yet. They’re created when the client books a package, or add one sold at the clinic:')}</p>`}
+    <details class="sell"><summary>${t('Add a package sold at the clinic')}</summary><form data-form="sellpkg" data-id="${id}"><label for="sp-t-${id}">${t('Package')}</label><select id="sp-t-${id}"><option value="">${t('Choose…')}</option>${S.adm.treatments.filter(x => x.sessions > 1).map(x => `<option value="${x.id}">${esc(x.name)} · ${esc(money(x.price))}</option>`).join('')}</select><label for="sp-u-${id}">${t('Sessions already used')}</label><input id="sp-u-${id}" type="number" min="0" value="0"><button class="pri" style="margin-top:12px">${t('Add package')}</button></form></details>
+    <h3>${t('Bookings')}</h3>${c.bookings.length ? `<ul class="blist">${[...c.bookings].reverse().map(b => `<li class="${esc(b.status)}"><div class="t">${dl(b.day, { day: 'numeric', month: 'short' })}</div><div class="c"><div class="who">${tl(b.start)} · ${b.items.map(i => esc(iName(i))).join(', ')}</div><span class="chip ${esc(b.status)}">${esc(stName(b.status))}</span></div></li>`).join('')}</ul>` : `<p class="note">${t('None yet.')}</p>`}`;
+  } else side = `<h2>${t('Add a client')}</h2><p class="note">${t('For phone or walk-in clients. Add an email and use “Create login” to give them online access.')}</p><form data-form="addc"><label for="ac-n">${t('Name')}</label><input id="ac-n" required><label for="ac-e">${t('Email')}</label><input id="ac-e" type="email"><label for="ac-p">${t('Phone')}</label><input id="ac-p" type="tel"><label for="ac-o">${t('Staff notes')}</label><textarea id="ac-o"></textarea><button class="pri" style="margin-top:14px">${t('Add client')}</button></form>`;
+  return `${head()}<div class="grid"><section class="panel"><div class="bar"><h2>${t('Clients')} <span class="note">${all.length}</span></h2></div>
+    <label for="q" style="margin-top:0">${t('Search by name, email or phone')}</label><input id="q" type="search" value="${esc(S.adm.q)}" style="margin-bottom:12px">
+    ${list.length ? `<table class="list stack"><thead><tr><th>${t('Name')}</th><th>${t('Email')}</th><th>${t('Phone')}</th><th>${t('Login')}</th><th>${t('Last sign-in')}</th><th>${t('Next visit')}</th></tr></thead><tbody>${list.map(c => `<tr class="pick" data-act="csel" data-id="${c.id}" aria-selected="${c.id === S.adm.sel}"><td><button class="linkbtn" data-act="csel" data-id="${c.id}" aria-pressed="${c.id === S.adm.sel}">${esc(c.name)}</button></td><td>${esc(c.email || '')}</td><td class="nw">${esc(c.phone || '')}</td><td>${acct(c)}</td><td>${c.last_login ? esc(when(c.last_login)) : ''}</td><td>${esc(next(c))}</td></tr>`).join('')}</tbody></table>` : `<p class="note">${all.length ? t('No clients match.') : t('No clients yet. They appear when someone creates an account.')}</p>`}</section>
+  <aside class="panel">${side}</aside></div></div>`;
+}
+function vAdminTreatments() {
+  const P = S.adm.promos || [], pst = c => P.find(p => p.name === c);
+  const stChip = p => `<span class="chip ${p.state === 'active' ? 'done' : p.state === 'ended' ? 'no-show' : 'booked'}">${t({ active: 'Running', scheduled: 'Scheduled', ended: 'Ended' }[p.state])}</span>`;
+  const range = p => p.starts && p.ends ? t('{a} to {b}', { a: dl(p.starts, { day: 'numeric', month: 'short' }), b: dl(p.ends, { day: 'numeric', month: 'short', year: 'numeric' }) }) : p.starts ? t('From {a}', { a: dl(p.starts, { day: 'numeric', month: 'short', year: 'numeric' }) }) : p.ends ? t('Until {d}', { d: dl(p.ends, { day: 'numeric', month: 'short', year: 'numeric' }) }) : t('No dates: always on');
+  const ts = S.adm.treatments, e = S.adm.editT === 'new' ? { id: 'new', name: '', category: ts[0]?.category || '', description: '', mins: 30, buffer: 10, price: 0, sessions: 1, max_parallel: 0, active: 1, sort: ts.length } : ts.find(x => x.id === S.adm.editT);
+  const cats = [...new Set(ts.map(x => x.category))];
+  const form = e ? `<div class="bar"><h2>${e.id === 'new' ? t('New treatment') : t('Edit treatment')}</h2><button class="sm" data-act="tsel" data-id="">${t('Close')}</button></div><form data-form="treat" data-id="${e.id}">
+    <label for="t-n">${t('Name')}</label><input id="t-n" value="${esc(e.name)}" required><label for="t-c">${t('Category')}</label><input id="t-c" value="${esc(e.category)}" list="t-cats" required><datalist id="t-cats">${[...new Set([...(S.adm.promos || []).map(p => p.name), ...cats])].map(c => `<option value="${esc(c)}">`).join('')}</datalist>${pst(e.category) ? `<p class="note">${t('Part of the promotion “{p}”: {r}.', { p: esc(e.category), r: esc(range(pst(e.category))) })}</p>` : ''}
+    <label for="t-d">${t('Description')}</label><textarea id="t-d">${esc(e.description)}</textarea>
+    <details class="en"${e.name_en ? '' : ' open'}><summary>${t('English version (shown when visitors switch to EN)')}</summary>
+    <label for="t-ne">${t('Name in English')}</label><input id="t-ne" lang="en" value="${esc(e.name_en || '')}"><label for="t-ce">${t('Category in English')}</label><input id="t-ce" lang="en" value="${esc(e.category_en || '')}"><label for="t-de">${t('Description in English')}</label><textarea id="t-de" lang="en">${esc(e.description_en || '')}</textarea>
+    <p class="note">${t('Leave empty to show the Spanish text in English too.')}</p></details>
+    <div class="row"><div><label for="t-m">${t('Treatment time (min)')}</label><input id="t-m" type="number" min="5" step="5" value="${e.mins}"></div><div><label for="t-b">${t('Clean-up / prep (min)')}</label><input id="t-b" type="number" min="0" step="5" value="${e.buffer}"></div></div>
+    <p class="note">${t('The booth is held for {d} (rounded up to 15 min). Clients see the treatment time only.', { d: dur(ceil15(e.mins + e.buffer)) })}</p>
+    <div class="row"><div><label for="t-p">${t('Price')}</label><input id="t-p" type="number" min="0" step="0.01" value="${e.price}"></div><div><label for="t-se">${t('Sessions included')}</label><input id="t-se" type="number" min="1" max="100" step="1" value="${e.sessions || 1}"></div><div><label for="t-x">${t('Max at once (0 = no limit)')}</label><input id="t-x" type="number" min="0" step="1" value="${e.max_parallel}"></div><div><label for="t-s">${t('Order')}</label><input id="t-s" type="number" step="1" value="${e.sort}"></div></div>
+    <p class="note">${t('“Sessions included”: 1 for a single session; 8 for a package of 8. A package is charged on its first visit and each later visit uses one session.')} ${t('“Max at once” limits how many of this treatment run at the same time, e.g. 2 if you own two laser machines.')}</p>
+    <label class="check"><input type="checkbox" id="t-a"${e.active ? ' checked' : ''}> ${t('Show on the website')}</label>
+    <div class="acts"><button class="pri">${t('Save treatment')}</button>${e.id !== 'new' ? `<button type="button" class="sm warn" data-act="tdel" data-id="${e.id}">${S.adm.confirm === 't' + e.id ? t('Tap again to delete') : t('Delete')}</button>` : ''}</div></form>`
+    : `<h2>${t('Treatments')}</h2><p class="note">${t('Pick a treatment to change its time, clean-up time, price or machine limit, or add a new one.')}</p><button class="pri" data-act="tsel" data-id="new">${t('Add a treatment')}</button>`;
+  const ep = S.adm.editP === 'new' ? { id: 'new', name: '', name_en: '', starts: TODAY, ends: '' } : P.find(p => p.id === S.adm.editP);
+  const promoForm = ep ? `<div class="bar"><h2>${ep.id === 'new' ? t('New promotion') : t('Edit promotion')}</h2><button class="sm" data-act="psel" data-id="">${t('Close')}</button></div><form data-form="promo" data-id="${ep.id}">
+    <label for="p-n">${t('Name')}</label><input id="p-n" value="${esc(ep.name)}" required placeholder="${t('e.g. Christmas')}"><label for="p-ne">${t('Name in English')}</label><input id="p-ne" lang="en" value="${esc(ep.name_en || '')}">
+    <div class="row"><div><label for="p-s">${t('Starts')}</label><input id="p-s" type="date" value="${esc(ep.starts || '')}"></div><div><label for="p-e">${t('Ends (last day)')}</label><input id="p-e" type="date" value="${esc(ep.ends || '')}"></div></div>
+    <p class="note">${t('Its treatments appear on the website from the start date and disappear after the end date, on their own. Leave a date empty for no limit. Bookings already made are kept.')}</p>
+    ${ep.id !== 'new' ? `<p class="note">${t('Renaming it moves its {n} treatments with it.', { n: ep.treatments })}</p>` : `<p class="note">${t('Then add treatments and choose this promotion as their category.')}</p>`}
+    <div class="acts"><button class="pri">${t('Save promotion')}</button>${ep.id !== 'new' ? `<button type="button" class="sm warn" data-act="pdel" data-id="${ep.id}">${S.adm.confirm === 'p' + ep.id ? t('Tap again to delete') : t('Delete')}</button>` : ''}</div></form>` : '';
+  return `${head()}<section class="panel promos"><div class="bar"><h2>${t('Promotions')}</h2><button class="sm pri" data-act="psel" data-id="new">${t('+ Schedule a promotion')}</button></div>
+  <p class="note">${t('Give each promotion its dates: it switches on and off by itself. Schedule the next one ahead of time.')}</p>
+  ${P.length ? `<ul class="plist">${P.map(p => `<li><div><b>${esc(p.name)}</b> ${stChip(p)}<div class="note">${esc(range(p))} · ${plural(p.treatments, '{n} treatment', '{n} treatments')}</div></div><button class="sm" data-act="psel" data-id="${p.id}" aria-label="${t('Edit {x}', { x: esc(p.name) })}">${t('Edit')}</button></li>`).join('')}</ul>` : `<p class="note">${t('No promotions yet.')}</p>`}</section>
+  <div class="grid"><section class="panel"><div class="bar"><h2>${t('Treatments')}</h2><button class="sm pri" data-act="tsel" data-id="new">${t('+ New')}</button></div>
+  <table class="list stack"><thead><tr><th>${t('Treatment')}</th><th>${t('Category')}</th><th>${t('Time')}</th><th>${t('Booth held')}</th><th>${t('Price')}</th><th>${t('Max at once')}</th><th>${t('Status')}</th></tr></thead><tbody>${ts.map(x => `<tr class="pick" data-act="tsel" data-id="${x.id}" aria-selected="${x.id === S.adm.editT}"><td><button class="linkbtn" data-act="tsel" data-id="${x.id}" aria-pressed="${x.id === S.adm.editT}">${esc(x.name)}</button></td><td>${esc(x.category)}${pst(x.category) ? ' ' + stChip(pst(x.category)) : ''}</td><td class="nw">${dur(x.mins)}</td><td class="nw">${dur(ceil15(x.mins + x.buffer))}</td><td>${esc(money(x.price))}</td><td>${x.max_parallel || '—'}</td><td>${x.active ? t('On website') : `<span class="note">${t('Hidden')}</span>`}</td></tr>`).join('')}</tbody></table></section>
+  <aside class="panel">${promoForm || form}</aside></div></div>`;
+}
+function vAdminHours() {
+  const s = S.adm.settings; if (!s) return '';
+  const blocks = S.adm.blocks;
+  return `${head()}<div class="grid"><section class="panel"><h2>${t('Hours & booths')}</h2><form data-form="hours">
+    <div class="row"><div><label for="h-b">${t('Treatment booths')}</label><input id="h-b" type="number" min="1" max="50" value="${s.booths}"></div></div>
+    <p class="note">${t('How many clients can be in treatment at the same moment. Each booked treatment occupies one booth for its time plus clean-up.')}</p>
+    <h3>${t('Weekly opening hours')}</h3><div class="week">${[1, 2, 3, 4, 5, 6, 0].map(i => { const h = s.hours[i], d = dayName(i); return `<div class="wd"><label><input type="checkbox" id="h-o${i}"${h ? ' checked' : ''}> ${d}</label><input type="time" id="h-f${i}" step="900" value="${h ? h[0] : '09:00'}" aria-label="${t('{d} opens', { d })}"><input type="time" id="h-t${i}" step="900" value="${h ? h[1] : '18:00'}" aria-label="${t('{d} closes', { d })}"></div>`; }).join('')}</div>
+    <h3>${t('Booking rules')}</h3><div class="row"><div><label for="h-c">${t('Online cancel up to (hours before)')}</label><input id="h-c" type="number" min="0" max="168" value="${s.cancelHours}"></div><div><label for="h-l">${t('Minimum notice (hours)')}</label><input id="h-l" type="number" min="0" max="72" value="${s.leadHours}"></div><div><label for="h-w">${t('Book up to (days ahead)')}</label><input id="h-w" type="number" min="1" max="365" value="${s.windowDays}"></div></div>
+    <button class="pri" style="margin-top:16px">${t('Save hours & rules')}</button></form></section>
+  <aside class="panel"><h2>${t('Block cabins')}</h2><p class="note">${t('Close one or more cabins, or all of them, for part of a day, a whole day or several days in a row.')}</p><form data-form="block">
+    <label for="b-d">${t('Date')}</label><input id="b-d" type="date" value="${TODAY}" min="${TODAY}">
+    <label class="check"><input type="checkbox" id="b-all"> ${t('All day')}</label>
+    <div class="row"><div><label for="b-f">${t('From')}</label><select id="b-f">${timeOpts(0, 1425, 720)}</select></div><div><label for="b-t">${t('To')}</label><select id="b-t">${timeOpts(15, 1440, 780)}</select></div></div>
+    <label for="b-r">${t('Repeat for (days)')}</label><input id="b-r" type="number" min="1" max="366" value="1" style="max-width:140px">
+    ${blockFields('b', s.booths)}<button class="pri" style="margin-top:12px">${t('Add block')}</button></form>
+    <details class="hist"${S.adm.histOpen ? ' open' : ''}><summary data-act="histopen">${t('Block history (who blocked and unblocked)')}</summary>${(S.adm.bhist || []).length ? `<ul class="blist">${S.adm.bhist.map(b => `<li class="${b.removed_at ? 'cancelled' : ''}"><div class="t">${dl(b.day, { day: 'numeric', month: 'short' })}</div><div class="c"><div>${b.start === 0 && b.end === 1440 ? t('All day') : tl(b.start) + ' – ' + tl(b.end)}<div class="blk">${blockText(b)}</div></div></div></li>`).join('')}</ul>` : `<p class="note">${t('No blocks in the last 30 days.')}</p>`}</details>
+    <h3>${t('Upcoming blocks')}</h3>${blocks.length ? `<ul class="blist">${blocks.map(b => `<li><div class="t">${dl(b.day, { day: 'numeric', month: 'short' })}</div><div class="c"><div>${b.start === 0 && b.end === 1440 ? t('All day') : tl(b.start) + ' – ' + tl(b.end)}<div class="blk">${blockText(b)}</div></div><button class="sm" data-act="unblock" data-id="${b.id}" aria-label="${esc(t('Remove block: {c}, {d}', { c: cabText(b), d: dl(b.day, { day: 'numeric', month: 'short' }) }))}">${t('Remove')}</button></div></li>`).join('')}</ul>` : `<p class="note">${t('No blocks coming up.')}</p>`}</aside></div></div>`;
+}
+function vAdminTeam() {
+  const A = S.adm, list = A.staff || [];
+  return `${head()}<div class="grid"><section class="panel"><h2>${t('Team')}</h2><p class="note">${t('Front desk accounts can see the schedule and booth availability, book appointments for walk-ins and existing clients, and block cabins with a required note (they can only remove their own blocks). They can’t see client history, notes or emails, change bookings or edit settings.')}</p>
+    <ul class="team">${list.map(u => `<li><div><b>${esc(u.name)}</b> <span class="chip">${u.role === 'admin' ? t('Admin') : t('Front desk')}</span><div class="note">${esc(u.email)}</div><div class="note">${t('Last sign-in')}: ${u.last_login ? esc(when(u.last_login)) : '—'}${u.must_change ? ' · ' + t('Temporary password') : ''}</div></div>
+      ${u.role === 'desk' ? `<div class="acts"><button class="sm" data-act="sreset" data-id="${u.id}">${t('Reset password')}</button><button class="sm warn" data-act="sdel" data-id="${u.id}">${A.confirm === 's' + u.id ? t('Tap again to remove') : t('Remove')}</button></div>` : ''}
+      ${A.stemp?.id === u.id ? `<p class="msg" style="margin:4px 0 0;flex-basis:100%">${t('Temporary password for {n}', { n: esc(u.name) })}: <b>${esc(A.stemp.pw)}</b><br>${t('Share it privately. They sign in at My account and must choose their own password first. It won’t be shown again.')}</p>` : ''}</li>`).join('')}</ul></section>
+  <aside class="panel"><h2>${t('Add front desk login')}</h2><form data-form="staffadd"><label for="sf-n">${t('Name')}</label><input id="sf-n" required placeholder="${t('Reception')}"><label for="sf-e">${t('Email')}</label><input id="sf-e" type="email" required><button class="pri" style="margin-top:14px">${t('Create login')}</button></form>
+    <p class="note" style="margin-top:12px">${t('You’ll get a temporary password to hand over. Each person at the desk can have their own login, so you can remove access when someone leaves.')}</p></aside></div></div>`;
+}
+function vAdminSettings() {
+  const s = S.adm.settings; if (!s) return '';
+  return `${head()}<section class="panel" style="max-width:760px"><h2>${t('Website details')}</h2><form data-form="site">
+    <div class="row"><div><label for="w-n">${t('Business name')}</label><input id="w-n" value="${esc(s.name)}" required></div><div style="flex:0 1 120px"><label for="w-cur">${t('Currency')}</label><input id="w-cur" value="${esc(s.cur)}" maxlength="4"></div></div>
+    <label for="w-t">${t('Tagline')}</label><input id="w-t" value="${esc(s.tagline)}"><label for="w-a">${t('About')}</label><textarea id="w-a">${esc(s.about)}</textarea>
+    <div class="row"><div><label for="w-p">${t('Phone')}</label><input id="w-p" type="tel" value="${esc(s.phone)}"></div><div><label for="w-e">${t('Email')}</label><input id="w-e" type="email" value="${esc(s.email)}"></div></div>
+    <label for="w-ad">${t('Address')}</label><input id="w-ad" value="${esc(s.address)}">
+    <button class="pri" style="margin-top:16px">${t('Save website details')}</button></form></section></div>`;
+}
+
+const WA_ICON = '<svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Zm0 1.8a7.7 7.7 0 1 1-3.9 14.3l-.3-.2-2.9.8.8-2.8-.2-.3A7.7 7.7 0 0 1 12 4.3Zm-3.1 3.9c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.2 5 4.3 2.5 1 3 .8 3.5.7.6 0 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4l-.5-.3-1.7-.8c-.3-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5Z"/></svg>';
+const WA_KIND = { alert: 'Booking alert to the business', confirm: 'Confirmation to the client', cancel: 'Cancellation alert', reply: 'Client’s reply', reset: 'Password reset code' };
+const WA_ST = { simulated: 'Simulated', sending: 'Sending', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Failed', skipped: 'Not sent', received: 'Received' };
+const waPhone = p => { const d = String(p || ''); return d.startsWith('591') && d.length === 11 ? `+591 ${d.slice(3, 6)} ${d.slice(6)}` : d && /^\d+$/.test(d) ? '+' + d : d; };
+const waBubble = m => `<div class="wa-msg ${m.kind === 'reply' ? 'in' : 'out'}"><div class="wa-meta"><b>${t(WA_KIND[m.kind] || m.kind)}</b>${(m.template || m.via) === 'callmebot' ? ' · CallMeBot' : ''} · ${m.kind === 'reply' ? t('from {p}', { p: esc(waPhone(m.to || m.to_phone)) }) : t('to {p}', { p: esc(waPhone(m.to || m.to_phone)) })}</div><p class="wa-b" lang="es">${esc(m.body || '')}</p>${m.link ? `<a class="btn sm wa-real" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">${WA_ICON}${t('Send it for real to your WhatsApp')}</a>` : ''}</div>`;
+function vAdminWhatsApp() {
+  const w = S.adm.wa; if (!w) return `${head()}</div>`;
+  const st = w.status, demo = cfg().wa === 'demo';
+  const state = demo ? `<p class="chip">${t('Demo')}</p><p>${t('This demo builds the exact messages but sends nothing. The live site sends them through Meta’s WhatsApp Cloud API once it’s connected.')}</p>`
+    : st.connected ? `<p class="chip done">${t('Connected')}</p><p>${st.mode === 'hello' ? t('Test mode: every message goes out as Meta’s “hello_world” sample, to check the connection. Switch to your own templates once Meta approves them.') : t('Sending your approved templates ({a}, {c}, {x}).', { a: esc(st.templates.alert), c: esc(st.templates.confirm), x: esc(st.templates.cancel) })}</p><p class="note">${t('Sending number ID ending in {n}.', { n: esc(st.phoneIdEnd) })} ${st.webhook ? t('Delivery receipts and replies are on.') : t('Delivery receipts and replies are off until the webhook is set up.')}</p>`
+    : st.cmb ? `<p class="chip done">${t('Alerts via CallMeBot')}</p><p>${t('Booking alerts go to {p} through CallMeBot. Client confirmations need Meta’s WhatsApp API (see the README, “WhatsApp”).', { p: esc(st.cmb.phone) })}</p>`
+    : `<p class="chip cancelled">${t('Not connected')}</p><p>${t('Bookings work normally; messages are logged as “Not sent”. To connect, add WA_TOKEN and WA_PHONE_ID to the server settings (see the README, “WhatsApp”).')}</p>`;
+  return `${head()}<div class="grid"><div><section class="panel"><h2>${t('WhatsApp messages')}</h2>${state}
+    <div class="bar" style="margin-top:14px"><h3>${t('Recent messages')}</h3><button class="sm" data-act="warefresh">${t('Refresh')}</button></div>
+    ${w.log.length ? `<ul class="wa-log">${w.log.map(m => `<li class="${m.kind === 'reply' ? 'in' : 'out'}">${waBubble(m)}<div class="wa-foot"><span class="chip ${m.status === 'failed' ? 'cancelled' : m.status === 'skipped' ? 'no-show' : ['delivered', 'read', 'received'].includes(m.status) ? 'done' : ''}">${t(WA_ST[m.status] || m.status)}</span><span class="note">${esc(when(m.created_at))}${m.template ? ' · ' + esc(m.template) : ''}</span>${demo && m.kind === 'confirm' ? `<button class="sm" data-act="wareply" data-id="${m.id}">${t('Simulate the client replying')}</button>` : ''}</div>${m.error ? `<p class="note err">${esc(tServer(m.error))}</p>` : ''}</li>`).join('')}</ul>` : `<p class="note">${t('No messages yet. Make a booking to see the alert and the confirmation here.')}</p>`}</section></div>
+  <aside><section class="panel cmb"><h2>${t('Free alerts with CallMeBot')}</h2><p class="note">${t('Free for personal use. It can only message the phone that signs up, so it’s for the booking alert to the business, not for clients.')}</p>
+    <ol class="steps"><li>${t('On the phone that should get the alerts, open')} <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener noreferrer">${t('CallMeBot’s WhatsApp page')}</a> ${t('and save the bot’s number it shows as a contact.')}</li><li>${t('Send it on WhatsApp:')} <q lang="en">I allow callmebot to send me messages</q></li><li>${t('Within about 2 minutes it replies with your API key. Enter the phone and the key here.')}</li></ol>
+    <form data-form="wacmb"><label for="cmb-p">${t('Phone that receives the alerts')}</label><input id="cmb-p" type="tel" value="${esc(st.cmb?.phone || '')}" placeholder="+591 7…">
+    <label for="cmb-k">${t('CallMeBot API key')}</label><input id="cmb-k" autocomplete="off" inputmode="numeric" placeholder="${st.cmb ? esc(t('Saved (ends in {k}). Leave empty to keep it.', { k: st.cmb.keyEnd })) : ''}">
+    <div class="acts" style="margin-top:12px"><button class="pri">${t('Save')}</button>${st.cmb ? `<button type="button" data-act="cmbtest">${t('Send test alert')}</button>` : ''}</div></form></section>
+  <section class="panel"><h2>${t('Booking alerts go to')}</h2><form data-form="waalert"><p class="note">${t('Through Meta’s WhatsApp API. A phone saved for CallMeBot above gets its alert from CallMeBot instead.')}</p><label for="wa-to">${t('Phone numbers (up to 5, separated by commas)')}</label><input id="wa-to" type="tel" value="${esc(w.alertTo || '')}" aria-describedby="wa-to-h" placeholder="+591 7…"><p class="note" id="wa-to-h">${t('The owner’s or front desk’s own WhatsApp. It must be a different number from the one that sends the messages: a WhatsApp number can’t message itself.')}</p><button class="pri" style="margin-top:12px">${t('Save numbers')}</button></form></section>
+  <section class="panel"><h2>${t('Send a test')}</h2><form data-form="watest"><label for="wa-tt">${t('Phone number')}</label><input id="wa-tt" type="tel" placeholder="${esc(String(w.alertTo || '').split(',')[0] || '+591 7…')}"><p class="note">${t('With Meta’s free test number, only phones you’ve verified in the Meta dashboard (up to 5) can receive messages.')}</p><button style="margin-top:12px">${t('Send test message')}</button></form></section>
+  <section class="panel"><h2>${t('Message texts')}</h2><p class="note">${t('These go into WhatsApp Manager as “Utility” templates for Meta to approve. {v} are filled in for each booking.', { v: '{{1}}, {{2}}…' })}</p>${['alert', 'confirm', 'cancel'].map(k => `<h3>${t(WA_KIND[k])}</h3><p class="wa-b tpl" lang="es">${esc(w.texts[k])}</p>`).join('')}</section></aside></div></div>`;
+}
+
+/* ---------- render ---------- */
+const ROUTES = { home: vHome, treatments: vTreatments, book: vBook, booked: vBooked, account: vAccount, admin: vAdmin, 'admin-clients': vAdminClients, 'admin-treatments': vAdminTreatments, 'admin-hours': vAdminHours, 'admin-team': vAdminTeam, 'admin-whatsapp': vAdminWhatsApp, 'admin-settings': vAdminSettings };
+const TITLES = { treatments: 'Treatments & offers', book: 'Book now', booked: 'You’re booked', account: 'My account' };
+let drawnRoute = null;
+let keepAct = null;
+function draw() {
+  const c = cfg(), r = S.route;
+  document.documentElement.lang = LANG;
+  document.title = (r === 'home' ? '' : t(TITLES[r] || 'Admin') + ' · ') + (c.name || 'Depilaser');
+  $('#logoText').textContent = c.name || 'Depilaser';
+  $('#menuBtn').textContent = t('Menu');
+  const cur = k => (r === k || (k === 'admin' && r.startsWith('admin'))) ? ' aria-current="page"' : '';
+  $('#menu').innerHTML = `<a href="#home"${cur('home')}>${t('Home')}</a><a href="#treatments"${cur('treatments')}>${t('Treatments & offers')}</a>${isStaff() ? `<a href="#admin"${cur('admin')}>${isDesk() ? t('Front desk') : t('Admin')}</a>` : `<a href="#account"${cur('account')}>${S.user ? t('My account') : t('Sign in')}</a>`}<button class="sm lang icon" data-act="theme" aria-label="${effTheme() === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')}" title="${effTheme() === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')}">${effTheme() === 'dark' ? SUN : MOON}</button><button class="sm lang" lang="${LANG === 'es' ? 'en' : 'es'}" data-act="lang" aria-label="${LANG === 'es' ? 'EN, English' : 'ES, español'}">${LANG === 'es' ? 'EN' : 'ES'}</button>${isStaff() ? '' : `<a class="cta" href="#book">${t('Book now')}${S.cart.length ? `<span class="badge" aria-hidden="true">${S.cart.length}</span><span class="sr-only">, ${plural(S.cart.length, '{n} treatment', '{n} treatments')}</span>` : ''}</a>`}`;
+  $('#menu').setAttribute('aria-label', t('Main menu')); $('#skip').textContent = t('Skip to main content');
+  $('#menu').classList.toggle('open', S.menu); $('#menuBtn').setAttribute('aria-expanded', S.menu);
+  const keep = {}; if (drawnRoute === r) document.querySelectorAll('#view input[id],#view select[id],#view textarea[id]').forEach(e => keep[e.id] = e.type === 'checkbox' ? e.checked : e.value);
+  const fid = drawnRoute === r ? document.activeElement?.id : null;
+  $('#view').innerHTML = (ROUTES[r] || vHome)();
+  for (const [id, v] of Object.entries(keep)) { const e = document.getElementById(id); if (e && !e.hasAttribute('data-fresh')) e.type === 'checkbox' ? e.checked = v : e.value = v; }
+  if (!fid && keepAct && drawnRoute === r) { const e = document.querySelector(keepAct); if (e && !e.disabled) e.focus({ preventScroll: true }); }
+  if (fid) { const e = document.getElementById(fid); if (e) { e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch { } } }
+  for (const td of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = td; while ((p = p.previousElementSibling)) i += p.colSpan; td.dataset.l = td.closest('table').rows[0].cells[i]?.textContent || ''; }
+  $('#cart').innerHTML = cartBar();
+  $('#foot').innerHTML = `${esc(c.name || '')}${c.address ? ' · ' + esc(c.address) : ''}${c.phone ? ' · ' + esc(c.phone) : ''} · <a href="#account">${S.user ? t('My account') : t('Staff login')}</a>${S.user ? ` · <a href="#" data-act="out">${t('Sign out')}</a>` : ''}`;
+  if (drawnRoute !== r) { scrollTo(0, 0); if (drawnRoute !== null) { const h = $('#view h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }
+  drawnRoute = r;
+}
+const say = (m, err) => { S.msg = { t: m, err: !!err }; draw(); announce(m); if (err) $('#msg')?.focus(); };
+async function run(fn, ok) {
+  if (S.working) return; S.working = true; document.body.style.cursor = 'progress';
+  try { await fn(); if (ok !== undefined) S.msg = ok ? { t: ok } : null; } catch (e) { S.msg = { t: e.message, err: true }; }
+  S.working = false; document.body.style.cursor = ''; draw();
+  if (S.msg) { announce(S.msg.t); if (S.msg.err || S.msg.warn) $('#msg')?.focus({ preventScroll: false }); }
+}
+const val = id => (document.getElementById(id)?.value || '').trim();
+const raw = id => document.getElementById(id)?.value || '';
+const checked = id => !!document.getElementById(id)?.checked;
+const clear = ids => ids.forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
+
+async function route() {
+  const h = location.hash.slice(1) || 'home';
+  S.route = ROUTES[h] ? h : 'home'; S.menu = false; S.msg = null; S.adm.confirm = null;
+  if (S.route.startsWith('admin') && isStaff() && S.user.must_change) S.route = 'account';
+  else if (S.route.startsWith('admin') && !(S.route === 'admin' ? isStaff() : isAdmin())) { S.route = 'account'; S.msg = { t: S.user ? t('That area is for staff only.') : t('Sign in with a staff account to open admin.'), err: true }; }
+  await run(async () => {
+    if (S.route === 'book') await loadCal();
+    if (S.route === 'account') await loadMy();
+    if (S.route === 'admin') { await loadAdminBasics(); await loadDay(); }
+    if (S.route === 'admin-clients') await loadAdminBasics();
+    if (S.route === 'admin-treatments') { S.adm.treatments = (await api('admin/treatments')).treatments; S.adm.promos = (await api('admin/promos')).promos; }
+    if (S.route === 'admin-hours' || S.route === 'admin-settings') await loadSettings();
+    if (S.route === 'admin-hours') S.adm.bhist = (await api('admin/blocks/history')).blocks;
+    if (S.route === 'admin-team') S.adm.staff = (await api('admin/staff')).staff;
+    if (S.route === 'admin-whatsapp') S.adm.wa = await api('admin/whatsapp');
+  });
+}
+addEventListener('hashchange', route);
+$('#menuBtn').addEventListener('click', () => { S.menu = !S.menu; draw(); if (S.menu) $('#menu a')?.focus(); });
+$('#skip').addEventListener('click', e => { e.preventDefault(); const m = $('#view'); m.focus(); m.scrollIntoView(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.menu) { S.menu = false; draw(); $('#menuBtn').focus(); } });
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; if (b.tagName === 'A') e.preventDefault();
+  keepAct = b.matches('button') ? `[data-act="${b.dataset.act}"]` + ['id', 'k', 'n', 'c', 't', 's', 'm', 'd', 'i'].filter(k => b.dataset[k] != null).map(k => `[data-${k}="${CSS.escape(b.dataset[k])}"]`).join('') : null;
+  const d = b.dataset, A = S.adm; if (b.tagName !== 'INPUT') S.msg = null;
+  const two = key => { if (A.confirm !== key) { A.confirm = key; draw(); const nb = document.querySelector(`[data-act="${d.act}"][data-id="${d.id}"]`); nb?.focus(); announce(nb?.textContent); return false; } A.confirm = null; return true; };
+  switch (d.act) {
+    case 'theme': THEME = effTheme() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('spa-theme', THEME); } catch { } applyTheme(); return draw();
+    case 'lang': LANG = LANG === 'es' ? 'en' : 'es'; try { localStorage.setItem('spa-lang', LANG); } catch { } locTreats(); locPkgs(); return draw();
+    case 'cat': S.cat = d.c; if (S.route !== 'treatments') location.hash = '#treatments'; else draw(); return;
+    case 'toggle': { const id = +d.id, had = S.cart.includes(id); S.cart = had ? S.cart.filter(x => x !== id) : [...S.cart, id]; saveCart(); announce(t(had ? '{x} removed from your booking' : '{x} added to your booking', { x: tById(id)?.name || '' }) + '. ' + plural(S.cart.length, '{n} treatment', '{n} treatments') + '.'); if (S.route === 'book') return run(loadCal); return draw(); }
+    case 'mv': { const i = +d.i, j = i + +d.d; [S.cart[i], S.cart[j]] = [S.cart[j], S.cart[i]]; saveCart(); return run(loadCal); }
+    case 'bday': S.bk.day = d.k; S.bk.start = null; return run(loadSlots);
+    case 'bslot': S.bk.start = +d.n; draw(); document.querySelector(`[data-act="bslot"][data-n="${d.n}"]`)?.focus(); return announce(t('Selected {t}. Confirm your booking to finish.', { t: tl(+d.n) }));
+    case 'tab': S.bk.tab = d.t; if (d.t === 'forgot') S.fp = { phone: val('l-e') && !val('l-e').includes('@') ? val('l-e') : '' }; draw(); return (document.querySelector('#view form input:not([tabindex="-1"])') || document.querySelector('[data-act="tab"][aria-pressed="true"]'))?.focus();
+    case 'pwshow': { const el = document.getElementById(d.for), on = el.type === 'password'; el.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.textContent = on ? t('Hide') : t('Show'); return; }
+    case 'pkbook': { const id = +d.id; if (!S.cart.includes(id)) S.cart = [...S.cart, id]; saveCart(); location.hash = '#book'; return; }
+    case 'pkadj': { const p = A.clients.flatMap(c => c.packages || []).find(p => p.id === +d.id); if (!p) return;
+      return run(async () => { await api('admin/packages/' + p.id, 'PATCH', { used: p.used + +d.d }); A.clients = (await api('admin/clients')).clients; }, t('Sessions updated.')); }
+    case 'pkcancel': if (!two('k' + d.id)) return; return run(async () => { await api('admin/packages/' + d.id, 'PATCH', { status: 'cancelled' }); A.clients = (await api('admin/clients')).clients; }, t('Package cancelled.'));
+    case 'fpagain': S.fp.sent = false; return draw();
+    case 'confirm': { const day = S.bk.day, start = S.bk.start, items = [...S.cart];
+      return run(async () => { const r = await api('my/bookings', 'POST', { items, day, start, notes: val('bk-notes'), wa: checked('bk-wa') }); await loadMy(); S.last = S.my.find(b => b.id === r.id); S.lastWa = { sent: !!r.wa, preview: r.waPreview || [] }; S.cart = []; saveCart(); S.bk.start = null; clear(['bk-notes']); location.hash = '#booked'; }, null).then(() => { if (S.msg?.err) loadCal().then(draw); }); }
+    case 'mycancel': if (!two('b' + d.id)) return; return run(async () => { await api(`my/bookings/${d.id}/cancel`, 'POST', {}); await loadMy(); }, t('Your visit is cancelled.'));
+    case 'out': return run(async () => { await api('logout', 'POST', {}); S.user = null; S.my = []; S.bk.tab = 'login'; Object.assign(S.adm, { data: null, clients: [], staff: [], settings: null, blocks: [], sel: null, q: '', editT: null, temp: null, stemp: null, confirm: null, day: TODAY, nb: { items: [], client: '', force: false, slots: [] } }); location.hash = '#home'; }, null);
+    // admin
+    case 'aday': A.day = +d.n === 0 ? TODAY : addDays(A.day, +d.n); return run(loadDay);
+    case 'st': return run(async () => { await api('admin/bookings/' + d.id, 'PATCH', { status: d.s }); await loadDay(); }, d.s === 'cancelled' ? t('Booking cancelled; the time is free again.') : t('Booking updated.'));
+    case 'block1': { const f = $('#br-f'), to = $('#br-t'); f.value = d.t; if (+to.value <= +d.t) to.value = String(Math.min(+d.t + 60, +to.options[to.options.length - 1].value)); $('#brh').scrollIntoView({ block: 'start' }); $('#br-cab1')?.focus(); return announce(t('Block form set to start at {t}. Choose the cabins, the reason and a note.', { t: tl(+d.t) })); }
+    case 'caball': document.querySelectorAll(`[id^="${d.p}-cab"][data-cab]`).forEach(x => { x.checked = b.checked; x.disabled = b.checked; }); return;
+    case 'unblock': return run(async () => { await api('admin/blocks/' + d.id, 'DELETE'); if (S.route === 'admin') await loadDay(); else { await loadSettings(); A.bhist = (await api('admin/blocks/history')).blocks; } }, t('Block removed.'));
+    case 'histopen': A.histOpen = !b.closest('details').open; return;
+    case 'nbt': { const id = +d.id; A.nb.items = b.checked ? [...A.nb.items, id] : A.nb.items.filter(x => x !== id); return run(loadNb); }
+    case 'nbforce': A.nb.force = b.checked; return run(loadNb);
+    case 'nbmode': A.nb.mode = d.m; return draw();
+    case 'nbook': { const n = +d.n, walk = A.nb.mode === 'new', wn = val('wi-n'), wp = val('wi-p');
+      if (walk && (!wn || !wp)) return say(t('Enter the walk-in client’s name and phone.'), 1);
+      if (!walk && !A.nb.client) return say(t('Choose a client first.'), 1);
+      return run(async () => {
+        const nc = walk ? await api('desk/clients', 'POST', { name: wn, phone: wp }) : null, client = walk ? nc.id : +A.nb.client;
+
+        await api('admin/bookings', 'POST', { client, items: A.nb.items, day: A.day, start: n, notes: val('nb-n'), force: A.nb.force, wa: checked('nb-wa') });
+        A.nb.items = []; clear(['nb-n', 'wi-n', 'wi-p']); await loadDay(); A.clients = (await api(isDesk() ? 'desk/clients' : 'admin/clients')).clients;
+        S.msg = { t: t('Booked for {t}.', { t: tl(n) }) + (nc?.existing ? ' ' + t('{n} was already a client with that phone, so the visit is booked under their record.', { n: nc.existing }) : '') };
+      }); }
+    case 'cmbtest': return run(async () => { await api('admin/whatsapp/test', 'POST', { via: 'callmebot' }); A.wa = await api('admin/whatsapp'); }, cfg().wa === 'demo' ? t('Test alert added to the list. Tap “Send it for real” to get it on WhatsApp.') : t('Test sent. Check the phone and the list.'));
+    case 'warefresh': return run(async () => { A.wa = await api('admin/whatsapp'); }, t('Updated.'));
+    case 'wareply': return run(async () => { await api(`admin/whatsapp/${d.id}/reply`, 'POST', {}); A.wa = await api('admin/whatsapp'); }, t('Reply added (simulated).'));
+    case 'csel': A.sel = d.id ? +d.id : null; A.temp = null; A.confirm = null; return draw();
+    case 'reset': return run(async () => { const r = await api(`admin/clients/${d.id}/reset-password`, 'POST', {}); A.temp = { id: +d.id, pw: r.temp }; A.clients = (await api('admin/clients')).clients; }, null);
+    case 'cdel': if (!two('c' + d.id)) return; A.sel = null; return run(async () => { await api('admin/clients/' + d.id, 'DELETE'); A.clients = (await api('admin/clients')).clients; }, t('Client deleted.'));
+    case 'sreset': return run(async () => { const r = await api(`admin/staff/${d.id}/reset-password`, 'POST', {}); A.stemp = { id: +d.id, pw: r.temp }; A.staff = (await api('admin/staff')).staff; }, null);
+    case 'sdel': if (!two('s' + d.id)) return; return run(async () => { await api('admin/staff/' + d.id, 'DELETE'); A.staff = (await api('admin/staff')).staff; }, t('Front desk account removed.'));
+    case 'tsel': A.editT = d.id === 'new' ? 'new' : d.id ? +d.id : null; A.editP = null; A.confirm = null; return draw();
+    case 'psel': A.editP = d.id === 'new' ? 'new' : d.id ? +d.id : null; A.editT = null; A.confirm = null; draw(); return $('#p-n')?.focus();
+    case 'pdel': if (!two('p' + d.id)) return; return run(async () => { await api('admin/promos/' + d.id, 'DELETE'); A.editP = null; A.promos = (await api('admin/promos')).promos; }, t('Promotion deleted.'));
+    case 'tdel': if (!two('t' + d.id)) return; return run(async () => { await api('admin/treatments/' + d.id, 'DELETE'); A.editT = null; A.treatments = (await api('admin/treatments')).treatments; A.promos = (await api('admin/promos')).promos; await loadConfig(); }, t('Treatment deleted.'));
+  }
+});
+document.addEventListener('change', e => {
+  const x = e.target;
+  if (x.id === 'ad-date' && x.value) { S.adm.day = x.value; run(loadDay); }
+  if (x.dataset.nb) { S.adm.nb[x.dataset.nb] = x.value; }
+  if (x.id === 'b-all') { const f = $('#b-f'), to = $('#b-t'); if (x.checked) { f.value = 0; to.value = 1440; } f.disabled = to.disabled = x.checked; }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { S.adm.q = e.target.value; draw(); } });
+
+/* ---------- forms ---------- */
+document.addEventListener('submit', e => {
+  e.preventDefault(); S.msg = null; const f = e.target, A = S.adm;
+  const after = async () => { if (f.dataset.where === 'book') await loadSlots(); else { await loadMy(); if (isStaff() && S.route === 'account' && !S.user.must_change) location.hash = '#admin'; } };
+  switch (f.dataset.form) {
+    case 'login': return run(async () => { S.user = (await api('login', 'POST', { login: val('l-e'), password: raw('l-w') })).user; clear(['l-w']); await after(); }, null);
+    case 'reg': {
+      const miss = [['r-n', t('Enter your full name.')], ['r-p', t('Enter your mobile number.')], ['r-w', t('Choose a password of 8 or more characters.')]].find(([id]) => id === 'r-w' ? raw(id).length < 8 : !val(id));
+      if (miss) { say(miss[1], 1); return document.getElementById(miss[0])?.focus(); }
+      return run(async () => { S.user = (await api('register', 'POST', { name: val('r-n'), email: val('r-e'), phone: val('r-p'), password: raw('r-w'), wa: checked('r-wa'), website: val('r-web'), ft: Date.now() - (S.regShown || Date.now()) })).user; S.regShown = 0; S.bk.tab = 'login'; clear(['r-w']); await after(); }, t('Welcome! Your account is ready.')); }
+    case 'forgot': return run(async () => { const phone = val('f-p'); const r = await api('password/forgot', 'POST', { phone }); S.fp = { phone, sent: true, preview: r.waPreview || [] }; }, null).then(() => $('#f-c')?.focus());
+    case 'reset': return run(async () => { S.user = (await api('password/reset', 'POST', { phone: S.fp.phone, code: val('f-c'), password: raw('f-w') })).user; S.fp = null; S.bk.tab = 'login'; await after(); }, t('Password changed. You’re signed in.'));
+    case 'cpw': return run(async () => { await api('my/password', 'POST', { current: raw('c-o'), next: raw('c-n') }); S.user.must_change = false; clear(['c-o', 'c-n']); await loadMy(); if (isStaff()) location.hash = '#admin'; }, t('Password changed.'));
+    case 'profile': return run(async () => { await api('my/profile', 'PATCH', { name: val('pf-n'), phone: val('pf-p'), email: val('pf-e'), wa: checked('pf-wa') }); S.user = (await api('me')).user; }, t('Details saved.'));
+    case 'blockrange': { const s = +val('br-f'), en = +val('br-t'); if (en <= s) return say(t('The end time must be after the start.'), 1);
+      const bl = readBlock('br'); if (!bl) return;
+      return run(async () => { const r = await api('admin/blocks', 'POST', { day: A.day, start: s, end: en, ...bl }); clear(['br-note']); await loadDay(); S.msg = clashMsg(t('Blocked {a} – {b}.', { a: tl(s), b: tl(en) }), r); }); }
+    case 'block': { const all = checked('b-all'), s = all ? 0 : +val('b-f'), en = all ? 1440 : +val('b-t'); if (!val('b-d')) return say(t('Pick a date.'), 1); if (en <= s) return say(t('The end time must be after the start.'), 1);
+      const bl = readBlock('b'); if (!bl) return;
+      return run(async () => { const r = await api('admin/blocks', 'POST', { day: val('b-d'), start: s, end: en, repeatDays: +val('b-r') || 1, ...bl }); clear(['b-note']); await loadSettings(); A.bhist = (await api('admin/blocks/history')).blocks; S.msg = clashMsg(t('Time blocked.'), r); }); }
+    case 'hours': { const hours = {}; for (let i = 0; i < 7; i++) hours[i] = checked('h-o' + i) ? [val('h-f' + i), val('h-t' + i)] : null;
+      return run(async () => { await api('admin/settings', 'PUT', { booths: +val('h-b'), cancelHours: +val('h-c'), leadHours: +val('h-l'), windowDays: +val('h-w'), hours }); await loadSettings(); await loadConfig(); }, t('Hours and rules saved.')); }
+    case 'wacmb': return run(async () => { await api('admin/whatsapp', 'PUT', { cmbPhone: val('cmb-p'), cmbKey: val('cmb-k') }); clear(['cmb-k']); A.wa = await api('admin/whatsapp'); }, val('cmb-p') ? t('CallMeBot saved. Booking alerts now go to that phone.') : t('CallMeBot removed.'));
+    case 'waalert': return run(async () => { await api('admin/whatsapp', 'PUT', { alertTo: val('wa-to') }); A.wa = await api('admin/whatsapp'); }, t('Alert numbers saved.'));
+    case 'watest': return run(async () => { await api('admin/whatsapp/test', 'POST', { to: val('wa-tt') }); A.wa = await api('admin/whatsapp'); }, cfg().wa === 'demo' ? t('Test message simulated. See it in the list.') : t('Test sent. Check the phone and the list.'));
+    case 'site': return run(async () => { await api('admin/settings', 'PUT', { name: val('w-n'), cur: val('w-cur'), tagline: val('w-t'), about: val('w-a'), phone: val('w-p'), email: val('w-e'), address: val('w-ad') }); await loadSettings(); await loadConfig(); }, t('Website details saved.'));
+    case 'addc': return run(async () => { const r = await api('admin/clients', 'POST', { name: val('ac-n'), email: val('ac-e'), phone: val('ac-p'), notes: val('ac-o') }); clear(['ac-n', 'ac-e', 'ac-p', 'ac-o']); A.clients = (await api('admin/clients')).clients; A.sel = r.id; }, t('Client added.'));
+    case 'editc': { const id = f.dataset.id; return run(async () => { await api('admin/clients/' + id, 'PATCH', { name: val('en-' + id), email: val('ee-' + id), phone: val('ep-' + id), notes: val('eo-' + id) }); A.clients = (await api('admin/clients')).clients; }, t('Client saved.')); }
+    case 'staffadd': return run(async () => { const r = await api('admin/staff', 'POST', { name: val('sf-n'), email: val('sf-e') }); A.stemp = { id: r.id, pw: r.temp }; clear(['sf-n', 'sf-e']); A.staff = (await api('admin/staff')).staff; }, null);
+    case 'sellpkg': { const id = f.dataset.id; if (!val('sp-t-' + id)) return say(t('Choose a package.'), 1);
+      return run(async () => { await api(`admin/clients/${id}/packages`, 'POST', { treatment_id: +val('sp-t-' + id), used: +val('sp-u-' + id) || 0 }); clear(['sp-u-' + id]); A.clients = (await api('admin/clients')).clients; }, t('Package added.')); }
+    case 'promo': { const id = f.dataset.id, body = { name: val('p-n'), name_en: val('p-ne'), starts: val('p-s'), ends: val('p-e') };
+      return run(async () => { await api(id === 'new' ? 'admin/promos' : 'admin/promos/' + id, id === 'new' ? 'POST' : 'PUT', body); A.editP = null; A.promos = (await api('admin/promos')).promos; A.treatments = (await api('admin/treatments')).treatments; await loadConfig(); }, t('Promotion saved.')); }
+    case 'treat': { const id = f.dataset.id, body = { name: val('t-n'), category: val('t-c'), description: val('t-d'), name_en: val('t-ne'), category_en: val('t-ce'), description_en: val('t-de'), mins: +val('t-m'), buffer: +val('t-b'), price: +val('t-p'), sessions: +val('t-se') || 1, max_parallel: +val('t-x'), sort: +val('t-s'), active: checked('t-a') };
+      return run(async () => { if (id === 'new') { const r = await api('admin/treatments', 'POST', body); A.editT = r.id; } else await api('admin/treatments/' + id, 'PUT', body); A.treatments = (await api('admin/treatments')).treatments; A.promos = (await api('admin/promos')).promos; await loadConfig(); }, t('Treatment saved.')); }
+  }
+});
+
+/* ---------- start ---------- */
+(async () => {
+  document.documentElement.lang = LANG; applyTheme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!THEME) draw(); });
+  try { await loadConfig(); S.user = (await api('me')).user; }
+  catch { window.__appReady = true; $('#view').innerHTML = `<div class="wrap page"><div class="panel"><p>${t('We couldn’t reach the booking system. Please refresh the page.')}</p></div></div>`; return; }
+  await route();
+  window.__appReady = true;   // lets the opening animation fade out
+})();
+}
