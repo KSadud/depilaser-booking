@@ -98,6 +98,19 @@ Admin → Schedule (for one day) or Hours & blocks (for a date range): choose th
 - Clients see their packages in My account (progress, sessions booked and left) and can book the next session in one tap, even after the promotion that sold it has ended.
 - In Admin → Clients the admin can correct sessions used (−1/+1), cancel a package, or add a package sold at the clinic.
 
+## Rewards points
+
+Every client earns points: **1 point for every Bs 10 paid** by default. Points are added when the admin marks a visit **Done** (on what was charged at that visit, such as a package paid on its first session) and when a package is sold at the clinic from the client's page.
+
+- **Classes.** A client's class comes from what they spent in the last 12 months: Gold from Bs 0 (1×), Platinum from Bs 2,500 (1.25×), Diamond from Bs 4,500 (1.5×). The multiplier applies to new points. Change the rule and the classes under **Admin → Rewards**.
+- **Where clients see them.** *My account* shows the balance, the class, how much more they need to spend for the next class, the rewards catalogue and their points history. Staff notes and staff names are not shown to clients.
+- **Redeeming.** Under **Points** (admin and front desk), search for the client, pick a reward and press **Redeem** twice: the first press asks to confirm. The points come off at once; a client can't go below 0. Each redemption keeps who did it, when, and the optional note.
+- **Undoing.** A redemption can be undone and the points go back. The front desk can only undo its own redemptions, on the same day; the admin can undo any.
+- **By hand.** Only the admin can add or take off points by hand (a birthday bonus, a correction), and a note is required.
+- **Automatic corrections.** Putting a visit back from *Done*, or cancelling a package, takes back the points it earned.
+- **Nothing is erased.** Every change is a row in the points ledger; mistakes are corrected with a reversing row. **Admin → Rewards** lists the latest 300 movements with the client, the reason and who made them.
+- **Catalogue.** Add, edit or switch off rewards under **Admin → Rewards**. A reward that was ever redeemed can be switched off but not deleted, so clients' history stays complete.
+
 ## Promotions
 - Admin → Treatments → Promotions: each promotion has a start and an end date. Its treatments (those whose category is the promotion's name) appear on the website on the start date and disappear after the end date. Schedule the next promotion ahead of time; it shows as "Scheduled" until it starts. Clients see "Ends in 3 days" near the end.
 

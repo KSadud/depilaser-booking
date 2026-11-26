@@ -55,6 +55,8 @@ const DEFAULTS = {
   about: 'Depilación láser médica en Santa Cruz. Cada visita empieza con una breve consulta, y cada cabina se limpia entre clientes.',
   phone: '+591 600 35789', email: '', address: 'Av. Alemana y 2do Anillo, Santa Cruz', cur: 'Bs', promos: [{ id: 1, name: 'Black Friday', name_en: 'Black Friday', starts: '2026-11-05', ends: '2026-11-29' }], waAlertTo: '', waCmb: [],
   booths: 3, cancelHours: 24, leadHours: 2, windowDays: 60,
+  // Rewards: points per Bs 10 paid, and the classes set by what a client spent in the last 12 months.
+  rewards: { per10: 1, classes: [{ key: 'gold', min: 0, mult: 1 }, { key: 'platinum', min: 2500, mult: 1.25 }, { key: 'diamond', min: 4500, mult: 1.5 }] },
   hours: { 0: null, 1: ['09:00', '19:00'], 2: ['09:00', '19:00'], 3: ['09:00', '19:00'], 4: ['09:00', '19:00'], 5: ['09:00', '19:00'], 6: ['09:00', '15:00'] }
 };
 if (!db.prepare('SELECT 1 FROM settings').get()) {
@@ -215,8 +217,9 @@ const bookTx = db.transaction((clientId, treats, day, start, notes, by, force) =
 });
 // Changing a visit's status keeps package counts right: "done" uses a session, undoing gives it back.
 // Cancelling the visit that started a package, before any session was used, removes that package.
-const setStatus = db.transaction((id, status) => {
+const setStatus = db.transaction((id, status, by) => {
   const b = db.prepare('SELECT * FROM bookings WHERE id=?').get(id); if (!b || b.status === status) return;
+  if (status === 'done') visitPoints(b, by); else if (b.status === 'done') reverseFor('booking_id', b.id, by, 'Visit marked as not done');
   db.prepare('UPDATE bookings SET status=? WHERE id=?').run(status, id);
   const d = (status === 'done') - (b.status === 'done');
   for (const i of db.prepare('SELECT package_id FROM booking_items WHERE booking_id=? AND package_id IS NOT NULL').all(id)) {
@@ -230,6 +233,64 @@ function bookingsWhere(sql, ...args) {
   const items = db.prepare('SELECT i.id, i.treatment_id, i.name, i.start, i.end, i.price, i.package_id, i.session_no, p.total AS pkg_total FROM booking_items i LEFT JOIN packages p ON p.id=i.package_id WHERE i.booking_id=? ORDER BY i.start');
   return rows.map(r => ({ ...r, items: items.all(r.id) }));
 }
+
+// ---------- rewards ----------
+// Every change to a client's points is a row in this ledger; rows are never edited or deleted, so the balance
+// is always the sum and every movement shows who made it. A mistake is undone with a reversing row.
+db.exec(`CREATE TABLE IF NOT EXISTS points (
+  id INTEGER PRIMARY KEY, client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, delta INTEGER NOT NULL, kind TEXT NOT NULL,
+  label TEXT DEFAULT '', note TEXT DEFAULT '', booking_id INTEGER, package_id INTEGER, reward_id INTEGER, reverses INTEGER,
+  by_user INTEGER, by_name TEXT DEFAULT '', by_role TEXT DEFAULT '', created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS points_client ON points(client_id);
+CREATE TABLE IF NOT EXISTS rewards (
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL, name_en TEXT DEFAULT '', description TEXT DEFAULT '', description_en TEXT DEFAULT '',
+  points INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, sort INTEGER DEFAULT 0);`);
+if (!db.prepare('SELECT 1 FROM rewards').get()) {
+  const ins = db.prepare('INSERT INTO rewards (name, name_en, description, description_en, points, sort) VALUES (?,?,?,?,?,?)');
+  [
+    ['Sesión extra de zona pequeña', 'Extra small-area session', 'En un horario libre: axilas, bozo, mentón y similares.', 'In a free slot: underarms, upper lip, chin and similar.', 110],
+    ['Sesión extra de zona mediana', 'Extra medium-area session', 'En un horario libre: rostro, brazos, bikini y similares.', 'In a free slot: face, arms, bikini and similar.', 220],
+    ['Sesión de zona pequeña para una amiga', 'Small-area session for a friend', 'Regala una sesión a alguien que aún no es clienta.', 'Give a session to someone who isn’t a client yet.', 110],
+    ['Control de piel con la especialista (15 min)', 'Skin check with the specialist (15 min)', '', '', 150],
+    ['Horario de sábado prioritario por un mes', 'Priority Saturday slot for a month', '', '', 200],
+    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Para socias con membresía.', 'For members.', 250],
+    ['Bolso o botella Depilaser', 'Depilaser tote bag or water bottle', '', '', 250],
+    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Para socias con membresía.', 'For members.', 500],
+    ['Kit de cuidado: gel calmante y FPS 50', 'After-care kit: soothing gel and SPF 50', '', '', 400],
+    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Para socias con membresía.', 'For members.', 600],
+    ['20% de descuento en un paquete para un familiar', '20% off a package for a family member', '', '', 350],
+  ].forEach((r, i) => ins.run(...r, i));
+}
+const rwSettings = () => { const r = settings().rewards || DEFAULTS.rewards; return { per10: +r.per10 || 0, classes: [...r.classes].sort((a, b) => a.min - b.min) }; };
+const balanceOf = cid => db.prepare('SELECT COALESCE(SUM(delta),0) n FROM points WHERE client_id=?').get(cid).n;
+// What the client paid in the last 12 months: visits marked done, plus packages sold at the clinic.
+function spendOf(cid, exceptBooking = 0) {
+  const since = addDays(todayKey(), -365);
+  const visits = db.prepare("SELECT COALESCE(SUM(price),0) n FROM bookings WHERE client_id=? AND status='done' AND day>=? AND id<>?").get(cid, since, exceptBooking).n;
+  const sold = db.prepare("SELECT COALESCE(SUM(price),0) n FROM packages WHERE client_id=? AND origin_booking IS NULL AND status<>'cancelled' AND created_at>=?").get(cid, Date.now() - 365 * 864e5).n;
+  return visits + sold;
+}
+const classFor = spend => { const cl = rwSettings().classes; return cl.filter(c => spend >= c.min).at(-1) || cl[0]; };
+function pointsSummary(cid) {
+  const rs = rwSettings(), spend = spendOf(cid), cls = classFor(spend), nxt = rs.classes.find(c => c.min > spend);
+  return { balance: balanceOf(cid), spend, class: cls, next: nxt ? { ...nxt, remaining: nxt.min - spend } : null, per10: rs.per10, classes: rs.classes };
+}
+const historyOf = (cid, limit = 100) => db.prepare(`SELECT p.*, (SELECT 1 FROM points r WHERE r.reverses=p.id) AS reversed FROM points p WHERE p.client_id=? ORDER BY p.id DESC LIMIT ?`).all(cid, limit);
+const addPoints = (cid, delta, kind, f = {}) => db.prepare('INSERT INTO points (client_id, delta, kind, label, note, booking_id, package_id, reward_id, reverses, by_user, by_name, by_role, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
+  .run(cid, delta, kind, f.label || '', f.note || '', f.booking_id ?? null, f.package_id ?? null, f.reward_id ?? null, f.reverses ?? null, f.by?.id ?? null, f.by?.name || '', f.by?.role || '', Date.now()).lastInsertRowid;
+// Points for what was paid: Bs paid ÷ 10 × points per Bs 10 × the class multiplier (class from spend before this payment).
+const earned = (cid, amount, exceptBooking) => Math.floor((amount / 10) * rwSettings().per10 * classFor(spendOf(cid, exceptBooking)).mult);
+function visitPoints(b, by) {
+  if (!(b.price > 0) || db.prepare("SELECT 1 FROM points p WHERE booking_id=? AND kind='visit' AND NOT EXISTS (SELECT 1 FROM points r WHERE r.reverses=p.id)").get(b.id)) return;
+  const n = earned(b.client_id, b.price, b.id), names = db.prepare('SELECT name FROM booking_items WHERE booking_id=? ORDER BY start').all(b.id).map(i => i.name).join(', ');
+  if (n > 0) addPoints(b.client_id, n, 'visit', { label: names, booking_id: b.id, by });
+}
+// Undo every live row tied to a visit or package (e.g. a visit put back from done, a package cancelled).
+function reverseFor(col, id, by, note) {
+  for (const r of db.prepare(`SELECT * FROM points p WHERE ${col}=? AND kind IN ('visit','package') AND reverses IS NULL AND NOT EXISTS (SELECT 1 FROM points r WHERE r.reverses=p.id)`).all(id))
+    addPoints(r.client_id, -r.delta, 'reversal', { label: r.label, note, booking_id: r.booking_id, package_id: r.package_id, reverses: r.id, by });
+}
+const staffBy = u => ({ id: u.id, name: u.name, role: u.role });
 
 // ---------- login protection ----------
 const tries = new Map();
@@ -345,14 +406,81 @@ app.get('/api/my/packages', auth, (req, res) => res.json({ packages: packagesOf(
 app.post('/api/admin/clients/:id/packages', auth, admin, wrap((req, res) => { // sold at the clinic, outside a booking
   const t = db.prepare('SELECT * FROM treatments WHERE id=?').get(+req.body.treatment_id); if (!t || t.sessions < 2) throw bad('Choose a package treatment.');
   if (!db.prepare("SELECT 1 FROM users WHERE id=? AND role='client'").get(+req.params.id)) throw bad('Choose a client.');
-  res.json({ id: db.prepare('INSERT INTO packages (client_id, treatment_id, name, total, used, price, created_at, notes) VALUES (?,?,?,?,?,?,?,?)').run(+req.params.id, t.id, t.name, t.sessions, Math.max(0, Math.min(t.sessions, Math.round(+req.body.used || 0))), t.price, Date.now(), str(req.body.notes, 300)).lastInsertRowid });
+  const cid = +req.params.id, n = earned(cid, t.price); // points on the package price, at the client's class before this sale
+  const pid = db.prepare('INSERT INTO packages (client_id, treatment_id, name, total, used, price, created_at, notes) VALUES (?,?,?,?,?,?,?,?)').run(cid, t.id, t.name, t.sessions, Math.max(0, Math.min(t.sessions, Math.round(+req.body.used || 0))), t.price, Date.now(), str(req.body.notes, 300)).lastInsertRowid;
+  if (n > 0 && req.body.points !== false) addPoints(cid, n, 'package', { label: t.name, package_id: pid, by: staffBy(req.user) });
+  res.json({ id: pid });
 }));
 app.patch('/api/admin/packages/:id', auth, admin, wrap((req, res) => { // manual correction of sessions used, or cancel
   const p = db.prepare('SELECT * FROM packages WHERE id=?').get(+req.params.id); if (!p) throw bad('That package no longer exists.');
-  if (req.body.status === 'cancelled') { db.prepare("UPDATE packages SET status='cancelled' WHERE id=?").run(p.id); return res.json({ ok: true }); }
+  if (req.body.status === 'cancelled') { db.transaction(() => { db.prepare("UPDATE packages SET status='cancelled' WHERE id=?").run(p.id); reverseFor('package_id', p.id, staffBy(req.user), 'Package cancelled'); })(); return res.json({ ok: true }); }
   const used = Math.max(0, Math.min(p.total, Math.round(+req.body.used)));
   if (!Number.isFinite(used)) throw bad('Enter the sessions used.');
   db.prepare('UPDATE packages SET used=?, status=? WHERE id=?').run(used, used >= p.total ? 'completed' : 'active', p.id); res.json({ ok: true });
+}));
+
+// ---------- rewards: points ----------
+const rewardRow = r => r && { id: r.id, name: r.name, name_en: r.name_en, description: r.description, description_en: r.description_en, points: r.points, active: !!r.active, sort: r.sort };
+const activeRewards = () => db.prepare('SELECT * FROM rewards WHERE active=1 ORDER BY points, sort, id').all().map(rewardRow);
+app.get('/api/my/points', auth, (req, res) => res.json({ ...pointsSummary(req.user.id), history: historyOf(req.user.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: activeRewards() }));
+// Front desk and admin: a client's points, history and the rewards they can swap points for.
+app.get('/api/staff/points/:id', auth, staff, wrap((req, res) => {
+  const c = db.prepare("SELECT id, name, phone FROM users WHERE id=? AND role='client'").get(+req.params.id); if (!c) throw bad('Choose a client.');
+  res.json({ client: c, ...pointsSummary(c.id), history: historyOf(c.id), rewards: activeRewards() });
+}));
+// Redeem a reward: takes its points off the balance. Never below zero; recorded with who did it.
+app.post('/api/staff/points/redeem', auth, staff, wrap((req, res) => {
+  const cid = +req.body.client, r = db.prepare('SELECT * FROM rewards WHERE id=? AND active=1').get(+req.body.reward), note = str(req.body.note, 300);
+  if (!db.prepare("SELECT 1 FROM users WHERE id=? AND role='client'").get(cid)) throw bad('Choose a client.');
+  if (!r) throw bad('Choose a reward.');
+  const id = db.transaction(() => {
+    const bal = balanceOf(cid); if (bal < r.points) throw bad(`Not enough points: this reward needs ${r.points} and the client has ${bal}.`);
+    return addPoints(cid, -r.points, 'redeem', { label: r.name, note, reward_id: r.id, by: staffBy(req.user) });
+  })();
+  res.json({ id, balance: balanceOf(cid) });
+}));
+// Undo a redemption (the points go back). The front desk can only undo its own, on the same day.
+app.post('/api/staff/points/:id/undo', auth, staff, wrap((req, res) => {
+  const r = db.prepare("SELECT * FROM points WHERE id=? AND kind='redeem'").get(+req.params.id); if (!r) throw bad('That redemption no longer exists.');
+  if (db.prepare('SELECT 1 FROM points WHERE reverses=?').get(r.id)) throw bad('That redemption was already undone.');
+  if (req.user.role === 'desk' && (r.by_user !== req.user.id || new Date(r.created_at).toDateString() !== new Date().toDateString())) throw bad('The front desk can only undo its own redemptions, on the same day. Ask the admin.', 403);
+  addPoints(r.client_id, -r.delta, 'reversal', { label: r.label, note: str(req.body.note, 300) || 'Redemption undone', reward_id: r.reward_id, reverses: r.id, by: staffBy(req.user) });
+  res.json({ ok: true, balance: balanceOf(r.client_id) });
+}));
+// Admin only: add or take off points by hand (a goodwill gesture, a correction). A note is required.
+app.post('/api/admin/points/adjust', auth, admin, wrap((req, res) => {
+  const cid = +req.body.client, delta = Math.round(+req.body.delta), note = str(req.body.note, 300);
+  if (!db.prepare("SELECT 1 FROM users WHERE id=? AND role='client'").get(cid)) throw bad('Choose a client.');
+  if (!delta || Math.abs(delta) > 100000) throw bad('Enter the points to add or take off.');
+  if (note.length < 3) throw bad('Write a note explaining the change. It’s required.');
+  if (balanceOf(cid) + delta < 0) throw bad('That would leave the client with fewer than 0 points.');
+  addPoints(cid, delta, 'adjust', { label: delta > 0 ? 'Points added' : 'Points taken off', note, by: staffBy(req.user) }); res.json({ ok: true, balance: balanceOf(cid) });
+}));
+// Admin: every movement, newest first, with the client's name.
+app.get('/api/admin/points/log', auth, admin, (req, res) => res.json({ log: db.prepare('SELECT p.*, u.name AS client_name, (SELECT 1 FROM points r WHERE r.reverses=p.id) AS reversed FROM points p JOIN users u ON u.id=p.client_id ORDER BY p.id DESC LIMIT 300').all() }));
+// Admin: the rewards catalogue and the rules for earning.
+app.get('/api/admin/rewards', auth, admin, (req, res) => res.json({ rewards: db.prepare('SELECT r.*, (SELECT COUNT(*) FROM points p WHERE p.reward_id=r.id AND p.kind=\'redeem\') AS used FROM rewards r ORDER BY active DESC, points, sort, id').all().map(r => ({ ...rewardRow(r), used: r.used })), rules: rwSettings() }));
+function rewardBody(b) {
+  const r = { name: str(b.name, 80), name_en: str(b.name_en, 80), description: str(b.description, 300), description_en: str(b.description_en, 300), points: Math.round(+b.points), active: b.active === false ? 0 : 1, sort: Math.round(+b.sort || 0) };
+  if (!r.name) throw bad('Name the reward.'); if (!(r.points >= 1 && r.points <= 100000)) throw bad('A reward costs between 1 and 100000 points.');
+  return r;
+}
+app.post('/api/admin/rewards', auth, admin, wrap((req, res) => res.json({ id: db.prepare('INSERT INTO rewards (name, name_en, description, description_en, points, active, sort) VALUES (@name,@name_en,@description,@description_en,@points,@active,@sort)').run(rewardBody(req.body)).lastInsertRowid })));
+app.put('/api/admin/rewards/:id', auth, admin, wrap((req, res) => { db.prepare('UPDATE rewards SET name=@name, name_en=@name_en, description=@description, description_en=@description_en, points=@points, active=@active, sort=@sort WHERE id=@id').run({ ...rewardBody(req.body), id: +req.params.id }); res.json({ ok: true }); }));
+// A reward that was ever redeemed stays in the history, so it's switched off instead of deleted.
+app.delete('/api/admin/rewards/:id', auth, admin, (req, res) => {
+  const used = db.prepare("SELECT 1 FROM points WHERE reward_id=? AND kind='redeem'").get(+req.params.id);
+  if (used) db.prepare('UPDATE rewards SET active=0 WHERE id=?').run(+req.params.id); else db.prepare('DELETE FROM rewards WHERE id=?').run(+req.params.id);
+  res.json({ ok: true, hidden: !!used });
+});
+app.put('/api/admin/rewards-rules', auth, admin, wrap((req, res) => {
+  const per10 = +req.body.per10, cl = req.body.classes, cur = rwSettings();
+  if (!(per10 >= 0 && per10 <= 100)) throw bad('Points per Bs 10 must be between 0 and 100.');
+  if (!Array.isArray(cl) || cl.length !== cur.classes.length) throw bad('Fill in every class.');
+  const classes = cur.classes.map((c, i) => ({ key: c.key, min: i ? Math.round(+cl[i].min) : 0, mult: +cl[i].mult }));
+  if (classes.some(c => !(c.min >= 0) || !(c.mult >= 1 && c.mult <= 5))) throw bad('Each class needs a spend of 0 or more and a multiplier from 1 to 5.');
+  if (classes.some((c, i) => i && c.min <= classes[i - 1].min)) throw bad('Each class must need more spend than the one before.');
+  saveSettings({ ...settings(), rewards: { per10, classes } }); res.json({ ok: true });
 }));
 
 // client self-service
@@ -409,11 +537,11 @@ app.post('/api/admin/bookings', auth, staff, wrap((req, res) => {
 }));
 app.patch('/api/admin/bookings/:id', auth, admin, wrap((req, res) => {
   if (!['booked', 'done', 'no-show', 'cancelled'].includes(req.body.status)) throw bad('Unknown status.');
-  setStatus(+req.params.id, req.body.status); res.json({ ok: true });
+  setStatus(+req.params.id, req.body.status, staffBy(req.user)); res.json({ ok: true });
 }));
 
 // front desk: pick an existing client or add a walk-in (name + phone only, no client history or notes)
-app.get('/api/desk/clients', auth, staff, (req, res) => res.json({ clients: db.prepare("SELECT id, name, phone FROM users WHERE role='client' ORDER BY name").all() }));
+app.get('/api/desk/clients', auth, staff, (req, res) => res.json({ clients: db.prepare("SELECT id, name, phone FROM users WHERE role='client' ORDER BY name").all().map(c => ({ ...c, points: balanceOf(c.id), class: classFor(spendOf(c.id)).key })) }));
 app.post('/api/desk/clients', auth, staff, wrap((req, res) => {
   const name = str(req.body.name, 100), phone = str(req.body.phone, 40), email = str(req.body.email).toLowerCase() || null;
   if (!name) throw bad('Enter a name.'); if (!phone) throw bad('Add a phone number for the walk-in client.');
@@ -446,7 +574,7 @@ app.get('/api/admin/clients', auth, admin, (req, res) => {
   const rows = db.prepare("SELECT id, name, email, phone, notes, created_at, last_login, must_change, password_hash IS NOT NULL AS has_password FROM users WHERE role='client' ORDER BY name").all();
   const all = bookingsWhere("u.role='client'");
   const pk = db.prepare('SELECT * FROM packages ORDER BY id DESC').all().map(p => ({ ...p, pending: pendingOf(p.id) }));
-  res.json({ clients: rows.map(r => ({ ...r, bookings: all.filter(b => b.client_id === r.id), packages: pk.filter(p => p.client_id === r.id) })) });
+  res.json({ clients: rows.map(r => ({ ...r, bookings: all.filter(b => b.client_id === r.id), packages: pk.filter(p => p.client_id === r.id), points: balanceOf(r.id), class: classFor(spendOf(r.id)).key })) });
 });
 app.post('/api/admin/clients', auth, admin, wrap((req, res) => {
   const name = str(req.body.name, 100), email = str(req.body.email).toLowerCase() || null;
