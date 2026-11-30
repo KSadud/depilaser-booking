@@ -3,7 +3,7 @@
    Data lives in this browser's localStorage; nothing is sent anywhere. The real site uses server.js. */
 (function () {
   'use strict';
-  const KEY = 'depilaser-demo-v13', STEP = 15;
+  const KEY = 'depilaser-demo-v14', STEP = 15;
   let mem = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return mem; } };
   const save = db => { mem = db; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
@@ -62,7 +62,7 @@
   ];
   async function seed() {
     const now = Date.now(), db = { settings: { ...DEFAULTS }, treatments: [], users: [], bookings: [], blocks: [], pkgs: [], points: [], rewards: [], me: null, n: 100 };
-    REWARDS.forEach((r, i) => db.rewards.push({ id: ++db.n, name: r[0], name_en: r[1], description: r[2], description_en: r[3], points: r[4], active: 1, sort: i }));
+    REWARDS.forEach((r, i) => db.rewards.push({ id: ++db.n, name: r[0], name_en: r[1], description: r[2], description_en: r[3], points: r[4], active: r[2] === 'Para socias con membresía.' ? 0 : 1, sort: i })); // member-only rewards wait for memberships
     TREATS.forEach((t, i) => db.treatments.push({ id: i + 1, name: t[0], category: t[1], description: t[2], mins: t[3], buffer: t[4], price: t[5], max_parallel: t[6], name_en: t[7], category_en: t[8], description_en: t[9], sessions: +(t[0].match(/(\d+)\s*sesiones/i) || [0, 1])[1], active: 1, sort: i }));
     const mk = async (role, name, email, phone, pw, extra = {}) => { const salt = rid(); const u = { id: ++db.n, role, name, email, phone, notes: '', salt, password_hash: pw ? await hash(pw, salt) : null, must_change: 0, created_at: now - 864e5 * 20, last_login: null, ...extra }; db.users.push(u); return u; };
     await mk('admin', 'Administración', 'admin@depilaser.demo', '', 'demo1234');
@@ -320,6 +320,7 @@
     }
 
     // ---- rewards
+    if (R('GET', /^club$/)) { const r = rwRules(db); return { per10: r.per10, classes: r.classes, rewards: activeRewards(db) }; }
     if (R('GET', /^my\/points$/)) { need(); return { ...ptsSummary(db, me.id), history: histOf(db, me.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: activeRewards(db) }; }
     if (R('GET', /^staff\/points\/\d+$/)) { need('staff'); const c = db.users.find(u => u.id === id && u.role === 'client'); if (!c) throw bad('Choose a client.'); return { client: { id: c.id, name: c.name, phone: c.phone }, ...ptsSummary(db, c.id), history: histOf(db, c.id), rewards: activeRewards(db) }; }
     if (R('POST', /^staff\/points\/redeem$/)) {
