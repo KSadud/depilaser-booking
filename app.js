@@ -544,9 +544,34 @@ const ES = {
   "The end date must be on or after the start date.": "La fecha de fin debe ser igual o posterior a la de inicio.",
   "Choose where the button goes, or leave the button text empty.": "Elige a dónde lleva el botón, o deja vacío el texto del botón.",
   "The image is too large. Use one under 5 MB.": "La imagen es demasiado grande. Usa una de menos de 5 MB.",
-  "That slide no longer exists.": "Esa diapositiva ya no existe."
+  "That slide no longer exists.": "Esa diapositiva ya no existe.",
+  // class perks
+  "Confirm: give it": "Confirmar: entregar",
+  "Diamond only": "Solo Diamante",
+  "Platinum and Diamond": "Platino y Diamante",
+  "Free": "Gratis",
+  "once a year": "una vez al año",
+  "{n} times a year": "{n} veces al año",
+  "Already used this year": "Ya usada este año",
+  "You keep {c} until {d}. Spend {m} more in 12 months by then to stay {c}.": "Mantienes {c} hasta el {d}. Gasta {m} más en 12 meses antes de esa fecha para seguir en {c}.",
+  "Keeps {c} until {d} (spending fell below {m}).": "Mantiene {c} hasta el {d} (su gasto bajó de {m}).",
+  "Unlocks at {c}": "Se desbloquea en {c}",
+  "Your class depends on what you spent at Depilaser in the last 12 months. Higher classes earn points faster and unlock their own rewards. If your spending drops, you keep your class for {n} more months.": "Tu clase depende de lo que gastaste en Depilaser en los últimos 12 meses. Las clases más altas ganan puntos más rápido y desbloquean sus propias recompensas. Si tu gasto baja, mantienes tu clase {n} meses más.",
+  "Also unlocks": "También desbloquea",
+  "All everyday rewards": "Todas las recompensas generales",
+  "Everything in {c}": "Todo lo de {c}",
+  "Who can redeem it": "Quién puede canjearla",
+  "Everyone": "Todos",
+  "Times per client in 12 months": "Veces por cliente en 12 meses",
+  "0 means no limit. A free reward (0 points) needs a limit, for example a free skin check once a year.": "0 significa sin límite. Una recompensa gratis (0 puntos) necesita un límite, por ejemplo un control de piel gratis una vez al año.",
+  "Give “{r}” to {n}? Press the button again to confirm.": "¿Entregar «{r}» a {n}? Presiona el botón otra vez para confirmar.",
+  "This reward is for the Diamond class.": "Esta recompensa es para la clase Diamante.",
+  "This reward is for the Platinum and Diamond class.": "Esta recompensa es para las clases Platino y Diamante.",
+  "A reward costs between 0 and 100000 points.": "Una recompensa cuesta entre 0 y 100000 puntos.",
+  "A free reward needs a limit of times per year.": "Una recompensa gratis necesita un límite de veces por año."
 };
 const SERVER_PATTERNS = [
+  [/^The client already used this reward (once|\d+ times) in the last 12 months\.$/, a => `El cliente ya usó esta recompensa ${a === 'once' ? 'una vez' : a.replace(' times', ' veces')} en los últimos 12 meses.`],
   [/^Not enough points: this reward needs (\d+) and the client has (-?\d+)\.$/, (a, b) => `No alcanzan los puntos: esta recompensa necesita ${a} y el cliente tiene ${b}.`],
   [/^“(.+)” doesn’t look like a phone number\.$/, x => `“${x}” no parece un número de teléfono.`],
   [/^Online cancellation closes (\d+) hours before your visit\. Please call us\.$/, h => `La cancelación en línea cierra ${h} horas antes de tu visita. Por favor llámanos.`],
@@ -726,12 +751,19 @@ function ptsWhat(h) {
     default: return l;
   }
 }
+// Which classes a reward is for, as a small badge (nothing for rewards open to everyone).
+const tierText = k => k === 'diamond' ? t('Diamond only') : k === 'platinum' ? t('Platinum and Diamond') : '';
+const tierBadge = k => k && k !== 'gold' ? `<span class="chip cls ${esc(k)} tier">${esc(tierText(k))}</span>` : '';
+const rwCost = r => r.points ? ptsLabel(r.points) : t('Free');
+const perYear = n => n === 1 ? t('once a year') : t('{n} times a year', { n });
+// Why a client can't take a reward right now, or '' if they can.
+const rwBlock = (r, bal) => r.unlocked === false ? tierText(r.min_class) : r.left === 0 ? t('Already used this year') : r.points > bal ? t('needs {n} more', { n: ptsN(r.points - bal) }) : '';
 const ptsDelta = d => `<b class="pts ${d < 0 ? 'neg' : 'pos'}">${d > 0 ? '+' : '−'}${ptsN(Math.abs(d))}</b>`;
 // Balance, class and progress to the next class.
 function ptsCard(p, who) {
   const nx = p.next, prev = p.class.min, pct = nx ? Math.min(100, Math.round((p.spend - prev) / (nx.min - prev) * 100)) : 100;
   return `<div class="ptscard"><div class="ptsbal"><b>${ptsN(p.balance)}</b><span>${t('points')}</span></div><div class="ptscls">${clsChip(p.class.key)}${p.class.mult > 1 ? ` <span class="note">${t('earns {m}× points', { m: String(p.class.mult).replace('.', LANG === 'es' ? ',' : '.') })}</span>` : ''}
-    ${nx ? `<progress max="100" value="${pct}" aria-label="${esc(t('Progress to {c}', { c: clsName(nx.key) }))}"></progress><p class="note">${who === 'me' ? t('Spend {m} more in 12 months to reach {c}.', { m: money(nx.remaining), c: clsName(nx.key) }) : t('{m} more in 12 months to reach {c}.', { m: money(nx.remaining), c: clsName(nx.key) })}</p>` : `<p class="note">${t('Top class reached.')}</p>`}
+    ${p.keptUntil ? `<p class="note kept">${who === 'me' ? t('You keep {c} until {d}. Spend {m} more in 12 months by then to stay {c}.', { c: clsName(p.class.key), d: dl(p.keptUntil, { day: 'numeric', month: 'long' }), m: money(Math.max(0, p.class.min - p.spend)) }) : t('Keeps {c} until {d} (spending fell below {m}).', { c: clsName(p.class.key), d: dl(p.keptUntil, { day: 'numeric', month: 'long' }), m: money(p.class.min) })}</p>` : nx ? `<progress max="100" value="${pct}" aria-label=""${esc(t('Progress to {c}', { c: clsName(nx.key) }))}"></progress><p class="note">${who === 'me' ? t('Spend {m} more in 12 months to reach {c}.', { m: money(nx.remaining), c: clsName(nx.key) }) : t('{m} more in 12 months to reach {c}.', { m: money(nx.remaining), c: clsName(nx.key) })}</p>` : `<p class="note">${t('Top class reached.')}</p>`}
     <p class="note">${t('Spent in the last 12 months: {m}', { m: money(p.spend) })}</p></div></div>`;
 }
 /* ---------- home page slideshow ---------- */
@@ -852,7 +884,8 @@ function vAccount() {
       ${old.map(p => `<li class="done"><div class="pk-h"><b>${esc(iName({ treatment_id: p.treatment_id, name: p.name }))}</b><span class="chip ${p.status === 'completed' ? 'done' : 'cancelled'}">${p.status === 'completed' ? t('Completed') : t('Cancelled')}</span></div><p class="note">${t('{u} of {t} sessions used', { u: p.used, t: p.total })}</p></li>`).join('')}</ul></section>` : '';
   const P = S.pts, ptsPanel = P ? `<section class="panel"><div class="bar"><h2>Club Depilaser</h2><a class="sm" href="#club">${t('How it works')}</a></div>${ptsCard(P, 'me')}
     <p class="note">${t('You earn {n} point for every {m} you pay, on packages and visits. Points are added when your visit is completed.', { n: P.per10, m: money(10) })}</p>
-    <details class="rwlist"><summary>${t('Rewards you can get')}</summary><ul class="rws">${P.rewards.map(r => { const need = r.points - P.balance; return `<li><div><b>${esc(rwName(r))}</b>${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}</div><div class="rwp"><b>${ptsLabel(r.points)}</b><span class="note">${need > 0 ? t('{n} to go', { n: ptsN(need) }) : t('Ask at the front desk')}</span></div></li>`; }).join('')}</ul></details>
+    <details class="rwlist"><summary>${t('Rewards you can get')}</summary><ul class="rws">${P.rewards.map(r => { const need = r.points - P.balance, why = r.unlocked === false ? t('Unlocks at {c}', { c: clsName(r.min_class) }) : r.left === 0 ? t('Already used this year') : need > 0 ? t('{n} to go', { n: ptsN(need) }) : t('Ask at the front desk');
+      return `<li class="${r.unlocked === false ? 'locked' : ''}"><div><b>${esc(rwName(r))}</b> ${tierBadge(r.min_class)}${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}${r.per_year ? `<div class="note">${perYear(r.per_year)}</div>` : ''}</div><div class="rwp"><b>${rwCost(r)}</b><span class="note">${why}</span></div></li>`; }).join('')}</ul></details>
     ${P.history.length ? `<details class="rwlist"><summary>${t('Points history')}</summary><ul class="ptslog">${P.history.map(h => `<li><span class="note nw">${esc(dl(keyOf(new Date(h.created_at)), { day: 'numeric', month: 'short' }))}</span><span>${esc(ptsWhat(h))}</span>${ptsDelta(h.delta)}</li>`).join('')}</ul></details>` : ''}</section>` : '';
   return `<div class="wrap page"><h1>${t('Hello, {n}', { n: esc(u.name.split(' ')[0]) })}</h1>${msgBox()}<div class="grid"><div>${ptsPanel}${pkPanel}<section class="panel"><div class="bar"><h2>${t('Upcoming visits')}</h2><a class="btn pri sm" href="#treatments">${t('Book again')}</a></div>
     ${up.length ? `<ul class="blist">${up.map(b => { const can = until(b.day, b.start) >= c.cancelHours * 60; return `<li><div class="t">${tl(b.start)}</div><div class="c"><div><b>${dlong(b.day)}</b><div class="note">${itemsList(b)}</div></div>${can ? `<button class="sm warn" data-act="mycancel" data-id="${b.id}">${S.adm.confirm === 'b' + b.id ? t('Tap again to cancel') : t('Cancel')}</button>` : `<span class="note">${t('Within {h} h: call to change', { h: +c.cancelHours })}</span>`}</div></li>`; }).join('')}</ul>` : `<p class="note">${t('No upcoming visits.')}</p>`}</section>
@@ -1028,10 +1061,10 @@ function vAdminPoints() {
   if (P) {
     const c = P.client, cf = A.confirm?.startsWith('rd') ? A.rdPick : null;
     side = `<div class="bar"><h2>${esc(c.name)}</h2><button class="sm" data-act="ptsel" data-id="">${t('Close')}</button></div><p class="note">${esc(c.phone || '')}</p>${ptsCard(P, 'staff')}
-    <form data-form="redeem"><h3>${t('Redeem a reward')}</h3>${P.rewards.length ? `<label for="rd-r">${t('Reward')}</label><select id="rd-r" required><option value="">${t('Choose…')}</option>${P.rewards.map(r => `<option value="${r.id}"${r.points > P.balance ? ' disabled' : ''}${cf && cf.id === r.id ? ' selected' : ''}>${esc(rwName(r))} · ${esc(ptsLabel(r.points))}${r.points > P.balance ? ' · ' + esc(t('needs {n} more', { n: ptsN(r.points - P.balance) })) : ''}</option>`).join('')}</select>
+    <form data-form="redeem"><h3>${t('Redeem a reward')}</h3>${P.rewards.length ? `<label for="rd-r">${t('Reward')}</label><select id="rd-r" required><option value="">${t('Choose…')}</option>${P.rewards.map(r => { const why = rwBlock(r, P.balance); return `<option value="${r.id}"${why ? ' disabled' : ''}${cf && cf.id === r.id ? ' selected' : ''}>${esc(rwName(r))} · ${esc(rwCost(r))}${why ? ' · ' + esc(why) : ''}</option>`; }).join('')}</select>
       <label for="rd-n">${t('Note (optional)')}</label><input id="rd-n" maxlength="300" placeholder="${t('e.g. extra session booked for Saturday at 10:00')}">
-      ${cf ? `<p class="msg warn">${t('Take {p} from {n} for “{r}”? Press the button again to confirm.', { p: ptsLabel(cf.points), n: esc(c.name), r: esc(rwName(cf)) })}</p>` : ''}
-      <button class="pri" style="margin-top:12px">${cf ? t('Confirm: take {p}', { p: ptsLabel(cf.points) }) : t('Redeem')}</button><p class="note">${t('The points come off the balance at once and the redemption stays on record with your name.')}</p>` : `<p class="note">${t('There are no rewards in the catalogue yet.')}</p>`}</form>
+      ${cf ? `<p class="msg warn">${cf.points ? t('Take {p} from {n} for “{r}”? Press the button again to confirm.', { p: ptsLabel(cf.points), n: esc(c.name), r: esc(rwName(cf)) }) : t('Give “{r}” to {n}? Press the button again to confirm.', { n: esc(c.name), r: esc(rwName(cf)) })}</p>` : ''}
+      <button class="pri" style="margin-top:12px">${cf ? (cf.points ? t('Confirm: take {p}', { p: ptsLabel(cf.points) }) : t('Confirm: give it')) : t('Redeem')}</button><p class="note">${t('The points come off the balance at once and the redemption stays on record with your name.')}</p>` : `<p class="note">${t('There are no rewards in the catalogue yet.')}</p>`}</form>
     ${isAdmin() ? `<details class="sell"><summary>${t('Add or take off points by hand')}</summary><form data-form="padj"><label for="pa-d">${t('Points (use a minus sign to take off)')}</label><input id="pa-d" type="number" step="1" required><label for="pa-n">${t('Note (required)')}</label><input id="pa-n" required minlength="3" maxlength="300" placeholder="${t('e.g. birthday bonus; correction for visit on 12 Nov')}"><button class="pri" style="margin-top:12px">${t('Save change')}</button></form></details>` : ''}
     <h3>${t('History')}</h3>${P.history.length ? `<ul class="ptslog staff">${P.history.map(h => { const undo = h.kind === 'redeem' && !h.reversed && (isAdmin() || (h.by_user === S.user.id && sameDay(h.created_at)));
       return `<li class="${h.reversed ? 'rev' : ''}"><span class="note nw">${esc(when(h.created_at))}</span><span>${esc(ptsWhat(h))}${h.note ? `<span class="bnote">${esc(t(h.note))}</span>` : ''}${h.by_name ? `<span class="note">${t('By {n}', { n: esc(h.by_name) })}${h.by_role === 'desk' ? ' (' + t('Front desk') + ')' : ''}</span>` : ''}${h.reversed ? `<span class="note">${t('Undone')}</span>` : ''}</span>${ptsDelta(h.delta)}${undo ? `<button class="sm" data-act="ptundo" data-id="${h.id}">${A.confirm === 'u' + h.id ? t('Tap again to undo') : t('Undo')}</button>` : ''}</li>`; }).join('')}</ul>` : `<p class="note">${t('No points yet. They’re added when a visit is marked done or a package is sold.')}</p>`}`;
@@ -1044,16 +1077,18 @@ function vAdminPoints() {
 // Rewards (admin): how points are earned, the catalogue, and every movement.
 function vAdminRewards() {
   const A = S.adm, R = A.rw; if (!R) return '';
-  const e = A.editR === 'new' ? { name: '', name_en: '', description: '', description_en: '', points: 100, sort: 0, active: true } : R.rewards.find(r => r.id === A.editR);
+  const e = A.editR === 'new' ? { name: '', name_en: '', description: '', description_en: '', points: 100, sort: 0, active: true, min_class: 'gold', per_year: 0 } : R.rewards.find(r => r.id === A.editR);
   const rules = R.rules, mult = m => String(m);
   const form = e ? `<form data-form="reward" data-id="${A.editR}"><div class="bar"><h2>${A.editR === 'new' ? t('New reward') : t('Edit reward')}</h2><button type="button" class="sm" data-act="rwsel" data-id="">${t('Close')}</button></div>
     <label for="rw-n">${t('Name (Spanish)')}</label><input id="rw-n" value="${esc(e.name)}" required maxlength="80"><label for="rw-ne">${t('Name (English)')}</label><input id="rw-ne" value="${esc(e.name_en)}" maxlength="80">
     <label for="rw-d">${t('Description (Spanish, optional)')}</label><input id="rw-d" value="${esc(e.description)}" maxlength="300"><label for="rw-de">${t('Description (English, optional)')}</label><input id="rw-de" value="${esc(e.description_en)}" maxlength="300">
-    <div class="row"><div><label for="rw-p">${t('Points needed')}</label><input id="rw-p" type="number" min="1" value="${e.points}" required></div><div><label for="rw-s">${t('Order')}</label><input id="rw-s" type="number" value="${e.sort || 0}"></div></div>
+    <div class="row"><div><label for="rw-p">${t('Points needed')}</label><input id="rw-p" type="number" min="0" value=""${e.points}" required></div><div><label for="rw-s">${t('Order')}</label><input id="rw-s" type="number" value="${e.sort || 0}"></div></div>
+    <div class="row"><div><label for="rw-c">${t('Who can redeem it')}</label><select id="rw-c">${[['gold', 'Everyone'], ['platinum', 'Platinum and Diamond'], ['diamond', 'Diamond only']].map(([v, l]) => `<option value="${v}"${(e.min_class || 'gold') === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select></div>
+      <div><label for="rw-y">${t('Times per client in 12 months')}</label><input id="rw-y" type="number" min="0" max="52" value="${e.per_year || 0}" aria-describedby="rw-y-h"></div></div><p class="note" id="rw-y-h">${t('0 means no limit. A free reward (0 points) needs a limit, for example a free skin check once a year.')}</p>
     <label class="check"><input type="checkbox" id="rw-a"${e.active ? ' checked' : ''}> ${t('Offered to clients')}</label>
     <div class="acts" style="margin-top:12px"><button class="pri">${t('Save reward')}</button>${A.editR !== 'new' ? `<button type="button" class="sm warn" data-act="rwdel" data-id="${e.id}">${A.confirm === 'r' + e.id ? t('Tap again to delete') : e.used ? t('Stop offering') : t('Delete reward')}</button>` : ''}</div>${e.used ? `<p class="note">${t('Redeemed {n} times. It stays in clients’ history, so it can be switched off but not deleted.', { n: e.used })}</p>` : ''}</form>` : '';
   return `${head()}<div class="grid"><div><section class="panel"><div class="bar"><h2>${t('Rewards catalogue')}</h2><button class="sm pri" data-act="rwsel" data-id="new">${t('Add reward')}</button></div>
-    <table class="list stack"><thead><tr><th>${t('Reward')}</th><th style="text-align:right">${t('Points')}</th><th style="text-align:right">${t('Redeemed')}</th><th>${t('Status')}</th></tr></thead><tbody>${R.rewards.map(r => `<tr class="pick" data-act="rwsel" data-id="${r.id}"><td><button class="linkbtn" data-act="rwsel" data-id="${r.id}" aria-pressed="${r.id === A.editR}">${esc(rwName(r))}</button></td><td style="text-align:right">${ptsN(r.points)}</td><td style="text-align:right">${r.used}</td><td>${r.active ? t('Offered') : `<span class="chip cancelled">${t('Not offered')}</span>`}</td></tr>`).join('')}</tbody></table></section>
+    <table class="list stack"><thead><tr><th>${t('Reward')}</th><th style="text-align:right">${t('Points')}</th><th style="text-align:right">${t('Redeemed')}</th><th>${t('Status')}</th></tr></thead><tbody>${R.rewards.map(r => `<tr class="pick" data-act="rwsel" data-id="${r.id}"><td><button class="linkbtn" data-act="rwsel" data-id="${r.id}" aria-pressed="${r.id === A.editR}">${esc(rwName(r))}</button> ${tierBadge(r.min_class)}${r.per_year ? `<div class="note">${perYear(r.per_year)}</div>` : ''}</td><td style="text-align:right">${r.points ? ptsN(r.points) : t('Free')}</td><td style="text-align:right">${r.used}</td><td>${r.active ? t('Offered') : `<span class="chip cancelled">${t('Not offered')}</span>`}</td></tr>`).join('')}</tbody></table></section>
     <section class="panel"><h2>${t('Latest point movements')}</h2>${A.plog?.length ? `<ul class="ptslog staff">${A.plog.slice(0, 100).map(h => `<li class="${h.reversed ? 'rev' : ''}"><span class="note nw">${esc(when(h.created_at))}</span><span><b>${esc(h.client_name)}</b><span>${esc(ptsWhat(h))}</span>${h.note ? `<span class="bnote">${esc(t(h.note))}</span>` : ''}${h.by_name ? `<span class="note">${t('By {n}', { n: esc(h.by_name) })}${h.by_role === 'desk' ? ' (' + t('Front desk') + ')' : ''}</span>` : ''}</span>${ptsDelta(h.delta)}</li>`).join('')}</ul>` : `<p class="note">${t('No movements yet.')}</p>`}</section></div>
   <aside class="panel">${form || `<form data-form="rwrules"><h2>${t('How points are earned')}</h2><label for="rr-p">${t('Points for every {m} paid', { m: money(10) })}</label><input id="rr-p" type="number" min="0" step="0.1" value="${rules.per10}" required>
     <p class="note">${t('Points are added when a visit is marked done, on what was charged at that visit, and when a package is sold at the clinic.')}</p>
@@ -1134,7 +1169,7 @@ function vAdminWhatsApp() {
 // Club Depilaser: the public page about the rewards program, with the rewards table and a way to join.
 function vClub() {
   const C = S.club; if (!C) return '';
-  const cl = C.classes, mx = m => String(m).replace('.', LANG === 'es' ? ',' : '.'), first = C.rewards[0];
+  const cl = C.classes, mx = m => String(m).replace('.', LANG === 'es' ? ',' : '.'), first = C.rewards.find(r => r.points > 0 && (r.min_class || 'gold') === 'gold');
   const cta = isStaff() ? '' : S.user ? `<a class="btn pri" href="#account">${t('See my points')}</a>` : `<button class="pri" data-act="join">${t('Join now, it’s free')}</button>`;
   const steps = [
     ['Create your account', 'Sign up with your mobile number. It’s free and takes a minute.'],
@@ -1146,9 +1181,10 @@ function vClub() {
   <div class="wrap page">${msgBox()}
     <h2>${t('How it works')}</h2><ol class="csteps">${steps.map(([h, b], i) => `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${t(h)}</h3><p class="note">${i === 1 ? b : t(b)}</p></li>`).join('')}</ol>
     ${first ? `<p class="note">${t('For example, a {m} package earns {p}. A second one and you can already swap {q} for “{r}”.', { m: money(750), p: ptsLabel(Math.floor(75 * C.per10)), q: ptsLabel(first.points), r: rwName(first) })}</p>` : ''}
-    <h2>${t('Classes')}</h2><p class="note" style="max-width:42em">${t('Your class depends on what you spent at Depilaser in the last 12 months. The higher your class, the faster you earn points.')}</p>
-    <table class="list club-cls"><thead><tr><th>${t('Class')}</th><th>${t('Spent in the last 12 months')}</th><th>${t('Points you earn')}</th></tr></thead><tbody>${cl.map((c, i) => `<tr><td>${clsChip(c.key)}</td><td>${i ? t('From {m}', { m: money(c.min) }) : t('From your first visit')}</td><td>${mx(c.mult)}× · ${t('{n} per {m}', { n: mx(Math.round(C.per10 * c.mult * 100) / 100), m: money(10) })}</td></tr>`).join('')}</tbody></table>
-    <h2 id="club-rewards" tabindex="-1">${t('Rewards')}</h2>${C.rewards.length ? `<table class="list stack club-rw"><thead><tr><th>${t('Reward')}</th><th style="text-align:right">${t('Points')}</th></tr></thead><tbody>${C.rewards.map(r => `<tr><td><b>${esc(rwName(r))}</b>${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}</td><td style="text-align:right" class="nw"><b>${ptsLabel(r.points)}</b></td></tr>`).join('')}</tbody></table>
+    <h2>${t('Classes')}</h2><p class="note" style="max-width:42em">${t('Your class depends on what you spent at Depilaser in the last 12 months. Higher classes earn points faster and unlock their own rewards. If your spending drops, you keep your class for {n} more months.', { n: Math.round((C.graceDays || 90) / 30) })}</p>
+    <table class="list stack club-cls"><thead><tr><th>${t('Class')}</th><th>${t('Spent in the last 12 months')}</th><th>${t('Points you earn')}</th><th>${t('Also unlocks')}</th></tr></thead><tbody>${cl.map((c, i) => { const own = C.rewards.filter(r => (r.min_class || 'gold') === c.key && i);
+      return `<tr><td>${clsChip(c.key)}</td><td>${i ? t('From {m}', { m: money(c.min) }) : t('From your first visit')}</td><td>${mx(c.mult)}× · ${t('{n} per {m}', { n: mx(Math.round(C.per10 * c.mult * 100) / 100), m: money(10) })}</td><td>${!i ? t('All everyday rewards') : `${i > 1 ? t('Everything in {c}', { c: clsName(cl[i - 1].key) }) + (own.length ? ', ' : '') : ''}${own.map(r => esc(rwName(r)) + (r.per_year ? ' (' + perYear(r.per_year) + ')' : '')).join(', ')}`}</td></tr>`; }).join('')}</tbody></table>
+    <h2 id="club-rewards" tabindex="-1">${t('Rewards')}</h2>${C.rewards.length ? `<table class="list stack club-rw"><thead><tr><th>${t('Reward')}</th><th style="text-align:right">${t('Points')}</th></tr></thead><tbody>${C.rewards.map(r => `<tr class="${r.min_class && r.min_class !== 'gold' ? 'tiered' : ''}"><td><b>${esc(rwName(r))}</b> ${tierBadge(r.min_class)}${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}${r.per_year ? `<div class="note">${perYear(r.per_year)}</div>` : ''}</td><td style="text-align:right" class="nw"><b>${rwCost(r)}</b></td></tr>`).join('')}</tbody></table>
     <p class="note">${t('Rewards are given at the front desk. Sessions are booked in a free slot. Rewards may change; the table above is always up to date.')}</p>` : `<p class="note">${t('Rewards will be announced soon.')}</p>`}
     ${isStaff() ? '' : `<section class="panel join"><h2>${S.user ? t('You’re already in the club') : t('Join Club Depilaser')}</h2><p>${S.user ? t('Every visit you complete adds points to your account. See your balance and history in My account.') : t('Create your free account and start earning points from your next visit.')}</p>${cta}</section>`}
   </div>`;
@@ -1349,12 +1385,12 @@ document.addEventListener('submit', e => {
         Object.assign(A, { editS: id === 'new' ? r.id : +id, slImg: null, slLink: undefined, slOver: undefined, slFocus: undefined, slPrev: null }); A.slides = (await api('admin/slides')).slides; await loadConfig();
       }, t('Slide saved.')); }
     case 'redeem': { const P = A.pts, r = P?.rewards.find(x => x.id === +val('rd-r')); if (!r) return say(t('Choose a reward.'), 1);
-      if (A.confirm !== 'rd' + r.id) { A.confirm = 'rd' + r.id; A.rdPick = r; draw(); $('#view [data-form="redeem"] button')?.focus(); return announce(t('Take {p} from {n} for “{r}”? Press the button again to confirm.', { p: ptsLabel(r.points), n: P.client.name, r: rwName(r) })); }
+      if (A.confirm !== 'rd' + r.id) { A.confirm = 'rd' + r.id; A.rdPick = r; draw(); $('#view [data-form="redeem"] button')?.focus(); return announce(r.points ? t('Take {p} from {n} for “{r}”? Press the button again to confirm.', { p: ptsLabel(r.points), n: P.client.name, r: rwName(r) }) : t('Give “{r}” to {n}? Press the button again to confirm.', { n: P.client.name, r: rwName(r) })); }
       return run(async () => { await api('staff/points/redeem', 'POST', { client: P.client.id, reward: r.id, note: val('rd-n') }); A.confirm = null; A.rdPick = null; clear(['rd-n']); await loadPts(); await reloadClients(); S.msg = { t: t('Redeemed “{r}”. {n} now has {p}.', { r: rwName(r), n: P.client.name, p: ptsLabel(A.pts.balance) }) }; }); }
     case 'padj': { const n = Math.round(+val('pa-d')); if (!n) return say(t('Enter the points to add or take off.'), 1); if (val('pa-n').length < 3) return say(t('Write a note explaining the change. It’s required.'), 1);
       return run(async () => { await api('admin/points/adjust', 'POST', { client: A.psel, delta: n, note: val('pa-n') }); clear(['pa-d', 'pa-n']); await loadPts(); await reloadClients(); }, t('Points updated.')); }
     case 'rwrules': return run(async () => { await api('admin/rewards-rules', 'PUT', { per10: +val('rr-p'), classes: A.rw.rules.classes.map((c, i) => ({ min: i ? +val('rr-m' + i) : 0, mult: +val('rr-x' + i) })) }); await loadRw(); }, t('Rules saved.'));
-    case 'reward': { const id = f.dataset.id, body = { name: val('rw-n'), name_en: val('rw-ne'), description: val('rw-d'), description_en: val('rw-de'), points: +val('rw-p'), sort: +val('rw-s'), active: checked('rw-a') };
+    case 'reward': { const id = f.dataset.id, body = { name: val('rw-n'), name_en: val('rw-ne'), description: val('rw-d'), description_en: val('rw-de'), points: +val('rw-p'), sort: +val('rw-s'), active: checked('rw-a'), min_class: val('rw-c'), per_year: +val('rw-y') };
       return run(async () => { const r = await api(id === 'new' ? 'admin/rewards' : 'admin/rewards/' + id, id === 'new' ? 'POST' : 'PUT', body); if (id === 'new') A.editR = r.id; await loadRw(); }, t('Reward saved.')); }
     case 'addc': return run(async () => { const r = await api('admin/clients', 'POST', { name: val('ac-n'), email: val('ac-e'), phone: val('ac-p'), notes: val('ac-o') }); clear(['ac-n', 'ac-e', 'ac-p', 'ac-o']); A.clients = (await api('admin/clients')).clients; A.sel = r.id; }, t('Client added.'));
     case 'editc': { const id = f.dataset.id; return run(async () => { await api('admin/clients/' + id, 'PATCH', { name: val('en-' + id), email: val('ee-' + id), phone: val('ep-' + id), notes: val('eo-' + id) }); A.clients = (await api('admin/clients')).clients; }, t('Client saved.')); }

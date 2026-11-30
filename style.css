@@ -344,5 +344,10 @@ fieldset.cabs{border:1px solid var(--line);border-radius:12px;padding:8px 14px 1
 [data-form=slide] legend{font-weight:600;padding:0 6px}
 @media(max-width:560px){.slist li{grid-template-columns:88px minmax(0,1fr)}.slist img{width:88px;height:40px}.slist .ord{grid-column:2}}
 
+/* rewards locked to a class */
+.chip.tier{font-size:12px;padding:2px 8px;vertical-align:1px;white-space:nowrap}
+.rws li.locked>div:first-child b{color:var(--mute)}
+.ptscls .kept{background:var(--blush);border-radius:10px;padding:6px 10px}
+
 /* demo chip */
 .demo-chip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;padding:10px 14px;border:1px dashed var(--gold);border-radius:14px;color:var(--mute);font-size:13px}
