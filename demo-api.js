@@ -3,10 +3,10 @@
    Data lives in this browser's localStorage; nothing is sent anywhere. The real site uses server.js. */
 (function () {
   'use strict';
-  const KEY = 'depilaser-demo-v14', STEP = 15;
+  const KEY = 'depilaser-demo-v15', STEP = 15;
   let mem = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return mem; } };
-  const save = db => { mem = db; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+  let full = false; const save = db => { mem = db; full = false; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { full = true; } };
   const pad = n => String(n).padStart(2, '0');
   const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const todayKey = () => keyOf(new Date());
@@ -61,7 +61,12 @@
     ['20% de descuento en un paquete para un familiar', '20% off a package for a family member', '', '', 350],
   ];
   async function seed() {
-    const now = Date.now(), db = { settings: { ...DEFAULTS }, treatments: [], users: [], bookings: [], blocks: [], pkgs: [], points: [], rewards: [], me: null, n: 100 };
+    const now = Date.now(), db = { settings: { ...DEFAULTS }, treatments: [], users: [], bookings: [], blocks: [], pkgs: [], points: [], rewards: [], slides: [], me: null, n: 100 };
+    [ // the three built-in banners, as on a fresh server
+      ['img/slides/ofertas.svg', 'Fondo dorado con destellos', 'Gold background with sparkles', 'Black Friday en Depilaser', 'Black Friday at Depilaser', 'Paquetes de depilación láser a precio especial, por tiempo limitado.', 'Laser hair removal packages at a special price, for a limited time.', 'Ver ofertas', 'See offers', '#treatments'],
+      ['img/slides/club.svg', 'Tarjeta de socia dorada', 'Gold member card', 'Únete a Club Depilaser', 'Join Club Depilaser', 'Gana puntos en cada visita y cámbialos por sesiones extra y más.', 'Earn points on every visit and swap them for extra sessions and more.', 'Únete gratis', 'Join free', '#club'],
+      ['img/slides/reserva.svg', 'Calendario con un horario marcado', 'Calendar with a time marked', 'Reserva en línea en un minuto', 'Book online in a minute', 'Elige tus zonas y un horario libre. Te confirmamos al instante.', 'Choose your areas and a free time. Confirmed instantly.', 'Reservar', 'Book now', '#book'],
+    ].forEach((r, i) => db.slides.push({ id: ++db.n, image: r[0], alt: r[1], alt_en: r[2], title: r[3], title_en: r[4], text: r[5], text_en: r[6], button: r[7], button_en: r[8], link: r[9], overlay: true, focus: 'right', starts: null, ends: null, active: true, sort: i }));
     REWARDS.forEach((r, i) => db.rewards.push({ id: ++db.n, name: r[0], name_en: r[1], description: r[2], description_en: r[3], points: r[4], active: r[2] === 'Para socias con membresía.' ? 0 : 1, sort: i })); // member-only rewards wait for memberships
     TREATS.forEach((t, i) => db.treatments.push({ id: i + 1, name: t[0], category: t[1], description: t[2], mins: t[3], buffer: t[4], price: t[5], max_parallel: t[6], name_en: t[7], category_en: t[8], description_en: t[9], sessions: +(t[0].match(/(\d+)\s*sesiones/i) || [0, 1])[1], active: 1, sort: i }));
     const mk = async (role, name, email, phone, pw, extra = {}) => { const salt = rid(); const u = { id: ++db.n, role, name, email, phone, notes: '', salt, password_hash: pw ? await hash(pw, salt) : null, must_change: 0, created_at: now - 864e5 * 20, last_login: null, ...extra }; db.users.push(u); return u; };
@@ -247,6 +252,21 @@
   const byOf = u => u && { id: u.id, name: u.name, role: u.role };
   const activeRewards = db => (db.rewards || []).filter(r => r.active).sort((a, b) => a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active }));
 
+  // ---- home page slideshow (same rules as server.js; uploaded pictures are kept in this browser as data URLs)
+  const slideState = (sl, today = todayKey()) => !sl.active ? 'hidden' : sl.starts && today < sl.starts ? 'scheduled' : sl.ends && today > sl.ends ? 'ended' : 'live';
+  const liveSlides = db => [...(db.slides || [])].sort((a, b) => a.sort - b.sort || a.id - b.id).filter(sl => slideState(sl) === 'live').map(({ active, sort, starts, ends, ...sl }) => sl);
+  function slideBody(b) {
+    const img = String(b.image || ''), link = str(b.link, 300);
+    if (!/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|img\/slides\/[a-z0-9-]+\.svg)$/.test(img)) throw bad('Choose an image for the slide.');
+    if (!(['', '#home', '#treatments', '#club', '#book', '#account'].includes(link) || /^https:\/\/[^\s"'<>]+$/.test(link))) throw bad('The link must be a page of the site or a web address starting with https://.');
+    const day = v => { const d = str(v, 10); if (d && !validDay(d)) throw bad('Pick a valid date.'); return d || null; };
+    const r = { image: img, alt: str(b.alt, 200), alt_en: str(b.alt_en, 200), title: str(b.title, 80), title_en: str(b.title_en, 80), text: str(b.text, 200), text_en: str(b.text_en, 200), button: str(b.button, 30), button_en: str(b.button_en, 30), link, overlay: b.overlay !== false, focus: ['left', 'center', 'right'].includes(b.focus) ? b.focus : 'center', starts: day(b.starts), ends: day(b.ends), active: b.active !== false };
+    if (!r.alt) throw bad('Describe the image in a few words. People who can’t see it hear this description.');
+    if (r.starts && r.ends && r.ends < r.starts) throw bad('The end date must be on or after the start date.');
+    if (r.button && !r.link) throw bad('Choose where the button goes, or leave the button text empty.');
+    return r;
+  }
+
   // ---------- routes ----------
   async function handle(method, path, q, body) {
     let db = load(); if (!db) db = await seed();
@@ -258,7 +278,7 @@
     const ids = s => String(s || '').split(',').filter(Boolean).map(Number);
     const R = (m, re) => method === m && re.test(path);
 
-    if (R('GET', /^config$/)) { const s = db.settings; return { settings: { name: s.name, tagline: s.tagline, about: s.about, phone: s.phone, email: s.email, address: s.address, cur: s.cur, hours: s.hours, cancelHours: s.cancelHours, leadHours: s.leadHours, windowDays: s.windowDays, promos: promosOf(db).filter(p => promoState(p) === 'active').map(({ name, name_en, ends }) => ({ name, name_en, ends })), today: todayKey(), wa: 'demo' }, treatments: db.treatments.filter(t => onSale(db, t)).sort((a, b) => a.sort - b.sort) }; }
+    if (R('GET', /^config$/)) { const s = db.settings; return { settings: { name: s.name, tagline: s.tagline, about: s.about, phone: s.phone, email: s.email, address: s.address, cur: s.cur, hours: s.hours, cancelHours: s.cancelHours, leadHours: s.leadHours, windowDays: s.windowDays, promos: promosOf(db).filter(p => promoState(p) === 'active').map(({ name, name_en, ends }) => ({ name, name_en, ends })), today: todayKey(), wa: 'demo' }, slides: liveSlides(db), treatments: db.treatments.filter(t => onSale(db, t)).sort((a, b) => a.sort - b.sort) }; }
     if (R('GET', /^me$/)) return { user: pub(me) };
     if (R('GET', /^availability$/)) return { slots: freeStarts(db, String(q.get('day')), treatsFrom(db, ids(q.get('items')), staff, me?.id), staff) };
     if (R('GET', /^calendar$/)) { const tr = treatsFrom(db, ids(q.get('items')), false, me?.id), out = {}; for (let i = 0; i < 21; i++) { const k = addDays(todayKey(), i); out[k] = freeStarts(db, k, tr, false).length; } return { counts: out }; }
@@ -319,6 +339,17 @@
       me.salt = rid(); me.password_hash = await hash(String(body.next), me.salt); me.must_change = 0; return done({ ok: true });
     }
 
+    // ---- slideshow
+    if (R('POST', /^admin\/uploads$/)) { need('admin'); const m = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.exec(String(body.data || '')); if (!m) throw bad('Upload a JPG, PNG or WebP image.'); if (body.data.length > 7e6) throw bad('The image is too large. Use one under 5 MB.'); return { url: body.data }; }
+    if (R('GET', /^admin\/slides$/)) { need('admin'); return { slides: [...(db.slides || [])].sort((a, b) => a.sort - b.sort || a.id - b.id).map(sl => ({ ...sl, state: slideState(sl) })) }; }
+    if (R('POST', /^admin\/slides$/) || R('PUT', /^admin\/slides\/\d+$/)) {
+      need('admin'); const r = slideBody(body); db.slides = db.slides || [];
+      if (method === 'POST') { const n = { id: ++db.n, ...r, sort: Math.max(-1, ...db.slides.map(x => x.sort)) + 1 }; db.slides.push(n); done({}); if (full) { db.slides.pop(); save(db); throw bad('The demo keeps pictures in this browser, and it’s full. Use a smaller picture or delete a slide first.'); } return { id: n.id }; }
+      const sl = db.slides.find(x => x.id === id); if (!sl) throw bad('That slide no longer exists.'); const old = { ...sl }; Object.assign(sl, r); done({});
+      if (full) { Object.assign(sl, old); save(db); throw bad('The demo keeps pictures in this browser, and it’s full. Use a smaller picture or delete a slide first.'); } return { ok: true };
+    }
+    if (R('POST', /^admin\/slides\/\d+\/move$/)) { need('admin'); const all = [...db.slides].sort((a, b) => a.sort - b.sort || a.id - b.id), i = all.findIndex(x => x.id === id), j = i + (body.dir === 'up' ? -1 : 1); if (i < 0) throw bad('That slide no longer exists.'); if (j >= 0 && j < all.length) [all[i], all[j]] = [all[j], all[i]]; all.forEach((x, k) => x.sort = k); return done({ ok: true }); }
+    if (R('DELETE', /^admin\/slides\/\d+$/)) { need('admin'); db.slides = (db.slides || []).filter(x => x.id !== id); return done({ ok: true }); }
     // ---- rewards
     if (R('GET', /^club$/)) { const r = rwRules(db); return { per10: r.per10, classes: r.classes, rewards: activeRewards(db) }; }
     if (R('GET', /^my\/points$/)) { need(); return { ...ptsSummary(db, me.id), history: histOf(db, me.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: activeRewards(db) }; }

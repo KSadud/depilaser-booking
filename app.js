@@ -470,7 +470,81 @@ const ES = {
   "You’re already in the club": "Ya eres parte del club",
   "Every visit you complete adds points to your account. See your balance and history in My account.": "Cada visita que completas suma puntos a tu cuenta. Revisa tu saldo e historial en Mi cuenta.",
   "Join Club Depilaser": "Únete a Club Depilaser",
-  "Create your free account and start earning points from your next visit.": "Crea tu cuenta gratis y empieza a ganar puntos desde tu próxima visita."
+  "Create your free account and start earning points from your next visit.": "Crea tu cuenta gratis y empieza a ganar puntos desde tu próxima visita.",
+  // home page slideshow
+  "Not shown": "No se muestra",
+  "carousel": "carrusel",
+  "Featured": "Destacados",
+  "slide": "diapositiva",
+  "Play slideshow": "Reanudar el carrusel",
+  "Pause slideshow": "Pausar el carrusel",
+  "Previous slide": "Diapositiva anterior",
+  "Next slide": "Diapositiva siguiente",
+  "Slide {i}: {x}": "Diapositiva {i}: {x}",
+  "Slideshow": "Carrusel",
+  "No link": "Sin enlace",
+  "My account / sign up": "Mi cuenta / registro",
+  "Gold sparkles (offers)": "Destellos dorados (ofertas)",
+  "Member card (club)": "Tarjeta de socia (club)",
+  "Calendar (booking)": "Calendario (reservas)",
+  "On the home page": "En la página de inicio",
+  "New slide": "Nueva diapositiva",
+  "Edit slide": "Editar diapositiva",
+  "Preview. On phones the text shows under the picture.": "Vista previa. En celulares el texto aparece debajo de la imagen.",
+  "Picture": "Imagen",
+  "Replace with a picture from your device": "Reemplazar con una imagen de tu dispositivo",
+  "Upload a picture": "Subir una imagen",
+  "JPG, PNG or WebP. A wide picture works best, at least 1600 × 700 pixels. It’s shrunk before uploading, so phone photos are fine.": "JPG, PNG o WebP. Funciona mejor una imagen ancha, de al menos 1600 × 700 píxeles. Se reduce antes de subirla, así que sirven fotos del celular.",
+  "This picture is only {w} pixels wide and may look blurry on large screens.": "Esta imagen mide solo {w} píxeles de ancho y puede verse borrosa en pantallas grandes.",
+  "Or use a built-in banner": "O usa un banner incluido",
+  "Describe the picture (Spanish)": "Describe la imagen (español)",
+  "Describe the picture (English)": "Describe la imagen (inglés)",
+  "A few words for people who can’t see it, for example “Gold banner with sparkles”. Required.": "Unas palabras para quien no puede verla, por ejemplo «Banner dorado con destellos». Obligatorio.",
+  "Keep this part visible when the picture is cropped": "Mantener visible esta parte cuando la imagen se recorta",
+  "Left side": "Lado izquierdo",
+  "Centre": "Centro",
+  "Right side": "Lado derecho",
+  "Text": "Texto",
+  "Show a title, text and button over the picture": "Mostrar título, texto y botón sobre la imagen",
+  "Turn this off if the picture already has its own text, such as a designed promotion banner. Then the whole picture is the link.": "Desactívalo si la imagen ya tiene su propio texto, como un banner de promoción diseñado. Así, toda la imagen funciona como enlace.",
+  "Title (Spanish)": "Título (español)",
+  "Title (English)": "Título (inglés)",
+  "Text (Spanish)": "Texto (español)",
+  "Text (English)": "Texto (inglés)",
+  "Button (Spanish)": "Botón (español)",
+  "Button (English)": "Botón (inglés)",
+  "e.g. See offers": "p. ej. Ver ofertas",
+  "Link and dates": "Enlace y fechas",
+  "Where it goes": "A dónde lleva",
+  "Another web address": "Otra dirección web",
+  "Web address": "Dirección web",
+  "The slide appears from the start date and disappears after the end date, on its own. Leave a date empty for no limit.": "La diapositiva aparece desde la fecha de inicio y desaparece después de la fecha de fin, sola. Deja una fecha vacía para no poner límite.",
+  "Show on the home page": "Mostrar en la página de inicio",
+  "Save slide": "Guardar diapositiva",
+  "Delete slide": "Eliminar diapositiva",
+  "How the slideshow works": "Cómo funciona el carrusel",
+  "Slides rotate at the top of the home page every 6 seconds, in the order on the left. Visitors can pause them or move between them, and they stop moving while someone is reading them.": "Las diapositivas rotan arriba de la página de inicio cada 6 segundos, en el orden de la izquierda. Los visitantes pueden pausarlas o pasar de una a otra, y se detienen mientras alguien las está leyendo.",
+  "Use it for promotions, Club Depilaser, news or seasonal messages. Give a slide dates and it appears and disappears on its own.": "Úsalo para promociones, Club Depilaser, novedades o mensajes de temporada. Si le pones fechas, la diapositiva aparece y desaparece sola.",
+  "Add slide": "Agregar diapositiva",
+  "{n} on the home page": "{n} en la página de inicio",
+  "from {d}": "desde el {d}",
+  "until {d}": "hasta el {d}",
+  "Move up: {x}": "Subir: {x}",
+  "Move down: {x}": "Bajar: {x}",
+  "No slides yet. The home page shows no slideshow until you add one.": "Aún no hay diapositivas. La página de inicio no muestra el carrusel hasta que agregues una.",
+  "Upload a JPG, PNG or WebP image.": "Sube una imagen JPG, PNG o WebP.",
+  "Picture ready. Save the slide to publish it.": "Imagen lista. Guarda la diapositiva para publicarla.",
+  "Choose a picture for the slide.": "Elige una imagen para la diapositiva.",
+  "Slide saved.": "Diapositiva guardada.",
+  "Slide deleted.": "Diapositiva eliminada.",
+  "Choose an image for the slide.": "Elige una imagen para la diapositiva.",
+  "The link must be a page of the site or a web address starting with https://.": "El enlace debe ser una página del sitio o una dirección web que empiece con https://.",
+  "Describe the picture in a few words. People who can’t see it hear this description.": "Describe la imagen en pocas palabras. Las personas que no pueden verla escuchan esta descripción.",
+  "Describe the image in a few words. People who can’t see it hear this description.": "Describe la imagen en pocas palabras. Las personas que no pueden verla escuchan esta descripción.",
+  "The end date must be on or after the start date.": "La fecha de fin debe ser igual o posterior a la de inicio.",
+  "Choose where the button goes, or leave the button text empty.": "Elige a dónde lleva el botón, o deja vacío el texto del botón.",
+  "The image is too large. Use one under 5 MB.": "La imagen es demasiado grande. Usa una de menos de 5 MB.",
+  "That slide no longer exists.": "Esa diapositiva ya no existe."
 };
 const SERVER_PATTERNS = [
   [/^Not enough points: this reward needs (\d+) and the client has (-?\d+)\.$/, (a, b) => `No alcanzan los puntos: esta recompensa necesita ${a} y el cliente tiene ${b}.`],
@@ -540,7 +614,7 @@ async function api(path, method = 'GET', body) {
 }
 
 /* ---------- loaders ---------- */
-async function loadConfig() { const c = await api('config'); S.cfg = c.settings; S.treatsRaw = c.treatments; locTreats(); saveCart(); }
+async function loadConfig() { const c = await api('config'); S.cfg = c.settings; S.slides = c.slides || []; S.treatsRaw = c.treatments; locTreats(); saveCart(); }
 // Show each treatment in the visitor's language: English fields when chosen and filled in, Spanish otherwise.
 // Promotions currently running (the server only sends active ones), shown under the visitor's language.
 const promoLabel = p => (LANG === 'en' && p.name_en) || p.name;
@@ -660,9 +734,53 @@ function ptsCard(p, who) {
     ${nx ? `<progress max="100" value="${pct}" aria-label="${esc(t('Progress to {c}', { c: clsName(nx.key) }))}"></progress><p class="note">${who === 'me' ? t('Spend {m} more in 12 months to reach {c}.', { m: money(nx.remaining), c: clsName(nx.key) }) : t('{m} more in 12 months to reach {c}.', { m: money(nx.remaining), c: clsName(nx.key) })}</p>` : `<p class="note">${t('Top class reached.')}</p>`}
     <p class="note">${t('Spent in the last 12 months: {m}', { m: money(p.spend) })}</p></div></div>`;
 }
+/* ---------- home page slideshow ---------- */
+// Pick the Spanish or English text of a slide (English falls back to Spanish when left empty).
+const sx = (s, k) => (LANG === 'en' && s[k + '_en']) || s[k] || '';
+const isExt = l => /^https:/.test(l || '');
+const linkAttrs = l => `href="${esc(l)}"${isExt(l) ? ' target="_blank" rel="noopener"' : ''}`;
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+// One slide's picture and text. Also used, scaled down, as the admin preview.
+function slideInner(s, i) {
+  const img = `<img src="${esc(s.image)}" alt="${esc(sx(s, 'alt'))}" style="object-position:${s.focus || 'center'} center"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`;
+  if (!s.overlay) return s.link ? `<a class="slide-img" ${linkAttrs(s.link)}>${img}</a>` : `<div class="slide-img">${img}</div>`;
+  const tt = sx(s, 'title'), tx = sx(s, 'text'), bt = sx(s, 'button');
+  return `<div class="slide-img">${img}</div>${tt || tx || bt ? `<div class="slide-txt"><div class="slide-box">${tt ? `<h2>${esc(tt)}</h2>` : ''}${tx ? `<p>${esc(tx)}</p>` : ''}${bt && s.link ? `<a class="btn pri" ${linkAttrs(s.link)}>${esc(bt)}</a>` : ''}</div></div>` : ''}`;
+}
+function slideshow() {
+  const L = S.slides || [], n = L.length; if (!n) return '';
+  const cur = (S.si || 0) % n, paused = S.spaused ?? reduceMotion();
+  return `<section class="slides" aria-roledescription="${t('carousel')}" aria-label="${t('Featured')}">
+    <div class="slides-track" id="slides-track" aria-live="off">${L.map((s, i) => `<div class="slide${i === cur ? ' on' : ''}" role="group" aria-roledescription="${t('slide')}" aria-label="${t('{i} of {n}', { i: i + 1, n })}"${i === cur ? '' : ' aria-hidden="true" inert'}>${slideInner(s, i)}</div>`).join('')}</div>
+    ${n > 1 ? `<div class="slide-ctl"><button class="icon" data-act="splay" aria-label="${paused ? t('Play slideshow') : t('Pause slideshow')}">${paused ? PLAY : PAUSE}</button><button class="icon" data-act="sprev" aria-label="${t('Previous slide')}">‹</button>
+      <div class="dots">${L.map((s, i) => `<button data-act="sgo" data-i="${i}" aria-label="${esc(t('Slide {i}: {x}', { i: i + 1, x: sx(s, 'title') || sx(s, 'alt') }))}" aria-current="${i === cur}"></button>`).join('')}</div>
+      <button class="icon" data-act="snext" aria-label="${t('Next slide')}">›</button></div>` : ''}</section>`;
+}
+let carTimer = null;
+function slideTo(i, byUser) {
+  const els = [...document.querySelectorAll('.slide')], n = els.length; if (!n) return;
+  S.si = ((i % n) + n) % n;
+  els.forEach((e, k) => { const on = k === S.si; e.classList.toggle('on', on); e.toggleAttribute('inert', !on); on ? e.removeAttribute('aria-hidden') : e.setAttribute('aria-hidden', 'true'); });
+  document.querySelectorAll('.slides .dots button').forEach((b, k) => b.setAttribute('aria-current', String(k === S.si)));
+  $('#slides-track')?.setAttribute('aria-live', byUser ? 'polite' : 'off');
+}
+const carStop = () => { clearInterval(carTimer); carTimer = null; };
+// Moves on every 6 seconds. Stops while the pointer or keyboard focus is on it, when the tab is hidden,
+// when paused, and by default for people who asked their device for reduced motion.
+function carStart() {
+  carStop(); const el = $('.slides'); if (!el || (S.slides || []).length < 2 || (S.spaused ?? reduceMotion())) return;
+  carTimer = setInterval(() => { if (!document.hidden && !el.matches(':hover, :focus-within')) slideTo((S.si || 0) + 1); }, 6000);
+}
+function carWire() {
+  const el = $('.slides'); if (!el) return carStop();
+  let x0 = null; el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) { slideTo((S.si || 0) + (dx < 0 ? 1 : -1), true); carStart(); } });
+  carStart();
+}
 function vHome() {
   const c = cfg(), cats = [...new Set(S.treats.map(x => x.category))];
-  return `<section class="hero"><div class="wrap"><div><h1 class="brand">${esc(c.name)}</h1><p class="lead">${esc(c.tagline)}</p>
+  return `${slideshow()}<section class="hero"><div class="wrap"><div><h1 class="brand">${esc(c.name)}</h1><p class="lead">${esc(c.tagline)}</p>
     <div class="acts"><a class="btn light" href="#treatments">${t('Book an appointment')}</a><a class="btn ghost" href="#treatments">${t('See offers')}</a></div></div><div class="hero-logo"><img src="img/logo.svg" alt="${t('Depilaser logo')}" width="440" height="440"></div></div></section>
   <section class="band"><div class="wrap"><h2>${t('Offers')}</h2><p class="note" style="max-width:40em">${t('Choose one treatment or combine several into a single visit. We schedule them back to back.')}</p>
     <div class="cards" style="margin-top:20px">${cats.map(cat => { const ts = S.treats.filter(x => x.category === cat); return `<div class="card"><h3>${esc(cat)}</h3><p class="note">${ts.slice(0, 4).map(x => esc(x.name)).join(' · ')}${ts.length > 4 ? t(' and more') : ''}</p><div class="meta"><span>${plural(ts.length, '{n} treatment', '{n} treatments')}</span><b>${ts.some(x => +x.price) ? t('from {p}', { p: esc(money(Math.min(...ts.filter(x => +x.price).map(x => x.price)))) }) : t('Price on request')}</b></div><button data-act="cat" data-c="${esc(cat)}">${t('View {c}', { c: esc(cat.toLowerCase()) })}</button></div>`; }).join('')}</div></div></section>
@@ -745,7 +863,7 @@ function vAccount() {
 }
 
 /* ---------- admin ---------- */
-const subnav = () => `<nav class="subnav" aria-label="${t('Admin')}">${[['admin', 'Schedule'], ['admin-clients', 'Clients'], ['admin-points', 'Points'], ['admin-rewards', 'Rewards'], ['admin-treatments', 'Treatments'], ['admin-hours', 'Hours & blocks'], ['admin-team', 'Team'], ['admin-whatsapp', 'WhatsApp'], ['admin-settings', 'Website']].map(([k, l]) => `<a href="#${k}"${S.route === k ? ' aria-current="page"' : ''}>${t(l)}</a>`).join('')}</nav>`;
+const subnav = () => `<nav class="subnav" aria-label="${t('Admin')}">${[['admin', 'Schedule'], ['admin-clients', 'Clients'], ['admin-points', 'Points'], ['admin-rewards', 'Rewards'], ['admin-treatments', 'Treatments'], ['admin-hours', 'Hours & blocks'], ['admin-team', 'Team'], ['admin-whatsapp', 'WhatsApp'], ['admin-slides', 'Slideshow'], ['admin-settings', 'Website']].map(([k, l]) => `<a href="#${k}"${S.route === k ? ' aria-current="page"' : ''}>${t(l)}</a>`).join('')}</nav>`;
 const timeOpts = (from, to, sel) => { let o = ''; for (let n = from; n <= to; n += 15) o += `<option value="${n}"${n === sel ? ' selected' : ''}>${tl(n)}</option>`; return o; };
 // Blocks: which cabins, why, and a required note.
 const BLOCK_KINDS = { staff: 'Staff absent', equipment: 'Equipment fault', maintenance: 'Maintenance', training: 'Training', break: 'Lunch or break', holiday: 'Holiday or closure', other: 'Other' };
@@ -943,6 +1061,51 @@ function vAdminRewards() {
     <table class="list"><thead><tr><th>${t('Class')}</th><th>${t('From (spent in 12 months)')}</th><th>${t('Points ×')}</th></tr></thead><tbody>${rules.classes.map((c, i) => `<tr><td>${clsChip(c.key)}</td><td><input id="rr-m${i}" type="number" min="0" value="${c.min}"${i ? '' : ' disabled'} aria-label="${esc(t('Spend for {c}', { c: clsName(c.key) }))}"></td><td><input id="rr-x${i}" type="number" min="1" max="5" step="0.05" value="${mult(c.mult)}" aria-label="${esc(t('Multiplier for {c}', { c: clsName(c.key) }))}"></td></tr>`).join('')}</tbody></table>
     <button class="pri" style="margin-top:12px">${t('Save rules')}</button></form>`}</aside></div></div>`;
 }
+// Slideshow (admin): the pictures on the home page, their text, links and dates.
+const SLIDE_LINKS = [['', 'No link'], ['#treatments', 'Treatments & offers'], ['#club', 'Club Depilaser'], ['#book', 'Book now'], ['#account', 'My account / sign up']];
+const BUILTIN = [['img/slides/ofertas.svg', 'Gold sparkles (offers)'], ['img/slides/club.svg', 'Member card (club)'], ['img/slides/reserva.svg', 'Calendar (booking)']];
+const SLIDE_STATE = { live: 'On the home page', scheduled: 'Scheduled', ended: 'Ended', hidden: 'Not shown' };
+function vAdminSlides() {
+  const A = S.adm, L = A.slides || [], e = A.editS === 'new' ? { image: '', alt: '', alt_en: '', title: '', title_en: '', text: '', text_en: '', button: '', button_en: '', link: '', overlay: true, focus: 'center', starts: '', ends: '', active: true } : L.find(x => x.id === A.editS);
+  const img = A.slImg?.data || A.slImg?.url || e?.image || '';
+  const custom = e && (A.slLink ?? (SLIDE_LINKS.some(([v]) => v === e.link) ? e.link : 'custom')) === 'custom', linkSel = e ? (A.slLink ?? (custom ? 'custom' : e.link)) : '';
+  const prev = e && img ? { ...e, image: img, overlay: A.slOver ?? e.overlay, focus: A.slFocus ?? e.focus, title: A.slPrev?.title ?? e.title, text: A.slPrev?.text ?? e.text, button: A.slPrev?.button ?? e.button, link: linkSel === 'custom' ? 'https://' : linkSel } : null;
+  const form = e ? `<form data-form="slide" data-id="${A.editS}"><div class="bar"><h2>${A.editS === 'new' ? t('New slide') : t('Edit slide')}</h2><button type="button" class="sm" data-act="slsel" data-id="">${t('Close')}</button></div>
+    ${prev ? `<div class="slide-prev" aria-hidden="true"><div class="slides"><div class="slides-track"><div class="slide on">${slideInner(prev, 0)}</div></div></div></div><p class="note">${t('Preview. On phones the text shows under the picture.')}</p>` : ''}
+    <fieldset><legend>${t('Picture')}</legend><label for="sl-img">${img ? t('Replace with a picture from your device') : t('Upload a picture')}</label><input id="sl-img" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="sl-img-h">
+      <p class="note" id="sl-img-h">${t('JPG, PNG or WebP. A wide picture works best, at least 1600 × 700 pixels. It’s shrunk before uploading, so phone photos are fine.')}</p>${A.slImg?.small ? `<p class="msg warn">${t('This picture is only {w} pixels wide and may look blurry on large screens.', { w: A.slImg.small })}</p>` : ''}
+      <label for="sl-bi">${t('Or use a built-in banner')}</label><select id="sl-bi"><option value="">${t('Choose…')}</option>${BUILTIN.map(([v, l]) => `<option value="${v}"${img === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select>
+      <label for="sl-alt">${t('Describe the picture (Spanish)')}</label><input id="sl-alt" value="${esc(e.alt)}" required maxlength="200" aria-describedby="sl-alt-h"><label for="sl-alte">${t('Describe the picture (English)')}</label><input id="sl-alte" lang="en" value="${esc(e.alt_en)}" maxlength="200">
+      <p class="note" id="sl-alt-h">${t('A few words for people who can’t see it, for example “Gold banner with sparkles”. Required.')}</p>
+      <label for="sl-f">${t('Keep this part visible when the picture is cropped')}</label><select id="sl-f">${[['left', 'Left side'], ['center', 'Centre'], ['right', 'Right side']].map(([v, l]) => `<option value="${v}"${(A.slFocus ?? e.focus) === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select></fieldset>
+    <fieldset><legend>${t('Text')}</legend><label class="check"><input type="checkbox" id="sl-o"${(A.slOver ?? e.overlay) ? ' checked' : ''}> ${t('Show a title, text and button over the picture')}</label>
+      <p class="note">${t('Turn this off if the picture already has its own text, such as a designed promotion banner. Then the whole picture is the link.')}</p>
+      <div class="row"><div><label for="sl-t">${t('Title (Spanish)')}</label><input id="sl-t" value="${esc(e.title)}" maxlength="80"></div><div><label for="sl-te">${t('Title (English)')}</label><input id="sl-te" lang="en" value="${esc(e.title_en)}" maxlength="80"></div></div>
+      <div class="row"><div><label for="sl-x">${t('Text (Spanish)')}</label><input id="sl-x" value="${esc(e.text)}" maxlength="200"></div><div><label for="sl-xe">${t('Text (English)')}</label><input id="sl-xe" lang="en" value="${esc(e.text_en)}" maxlength="200"></div></div>
+      <div class="row"><div><label for="sl-b">${t('Button (Spanish)')}</label><input id="sl-b" value="${esc(e.button)}" maxlength="30" placeholder="${t('e.g. See offers')}"></div><div><label for="sl-be">${t('Button (English)')}</label><input id="sl-be" lang="en" value="${esc(e.button_en)}" maxlength="30"></div></div></fieldset>
+    <fieldset><legend>${t('Link and dates')}</legend><label for="sl-l">${t('Where it goes')}</label><select id="sl-l">${SLIDE_LINKS.map(([v, l]) => `<option value="${v}"${linkSel === v ? ' selected' : ''}>${t(l)}</option>`).join('')}<option value="custom"${linkSel === 'custom' ? ' selected' : ''}>${t('Another web address')}</option></select>
+      ${linkSel === 'custom' ? `<label for="sl-u">${t('Web address')}</label><input id="sl-u" type="url" value="${esc(isExt(e.link) ? e.link : '')}" placeholder="https://www.instagram.com/depilaserbolivia/" required>` : ''}
+      <div class="row"><div><label for="sl-s">${t('Starts')}</label><input id="sl-s" type="date" value="${esc(e.starts || '')}"></div><div><label for="sl-e">${t('Ends (last day)')}</label><input id="sl-e" type="date" value="${esc(e.ends || '')}"></div></div>
+      <p class="note">${t('The slide appears from the start date and disappears after the end date, on its own. Leave a date empty for no limit.')}</p>
+      <label class="check"><input type="checkbox" id="sl-a"${e.active ? ' checked' : ''}> ${t('Show on the home page')}</label></fieldset>
+    <div class="acts" style="margin-top:12px"><button class="pri">${t('Save slide')}</button>${A.editS !== 'new' ? `<button type="button" class="sm warn" data-act="sldel" data-id="${e.id}">${A.confirm === 's' + e.id ? t('Tap again to delete') : t('Delete slide')}</button>` : ''}</div></form>`
+    : `<h2>${t('How the slideshow works')}</h2><p class="note">${t('Slides rotate at the top of the home page every 6 seconds, in the order on the left. Visitors can pause them or move between them, and they stop moving while someone is reading them.')}</p><p class="note">${t('Use it for promotions, Club Depilaser, news or seasonal messages. Give a slide dates and it appears and disappears on its own.')}</p><button class="pri" data-act="slsel" data-id="new">${t('Add slide')}</button>`;
+  const live = L.filter(x => x.state === 'live').length;
+  return `${head()}<div class="grid"><section class="panel"><div class="bar"><h2>${t('Slideshow')} <span class="note">${t('{n} on the home page', { n: live })}</span></h2><button class="sm pri" data-act="slsel" data-id="new">${t('Add slide')}</button></div>
+    ${L.length ? `<ol class="slist">${L.map((x, i) => `<li${x.id === A.editS ? ' class="sel"' : ''}><img src="${esc(x.image)}" alt="" width="128" height="56" loading="lazy"><div><button class="linkbtn" data-act="slsel" data-id="${x.id}" aria-pressed="${x.id === A.editS}">${esc(sx(x, 'title') || sx(x, 'alt'))}</button>
+      <div class="note"><span class="chip ${x.state === 'live' ? 'done' : x.state === 'scheduled' ? 'booked' : 'cancelled'}">${t(SLIDE_STATE[x.state])}</span> ${x.starts || x.ends ? esc([x.starts ? t('from {d}', { d: dl(x.starts, { day: 'numeric', month: 'short' }) }) : '', x.ends ? t('until {d}', { d: dl(x.ends, { day: 'numeric', month: 'short' }) }) : ''].filter(Boolean).join(' ')) : ''}</div></div>
+      <div class="ord"><button class="sm icon" data-act="slmove" data-id="${x.id}" data-d="up" aria-label="${esc(t('Move up: {x}', { x: sx(x, 'title') || sx(x, 'alt') }))}"${i ? '' : ' disabled'}>↑</button><button class="sm icon" data-act="slmove" data-id="${x.id}" data-d="down" aria-label="${esc(t('Move down: {x}', { x: sx(x, 'title') || sx(x, 'alt') }))}"${i < L.length - 1 ? '' : ' disabled'}>↓</button></div></li>`).join('')}</ol>`
+    : `<p class="note">${t('No slides yet. The home page shows no slideshow until you add one.')}</p>`}</section>
+  <aside class="panel">${form}</aside></div></div>`;
+}
+// Shrink a picture in the browser before uploading: at most 1920 pixels wide, as WebP (or JPEG where WebP isn't supported).
+async function shrinkImage(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error(t('Upload a JPG, PNG or WebP image.'));
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1920 / bmp.width), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  let data = c.toDataURL('image/webp', 0.85); if (!data.startsWith('data:image/webp')) data = c.toDataURL('image/jpeg', 0.85);
+  return { data, small: bmp.width < 1200 ? bmp.width : 0 };
+}
 const WA_ICON = '<svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Zm0 1.8a7.7 7.7 0 1 1-3.9 14.3l-.3-.2-2.9.8.8-2.8-.2-.3A7.7 7.7 0 0 1 12 4.3Zm-3.1 3.9c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.2 5 4.3 2.5 1 3 .8 3.5.7.6 0 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4l-.5-.3-1.7-.8c-.3-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5Z"/></svg>';
 const WA_KIND = { alert: 'Booking alert to the business', confirm: 'Confirmation to the client', cancel: 'Cancellation alert', reply: 'Client’s reply', reset: 'Password reset code' };
 const WA_ST = { simulated: 'Simulated', sending: 'Sending', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Failed', skipped: 'Not sent', received: 'Received' };
@@ -991,11 +1154,15 @@ function vClub() {
   </div>`;
 }
 /* ---------- render ---------- */
-const ROUTES = { home: vHome, treatments: vTreatments, club: vClub, book: vBook, booked: vBooked, account: vAccount, admin: vAdmin, 'admin-clients': vAdminClients, 'admin-treatments': vAdminTreatments, 'admin-hours': vAdminHours, 'admin-team': vAdminTeam, 'admin-whatsapp': vAdminWhatsApp, 'admin-settings': vAdminSettings, 'admin-points': vAdminPoints, 'admin-rewards': vAdminRewards };
+const ROUTES = { home: vHome, treatments: vTreatments, club: vClub, book: vBook, booked: vBooked, account: vAccount, admin: vAdmin, 'admin-clients': vAdminClients, 'admin-treatments': vAdminTreatments, 'admin-hours': vAdminHours, 'admin-team': vAdminTeam, 'admin-whatsapp': vAdminWhatsApp, 'admin-settings': vAdminSettings, 'admin-points': vAdminPoints, 'admin-rewards': vAdminRewards, 'admin-slides': vAdminSlides };
 const TITLES = { club: 'Club Depilaser', treatments: 'Treatments & offers', book: 'Book now', booked: 'You’re booked', account: 'My account' };
 let drawnRoute = null;
 let keepAct = null;
-function draw() {
+// A redraw can set off another one (removing a field that was just edited fires its change event).
+// That second redraw waits until the first is finished.
+let drawing = false;
+function draw() { if (drawing) return void queueMicrotask(draw); drawing = true; try { drawNow(); } finally { drawing = false; } }
+function drawNow() {
   const c = cfg(), r = S.route;
   document.documentElement.lang = LANG;
   document.title = (r === 'home' ? '' : t(TITLES[r] || 'Admin') + ' · ') + (c.name || 'Depilaser');
@@ -1005,7 +1172,7 @@ function draw() {
   $('#menu').innerHTML = `<a href="#home"${cur('home')}>${t('Home')}</a><a href="#treatments"${cur('treatments')}>${t('Treatments & offers')}</a><a href="#club"${cur('club')}>Club Depilaser</a>${isStaff() ? `<a href="#admin"${cur('admin')}>${isDesk() ? t('Front desk') : t('Admin')}</a>` : `<a href="#account"${cur('account')}>${S.user ? t('My account') : t('Sign in')}</a>`}<button class="sm lang icon" data-act="theme" aria-label="${effTheme() === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')}" title="${effTheme() === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')}">${effTheme() === 'dark' ? SUN : MOON}</button><button class="sm lang" lang="${LANG === 'es' ? 'en' : 'es'}" data-act="lang" aria-label="${LANG === 'es' ? 'EN, English' : 'ES, español'}">${LANG === 'es' ? 'EN' : 'ES'}</button>${isStaff() ? '' : `<a class="cta" href="#book">${t('Book now')}${S.cart.length ? `<span class="badge" aria-hidden="true">${S.cart.length}</span><span class="sr-only">, ${plural(S.cart.length, '{n} treatment', '{n} treatments')}</span>` : ''}</a>`}`;
   $('#menu').setAttribute('aria-label', t('Main menu')); $('#skip').textContent = t('Skip to main content');
   $('#menu').classList.toggle('open', S.menu); $('#menuBtn').setAttribute('aria-expanded', S.menu);
-  const keep = {}; if (drawnRoute === r) document.querySelectorAll('#view input[id],#view select[id],#view textarea[id]').forEach(e => keep[e.id] = e.type === 'checkbox' ? e.checked : e.value);
+  const keep = {}; if (drawnRoute === r) document.querySelectorAll('#view input[id]:not([type=file]),#view select[id],#view textarea[id]').forEach(e => keep[e.id] = e.type === 'checkbox' ? e.checked : e.value);
   const fid = drawnRoute === r ? document.activeElement?.id : null;
   $('#view').innerHTML = (ROUTES[r] || vHome)();
   for (const [id, v] of Object.entries(keep)) { const e = document.getElementById(id); if (e && !e.hasAttribute('data-fresh')) e.type === 'checkbox' ? e.checked = v : e.value = v; }
@@ -1016,6 +1183,7 @@ function draw() {
   $('#foot').innerHTML = `${esc(c.name || '')}${c.address ? ' · ' + esc(c.address) : ''}${c.phone ? ' · ' + esc(c.phone) : ''} · <a href="#account">${S.user ? t('My account') : t('Staff login')}</a>${S.user ? ` · <a href="#" data-act="out">${t('Sign out')}</a>` : ''}`;
   if (drawnRoute !== r) { scrollTo(0, 0); if (drawnRoute !== null) { const h = $('#view h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }
   drawnRoute = r;
+  if (r === 'home') carWire(); else carStop();
 }
 const say = (m, err) => { S.msg = { t: m, err: !!err }; draw(); announce(m); if (err) $('#msg')?.focus(); };
 async function run(fn, ok) {
@@ -1042,6 +1210,7 @@ async function route() {
     if (S.route === 'admin-clients') await loadAdminBasics();
     if (S.route === 'admin-points') { await loadAdminBasics(); await loadPts(); }
     if (S.route === 'admin-rewards') await loadRw();
+    if (S.route === 'admin-slides') S.adm.slides = (await api('admin/slides')).slides;
     if (S.route === 'admin-treatments') { S.adm.treatments = (await api('admin/treatments')).treatments; S.adm.promos = (await api('admin/promos')).promos; }
     if (S.route === 'admin-hours' || S.route === 'admin-settings') await loadSettings();
     if (S.route === 'admin-hours') S.adm.bhist = (await api('admin/blocks/history')).blocks;
@@ -1061,6 +1230,12 @@ document.addEventListener('click', e => {
   const d = b.dataset, A = S.adm; if (b.tagName !== 'INPUT') S.msg = null;
   const two = key => { if (A.confirm !== key) { A.confirm = key; draw(); const nb = document.querySelector(`[data-act="${d.act}"][data-id="${d.id}"]`); nb?.focus(); announce(nb?.textContent); return false; } A.confirm = null; return true; };
   switch (d.act) {
+    case 'slsel': $('[data-form="slide"]')?.remove(); Object.assign(A, { editS: d.id === 'new' ? 'new' : d.id ? +d.id : null, slImg: null, slLink: undefined, slOver: undefined, slFocus: undefined, slPrev: null, confirm: null }); draw(); return $('#sl-img')?.focus();
+    case 'slmove': return run(async () => { await api(`admin/slides/${d.id}/move`, 'POST', { dir: d.d }); A.slides = (await api('admin/slides')).slides; await loadConfig(); });
+    case 'sldel': if (!two('s' + d.id)) return; return run(async () => { await api('admin/slides/' + d.id, 'DELETE'); A.editS = null; A.slides = (await api('admin/slides')).slides; await loadConfig(); }, t('Slide deleted.'));
+    case 'sprev': case 'snext': slideTo((S.si || 0) + (d.act === 'snext' ? 1 : -1), true); return carStart();
+    case 'sgo': slideTo(+d.i, true); return carStart();
+    case 'splay': { S.spaused = !(S.spaused ?? reduceMotion()); b.innerHTML = S.spaused ? PLAY : PAUSE; b.setAttribute('aria-label', S.spaused ? t('Play slideshow') : t('Pause slideshow')); return carStart(); }
     case 'theme': THEME = effTheme() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('spa-theme', THEME); } catch { } applyTheme(); return draw();
     case 'lang': LANG = LANG === 'es' ? 'en' : 'es'; try { localStorage.setItem('spa-lang', LANG); } catch { } locTreats(); locPkgs(); return draw();
     case 'cat': S.cat = d.c; if (S.route !== 'treatments') location.hash = '#treatments'; else draw(); return;
@@ -1127,6 +1302,16 @@ document.addEventListener('change', e => {
   if (x.id === 'b-all') { const f = $('#b-f'), to = $('#b-t'); if (x.checked) { f.value = 0; to.value = 1440; } f.disabled = to.disabled = x.checked; }
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { S.adm.q = e.target.value; draw(); } if (e.target.id === 'pq') { S.adm.pq = e.target.value; draw(); } });
+document.addEventListener('change', async e => {
+  const A = S.adm, id = e.target.id; if (!id?.startsWith('sl-') || S.route !== 'admin-slides') return;
+  const keepText = () => { A.slPrev = { title: val('sl-t'), text: val('sl-x'), button: val('sl-b') }; };
+  if (id === 'sl-img' && e.target.files[0]) { try { A.slImg = await shrinkImage(e.target.files[0]); keepText(); draw(); announce(t('Picture ready. Save the slide to publish it.')); } catch (err) { say(err.message, 1); } }
+  if (id === 'sl-bi' && e.target.value) { A.slImg = { url: e.target.value }; keepText(); draw(); }
+  if (id === 'sl-l') { A.slLink = e.target.value; keepText(); draw(); $(A.slLink === 'custom' ? '#sl-u' : '#sl-l')?.focus(); }
+  if (id === 'sl-o') { A.slOver = e.target.checked; keepText(); draw(); }
+  if (id === 'sl-f') { A.slFocus = e.target.value; keepText(); draw(); }
+  if (['sl-t', 'sl-x', 'sl-b'].includes(id)) { keepText(); draw(); }
+});
 document.addEventListener('change', e => { if (e.target.id === 'rd-r' && S.adm.rdPick) { S.adm.confirm = null; S.adm.rdPick = null; draw(); } }); // changing the reward cancels a pending confirmation
 
 /* ---------- forms ---------- */
@@ -1155,6 +1340,14 @@ document.addEventListener('submit', e => {
     case 'waalert': return run(async () => { await api('admin/whatsapp', 'PUT', { alertTo: val('wa-to') }); A.wa = await api('admin/whatsapp'); }, t('Alert numbers saved.'));
     case 'watest': return run(async () => { await api('admin/whatsapp/test', 'POST', { to: val('wa-tt') }); A.wa = await api('admin/whatsapp'); }, cfg().wa === 'demo' ? t('Test message simulated. See it in the list.') : t('Test sent. Check the phone and the list.'));
     case 'site': return run(async () => { await api('admin/settings', 'PUT', { name: val('w-n'), cur: val('w-cur'), tagline: val('w-t'), about: val('w-a'), phone: val('w-p'), email: val('w-e'), address: val('w-ad') }); await loadSettings(); await loadConfig(); }, t('Website details saved.'));
+    case 'slide': { const id = f.dataset.id, cur = id === 'new' ? null : A.slides.find(x => x.id === +id), link = val('sl-l') === 'custom' ? val('sl-u') : val('sl-l');
+      if (!(A.slImg || cur)) return say(t('Choose a picture for the slide.'), 1);
+      return run(async () => {
+        let image = A.slImg?.url || cur?.image; if (A.slImg?.data) image = (await api('admin/uploads', 'POST', { data: A.slImg.data })).url;
+        const body = { image, alt: val('sl-alt'), alt_en: val('sl-alte'), title: val('sl-t'), title_en: val('sl-te'), text: val('sl-x'), text_en: val('sl-xe'), button: val('sl-b'), button_en: val('sl-be'), link, overlay: checked('sl-o'), focus: val('sl-f'), starts: val('sl-s'), ends: val('sl-e'), active: checked('sl-a') };
+        const r = await api(id === 'new' ? 'admin/slides' : 'admin/slides/' + id, id === 'new' ? 'POST' : 'PUT', body);
+        Object.assign(A, { editS: id === 'new' ? r.id : +id, slImg: null, slLink: undefined, slOver: undefined, slFocus: undefined, slPrev: null }); A.slides = (await api('admin/slides')).slides; await loadConfig();
+      }, t('Slide saved.')); }
     case 'redeem': { const P = A.pts, r = P?.rewards.find(x => x.id === +val('rd-r')); if (!r) return say(t('Choose a reward.'), 1);
       if (A.confirm !== 'rd' + r.id) { A.confirm = 'rd' + r.id; A.rdPick = r; draw(); $('#view [data-form="redeem"] button')?.focus(); return announce(t('Take {p} from {n} for “{r}”? Press the button again to confirm.', { p: ptsLabel(r.points), n: P.client.name, r: rwName(r) })); }
       return run(async () => { await api('staff/points/redeem', 'POST', { client: P.client.id, reward: r.id, note: val('rd-n') }); A.confirm = null; A.rdPick = null; clear(['rd-n']); await loadPts(); await reloadClients(); S.msg = { t: t('Redeemed “{r}”. {n} now has {p}.', { r: rwName(r), n: P.client.name, p: ptsLabel(A.pts.balance) }) }; }); }
