@@ -444,7 +444,33 @@ const ES = {
   "Each class must need more spend than the one before.": "Cada clase debe pedir más gasto que la anterior.",
   "Visit marked as not done": "Visita marcada como no realizada",
   "Package cancelled": "Paquete cancelado",
-  "Redemption undone": "Canje anulado"
+  "Redemption undone": "Canje anulado",
+  // Club Depilaser page
+  "See my points": "Ver mis puntos",
+  "Join now, it’s free": "Únete gratis",
+  "Sign up with your mobile number. It’s free and takes a minute.": "Regístrate con tu número de celular. Es gratis y toma un minuto.",
+  "Earn points": "Gana puntos",
+  "You get {n} point for every {m} you pay, on packages and single visits. Points are added when your visit is completed.": "Recibes {n} punto por cada {m} que pagas, en paquetes y visitas sueltas. Los puntos se suman cuando se completa tu visita.",
+  "Swap them for rewards": "Cámbialos por recompensas",
+  "Choose a reward from the table below and ask for it at the front desk. The points come off your balance.": "Elige una recompensa de la tabla de abajo y pídela en recepción. Los puntos se descuentan de tu saldo.",
+  "Rewards program": "Programa de recompensas",
+  "Every visit counts. Earn points on everything you pay and swap them for extra sessions, skin checks and more.": "Cada visita cuenta. Gana puntos con todo lo que pagas y cámbialos por sesiones extra, controles de piel y más.",
+  "See the rewards": "Ver las recompensas",
+  "Earn {n} point per {m}": "Gana {n} punto por cada {m}",
+  "How it works": "Cómo funciona",
+  "For example, a {m} package earns {p}. A second one and you can already swap {q} for “{r}”.": "Por ejemplo, un paquete de {m} te da {p}. Con uno más ya puedes cambiar {q} por «{r}».",
+  "Your class depends on what you spent at Depilaser in the last 12 months. The higher your class, the faster you earn points.": "Tu clase depende de lo que gastaste en Depilaser en los últimos 12 meses. Cuanto más alta tu clase, más rápido ganas puntos.",
+  "Spent in the last 12 months": "Gastado en los últimos 12 meses",
+  "Points you earn": "Puntos que ganas",
+  "From {m}": "Desde {m}",
+  "From your first visit": "Desde tu primera visita",
+  "{n} per {m}": "{n} por cada {m}",
+  "Rewards are given at the front desk. Sessions are booked in a free slot. Rewards may change; the table above is always up to date.": "Las recompensas se entregan en recepción. Las sesiones se agendan en un horario libre. Las recompensas pueden cambiar; la tabla de arriba siempre está al día.",
+  "Rewards will be announced soon.": "Pronto anunciaremos las recompensas.",
+  "You’re already in the club": "Ya eres parte del club",
+  "Every visit you complete adds points to your account. See your balance and history in My account.": "Cada visita que completas suma puntos a tu cuenta. Revisa tu saldo e historial en Mi cuenta.",
+  "Join Club Depilaser": "Únete a Club Depilaser",
+  "Create your free account and start earning points from your next visit.": "Crea tu cuenta gratis y empieza a ganar puntos desde tu próxima visita."
 };
 const SERVER_PATTERNS = [
   [/^Not enough points: this reward needs (\d+) and the client has (-?\d+)\.$/, (a, b) => `No alcanzan los puntos: esta recompensa necesita ${a} y el cliente tiene ${b}.`],
@@ -706,7 +732,7 @@ function vAccount() {
       <p class="note">${[p.pending ? plural(p.pending, '{n} session booked', '{n} sessions booked') : '', left ? plural(left, '{n} session left to book', '{n} sessions left to book') : t('All sessions are booked')].filter(Boolean).join(' · ')}</p>
       ${left ? `<button class="sm pri" data-act="pkbook" data-id="${p.treatment_id}">${t('Book my next session')}</button>` : ''}</li>`; }).join('')}
       ${old.map(p => `<li class="done"><div class="pk-h"><b>${esc(iName({ treatment_id: p.treatment_id, name: p.name }))}</b><span class="chip ${p.status === 'completed' ? 'done' : 'cancelled'}">${p.status === 'completed' ? t('Completed') : t('Cancelled')}</span></div><p class="note">${t('{u} of {t} sessions used', { u: p.used, t: p.total })}</p></li>`).join('')}</ul></section>` : '';
-  const P = S.pts, ptsPanel = P ? `<section class="panel"><div class="bar"><h2>${t('My points')}</h2></div>${ptsCard(P, 'me')}
+  const P = S.pts, ptsPanel = P ? `<section class="panel"><div class="bar"><h2>Club Depilaser</h2><a class="sm" href="#club">${t('How it works')}</a></div>${ptsCard(P, 'me')}
     <p class="note">${t('You earn {n} point for every {m} you pay, on packages and visits. Points are added when your visit is completed.', { n: P.per10, m: money(10) })}</p>
     <details class="rwlist"><summary>${t('Rewards you can get')}</summary><ul class="rws">${P.rewards.map(r => { const need = r.points - P.balance; return `<li><div><b>${esc(rwName(r))}</b>${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}</div><div class="rwp"><b>${ptsLabel(r.points)}</b><span class="note">${need > 0 ? t('{n} to go', { n: ptsN(need) }) : t('Ask at the front desk')}</span></div></li>`; }).join('')}</ul></details>
     ${P.history.length ? `<details class="rwlist"><summary>${t('Points history')}</summary><ul class="ptslog">${P.history.map(h => `<li><span class="note nw">${esc(dl(keyOf(new Date(h.created_at)), { day: 'numeric', month: 'short' }))}</span><span>${esc(ptsWhat(h))}</span>${ptsDelta(h.delta)}</li>`).join('')}</ul></details>` : ''}</section>` : '';
@@ -942,9 +968,31 @@ function vAdminWhatsApp() {
   <section class="panel"><h2>${t('Message texts')}</h2><p class="note">${t('These go into WhatsApp Manager as “Utility” templates for Meta to approve. {v} are filled in for each booking.', { v: '{{1}}, {{2}}…' })}</p>${['alert', 'confirm', 'cancel'].map(k => `<h3>${t(WA_KIND[k])}</h3><p class="wa-b tpl" lang="es">${esc(w.texts[k])}</p>`).join('')}</section></aside></div></div>`;
 }
 
+// Club Depilaser: the public page about the rewards program, with the rewards table and a way to join.
+function vClub() {
+  const C = S.club; if (!C) return '';
+  const cl = C.classes, mx = m => String(m).replace('.', LANG === 'es' ? ',' : '.'), first = C.rewards[0];
+  const cta = isStaff() ? '' : S.user ? `<a class="btn pri" href="#account">${t('See my points')}</a>` : `<button class="pri" data-act="join">${t('Join now, it’s free')}</button>`;
+  const steps = [
+    ['Create your account', 'Sign up with your mobile number. It’s free and takes a minute.'],
+    ['Earn points', t('You get {n} point for every {m} you pay, on packages and single visits. Points are added when your visit is completed.', { n: mx(C.per10), m: money(10) })],
+    ['Swap them for rewards', 'Choose a reward from the table below and ask for it at the front desk. The points come off your balance.'],
+  ];
+  return `<section class="hero club"><div class="wrap"><div><p class="eyebrow">${t('Rewards program')}</p><h1>Club Depilaser</h1><p class="lead">${t('Every visit counts. Earn points on everything you pay and swap them for extra sessions, skin checks and more.')}</p><div class="acts">${cta}<button class="ghost" data-act="torw">${t('See the rewards')}</button></div></div>
+    <div class="clubcard" aria-hidden="true"><span>Club Depilaser</span><b>${t('Earn {n} point per {m}', { n: mx(C.per10), m: money(10) })}</b><span>${cl.map(c => esc(clsName(c.key))).join(' · ')}</span></div></div></section>
+  <div class="wrap page">${msgBox()}
+    <h2>${t('How it works')}</h2><ol class="csteps">${steps.map(([h, b], i) => `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${t(h)}</h3><p class="note">${i === 1 ? b : t(b)}</p></li>`).join('')}</ol>
+    ${first ? `<p class="note">${t('For example, a {m} package earns {p}. A second one and you can already swap {q} for “{r}”.', { m: money(750), p: ptsLabel(Math.floor(75 * C.per10)), q: ptsLabel(first.points), r: rwName(first) })}</p>` : ''}
+    <h2>${t('Classes')}</h2><p class="note" style="max-width:42em">${t('Your class depends on what you spent at Depilaser in the last 12 months. The higher your class, the faster you earn points.')}</p>
+    <table class="list club-cls"><thead><tr><th>${t('Class')}</th><th>${t('Spent in the last 12 months')}</th><th>${t('Points you earn')}</th></tr></thead><tbody>${cl.map((c, i) => `<tr><td>${clsChip(c.key)}</td><td>${i ? t('From {m}', { m: money(c.min) }) : t('From your first visit')}</td><td>${mx(c.mult)}× · ${t('{n} per {m}', { n: mx(Math.round(C.per10 * c.mult * 100) / 100), m: money(10) })}</td></tr>`).join('')}</tbody></table>
+    <h2 id="club-rewards" tabindex="-1">${t('Rewards')}</h2>${C.rewards.length ? `<table class="list stack club-rw"><thead><tr><th>${t('Reward')}</th><th style="text-align:right">${t('Points')}</th></tr></thead><tbody>${C.rewards.map(r => `<tr><td><b>${esc(rwName(r))}</b>${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}</td><td style="text-align:right" class="nw"><b>${ptsLabel(r.points)}</b></td></tr>`).join('')}</tbody></table>
+    <p class="note">${t('Rewards are given at the front desk. Sessions are booked in a free slot. Rewards may change; the table above is always up to date.')}</p>` : `<p class="note">${t('Rewards will be announced soon.')}</p>`}
+    ${isStaff() ? '' : `<section class="panel join"><h2>${S.user ? t('You’re already in the club') : t('Join Club Depilaser')}</h2><p>${S.user ? t('Every visit you complete adds points to your account. See your balance and history in My account.') : t('Create your free account and start earning points from your next visit.')}</p>${cta}</section>`}
+  </div>`;
+}
 /* ---------- render ---------- */
-const ROUTES = { home: vHome, treatments: vTreatments, book: vBook, booked: vBooked, account: vAccount, admin: vAdmin, 'admin-clients': vAdminClients, 'admin-treatments': vAdminTreatments, 'admin-hours': vAdminHours, 'admin-team': vAdminTeam, 'admin-whatsapp': vAdminWhatsApp, 'admin-settings': vAdminSettings, 'admin-points': vAdminPoints, 'admin-rewards': vAdminRewards };
-const TITLES = { treatments: 'Treatments & offers', book: 'Book now', booked: 'You’re booked', account: 'My account' };
+const ROUTES = { home: vHome, treatments: vTreatments, club: vClub, book: vBook, booked: vBooked, account: vAccount, admin: vAdmin, 'admin-clients': vAdminClients, 'admin-treatments': vAdminTreatments, 'admin-hours': vAdminHours, 'admin-team': vAdminTeam, 'admin-whatsapp': vAdminWhatsApp, 'admin-settings': vAdminSettings, 'admin-points': vAdminPoints, 'admin-rewards': vAdminRewards };
+const TITLES = { club: 'Club Depilaser', treatments: 'Treatments & offers', book: 'Book now', booked: 'You’re booked', account: 'My account' };
 let drawnRoute = null;
 let keepAct = null;
 function draw() {
@@ -954,7 +1002,7 @@ function draw() {
   $('#logoText').textContent = c.name || 'Depilaser';
   $('#menuBtn').textContent = t('Menu');
   const cur = k => (r === k || (k === 'admin' && r.startsWith('admin'))) ? ' aria-current="page"' : '';
-  $('#menu').innerHTML = `<a href="#home"${cur('home')}>${t('Home')}</a><a href="#treatments"${cur('treatments')}>${t('Treatments & offers')}</a>${isStaff() ? `<a href="#admin"${cur('admin')}>${isDesk() ? t('Front desk') : t('Admin')}</a>` : `<a href="#account"${cur('account')}>${S.user ? t('My account') : t('Sign in')}</a>`}<button class="sm lang icon" data-act="theme" aria-label="${effTheme() === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')}" title="${effTheme() === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')}">${effTheme() === 'dark' ? SUN : MOON}</button><button class="sm lang" lang="${LANG === 'es' ? 'en' : 'es'}" data-act="lang" aria-label="${LANG === 'es' ? 'EN, English' : 'ES, español'}">${LANG === 'es' ? 'EN' : 'ES'}</button>${isStaff() ? '' : `<a class="cta" href="#book">${t('Book now')}${S.cart.length ? `<span class="badge" aria-hidden="true">${S.cart.length}</span><span class="sr-only">, ${plural(S.cart.length, '{n} treatment', '{n} treatments')}</span>` : ''}</a>`}`;
+  $('#menu').innerHTML = `<a href="#home"${cur('home')}>${t('Home')}</a><a href="#treatments"${cur('treatments')}>${t('Treatments & offers')}</a><a href="#club"${cur('club')}>Club Depilaser</a>${isStaff() ? `<a href="#admin"${cur('admin')}>${isDesk() ? t('Front desk') : t('Admin')}</a>` : `<a href="#account"${cur('account')}>${S.user ? t('My account') : t('Sign in')}</a>`}<button class="sm lang icon" data-act="theme" aria-label="${effTheme() === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')}" title="${effTheme() === 'dark' ? t('Switch to light mode') : t('Switch to dark mode')}">${effTheme() === 'dark' ? SUN : MOON}</button><button class="sm lang" lang="${LANG === 'es' ? 'en' : 'es'}" data-act="lang" aria-label="${LANG === 'es' ? 'EN, English' : 'ES, español'}">${LANG === 'es' ? 'EN' : 'ES'}</button>${isStaff() ? '' : `<a class="cta" href="#book">${t('Book now')}${S.cart.length ? `<span class="badge" aria-hidden="true">${S.cart.length}</span><span class="sr-only">, ${plural(S.cart.length, '{n} treatment', '{n} treatments')}</span>` : ''}</a>`}`;
   $('#menu').setAttribute('aria-label', t('Main menu')); $('#skip').textContent = t('Skip to main content');
   $('#menu').classList.toggle('open', S.menu); $('#menuBtn').setAttribute('aria-expanded', S.menu);
   const keep = {}; if (drawnRoute === r) document.querySelectorAll('#view input[id],#view select[id],#view textarea[id]').forEach(e => keep[e.id] = e.type === 'checkbox' ? e.checked : e.value);
@@ -989,6 +1037,7 @@ async function route() {
   await run(async () => {
     if (S.route === 'book') await loadCal();
     if (S.route === 'account') await loadMy();
+    if (S.route === 'club') S.club = await api('club');
     if (S.route === 'admin') { await loadAdminBasics(); await loadDay(); }
     if (S.route === 'admin-clients') await loadAdminBasics();
     if (S.route === 'admin-points') { await loadAdminBasics(); await loadPts(); }
@@ -1019,6 +1068,8 @@ document.addEventListener('click', e => {
     case 'mv': { const i = +d.i, j = i + +d.d; [S.cart[i], S.cart[j]] = [S.cart[j], S.cart[i]]; saveCart(); return run(loadCal); }
     case 'bday': S.bk.day = d.k; S.bk.start = null; return run(loadSlots);
     case 'bslot': S.bk.start = +d.n; draw(); document.querySelector(`[data-act="bslot"][data-n="${d.n}"]`)?.focus(); return announce(t('Selected {t}. Confirm your booking to finish.', { t: tl(+d.n) }));
+    case 'torw': { const h = $('#club-rewards'); h?.scrollIntoView({ behavior: 'smooth' }); h?.focus({ preventScroll: true }); return; }
+    case 'join': S.bk.tab = 'register'; location.hash = '#account'; return;
     case 'tab': S.bk.tab = d.t; if (d.t === 'forgot') S.fp = { phone: val('l-e') && !val('l-e').includes('@') ? val('l-e') : '' }; draw(); return (document.querySelector('#view form input:not([tabindex="-1"])') || document.querySelector('[data-act="tab"][aria-pressed="true"]'))?.focus();
     case 'pwshow': { const el = document.getElementById(d.for), on = el.type === 'password'; el.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.textContent = on ? t('Hide') : t('Show'); return; }
     case 'pkbook': { const id = +d.id; if (!S.cart.includes(id)) S.cart = [...S.cart, id]; saveCart(); location.hash = '#book'; return; }

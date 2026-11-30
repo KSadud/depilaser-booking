@@ -260,6 +260,8 @@ if (!db.prepare('SELECT 1 FROM rewards').get()) {
     ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Para socias con membresía.', 'For members.', 600],
     ['20% de descuento en un paquete para un familiar', '20% off a package for a family member', '', '', 350],
   ].forEach((r, i) => ins.run(...r, i));
+  // These three only make sense with memberships, which aren't launched yet: they start switched off.
+  db.prepare("UPDATE rewards SET active=0 WHERE description='Para socias con membresía.'").run();
 }
 const rwSettings = () => { const r = settings().rewards || DEFAULTS.rewards; return { per10: +r.per10 || 0, classes: [...r.classes].sort((a, b) => a.min - b.min) }; };
 const balanceOf = cid => db.prepare('SELECT COALESCE(SUM(delta),0) n FROM points WHERE client_id=?').get(cid).n;
@@ -422,6 +424,8 @@ app.patch('/api/admin/packages/:id', auth, admin, wrap((req, res) => { // manual
 // ---------- rewards: points ----------
 const rewardRow = r => r && { id: r.id, name: r.name, name_en: r.name_en, description: r.description, description_en: r.description_en, points: r.points, active: !!r.active, sort: r.sort };
 const activeRewards = () => db.prepare('SELECT * FROM rewards WHERE active=1 ORDER BY points, sort, id').all().map(rewardRow);
+// Public: how Club Depilaser works and the rewards on offer (for the club page; no sign-in needed).
+app.get('/api/club', (req, res) => { const r = rwSettings(); res.json({ per10: r.per10, classes: r.classes, rewards: activeRewards() }); });
 app.get('/api/my/points', auth, (req, res) => res.json({ ...pointsSummary(req.user.id), history: historyOf(req.user.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: activeRewards() }));
 // Front desk and admin: a client's points, history and the rewards they can swap points for.
 app.get('/api/staff/points/:id', auth, staff, wrap((req, res) => {

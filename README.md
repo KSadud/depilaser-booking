@@ -98,7 +98,9 @@ Admin → Schedule (for one day) or Hours & blocks (for a date range): choose th
 - Clients see their packages in My account (progress, sessions booked and left) and can book the next session in one tap, even after the promotion that sold it has ended.
 - In Admin → Clients the admin can correct sessions used (−1/+1), cancel a package, or add a package sold at the clinic.
 
-## Rewards points
+## Rewards points: Club Depilaser
+
+The rewards program is called **Club Depilaser**. Its public page (menu → *Club Depilaser*) explains how it works, shows the classes and the rewards table straight from the catalogue, and has a **Join now** button that opens the sign-up form. Signed-in clients see their balance under *My account*.
 
 Every client earns points: **1 point for every Bs 10 paid** by default. Points are added when the admin marks a visit **Done** (on what was charged at that visit, such as a package paid on its first session) and when a package is sold at the clinic from the client's page.
 
@@ -109,7 +111,7 @@ Every client earns points: **1 point for every Bs 10 paid** by default. Points a
 - **By hand.** Only the admin can add or take off points by hand (a birthday bonus, a correction), and a note is required.
 - **Automatic corrections.** Putting a visit back from *Done*, or cancelling a package, takes back the points it earned.
 - **Nothing is erased.** Every change is a row in the points ledger; mistakes are corrected with a reversing row. **Admin → Rewards** lists the latest 300 movements with the client, the reason and who made them.
-- **Catalogue.** Add, edit or switch off rewards under **Admin → Rewards**. A reward that was ever redeemed can be switched off but not deleted, so clients' history stays complete.
+- **Catalogue.** Add, edit or switch off rewards under **Admin → Rewards**. Only rewards switched on appear on the club page. Three rewards meant for members (pause, move up a plan, price lock) start switched off until memberships launch. A reward that was ever redeemed can be switched off but not deleted, so clients' history stays complete.
 
 ## Promotions
 - Admin → Treatments → Promotions: each promotion has a start and an end date. Its treatments (those whose category is the promotion's name) appear on the website on the start date and disappear after the end date. Schedule the next promotion ahead of time; it shows as "Scheduled" until it starts. Clients see "Ends in 3 days" near the end.
