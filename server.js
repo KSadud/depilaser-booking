@@ -244,21 +244,26 @@ db.exec(`CREATE TABLE IF NOT EXISTS points (
 CREATE INDEX IF NOT EXISTS points_client ON points(client_id);
 CREATE TABLE IF NOT EXISTS rewards (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, name_en TEXT DEFAULT '', description TEXT DEFAULT '', description_en TEXT DEFAULT '',
-  points INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, sort INTEGER DEFAULT 0);`);
+  points INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, sort INTEGER DEFAULT 0, min_class TEXT DEFAULT 'gold', per_year INTEGER DEFAULT 0);`);
+// Added later: which class a reward needs, and how many times a client can take it in 12 months (0 = no limit).
+for (const [c, d] of [['min_class', "TEXT DEFAULT 'gold'"], ['per_year', 'INTEGER DEFAULT 0']]) if (!db.prepare('PRAGMA table_info(rewards)').all().some(x => x.name === c)) db.exec(`ALTER TABLE rewards ADD COLUMN ${c} ${d}`);
+db.prepare("UPDATE rewards SET active=0 WHERE name LIKE 'Horario de sábado%'").run(); // Saturday priority was dropped from the program
 if (!db.prepare('SELECT 1 FROM rewards').get()) {
-  const ins = db.prepare('INSERT INTO rewards (name, name_en, description, description_en, points, sort) VALUES (?,?,?,?,?,?)');
+  const ins = db.prepare('INSERT INTO rewards (name, name_en, description, description_en, points, min_class, per_year, sort) VALUES (?,?,?,?,?,?,?,?)');
   [
-    ['Sesión extra de zona pequeña', 'Extra small-area session', 'En un horario libre: axilas, bozo, mentón y similares.', 'In a free slot: underarms, upper lip, chin and similar.', 110],
-    ['Sesión extra de zona mediana', 'Extra medium-area session', 'En un horario libre: rostro, brazos, bikini y similares.', 'In a free slot: face, arms, bikini and similar.', 220],
-    ['Sesión de zona pequeña para una amiga', 'Small-area session for a friend', 'Regala una sesión a alguien que aún no es clienta.', 'Give a session to someone who isn’t a client yet.', 110],
-    ['Control de piel con la especialista (15 min)', 'Skin check with the specialist (15 min)', '', '', 150],
-    ['Horario de sábado prioritario por un mes', 'Priority Saturday slot for a month', '', '', 200],
-    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Para socias con membresía.', 'For members.', 250],
-    ['Bolso o botella Depilaser', 'Depilaser tote bag or water bottle', '', '', 250],
-    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Para socias con membresía.', 'For members.', 500],
-    ['Kit de cuidado: gel calmante y FPS 50', 'After-care kit: soothing gel and SPF 50', '', '', 400],
-    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Para socias con membresía.', 'For members.', 600],
-    ['20% de descuento en un paquete para un familiar', '20% off a package for a family member', '', '', 350],
+    ['Sesión extra de zona pequeña', 'Extra small-area session', 'En un horario libre: axilas, bozo, mentón y similares.', 'In a free slot: underarms, upper lip, chin and similar.', 110, 'gold', 0],
+    ['Sesión de zona pequeña para una amiga', 'Small-area session for a friend', 'Regala una sesión a alguien que aún no es clienta.', 'Give a session to someone who isn’t a client yet.', 110, 'gold', 0],
+    ['Control de piel con la especialista (15 min)', 'Skin check with the specialist (15 min)', '', '', 150, 'gold', 0],
+    ['Sesión extra de zona mediana', 'Extra medium-area session', 'En un horario libre: rostro, brazos, bikini y similares.', 'In a free slot: face, arms, bikini and similar.', 220, 'gold', 0],
+    ['Bolso o botella Depilaser', 'Depilaser tote bag or water bottle', '', '', 250, 'gold', 0],
+    ['Kit de cuidado: gel calmante y FPS 50', 'After-care kit: soothing gel and SPF 50', '', '', 400, 'gold', 0],
+    ['Control de piel gratis', 'Free skin check', 'Beneficio de las clases Platino y Diamante.', 'A Platinum and Diamond benefit.', 0, 'platinum', 1],
+    ['20% de descuento en un paquete para un familiar', '20% off a package for a family member', '', '', 350, 'diamond', 0],
+    ['Sesión extra de zona grande', 'Extra large-area session', 'En un horario libre: piernas completas, espalda y similares.', 'In a free slot: full legs, back and similar.', 440, 'diamond', 0],
+    ['Kit de cuidado premium', 'Premium after-care kit', 'Gel calmante, FPS 50 y crema hidratante en tamaño grande.', 'Soothing gel, SPF 50 and a large moisturiser.', 650, 'diamond', 0],
+    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Para socias con membresía.', 'For members.', 250, 'gold', 0],
+    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Para socias con membresía.', 'For members.', 500, 'gold', 0],
+    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Para socias con membresía.', 'For members.', 600, 'gold', 0],
   ].forEach((r, i) => ins.run(...r, i));
   // These three only make sense with memberships, which aren't launched yet: they start switched off.
   db.prepare("UPDATE rewards SET active=0 WHERE description='Para socias con membresía.'").run();
@@ -266,22 +271,43 @@ if (!db.prepare('SELECT 1 FROM rewards').get()) {
 const rwSettings = () => { const r = settings().rewards || DEFAULTS.rewards; return { per10: +r.per10 || 0, classes: [...r.classes].sort((a, b) => a.min - b.min) }; };
 const balanceOf = cid => db.prepare('SELECT COALESCE(SUM(delta),0) n FROM points WHERE client_id=?').get(cid).n;
 // What the client paid in the last 12 months: visits marked done, plus packages sold at the clinic.
-function spendOf(cid, exceptBooking = 0) {
-  const since = addDays(todayKey(), -365);
-  const visits = db.prepare("SELECT COALESCE(SUM(price),0) n FROM bookings WHERE client_id=? AND status='done' AND day>=? AND id<>?").get(cid, since, exceptBooking).n;
-  const sold = db.prepare("SELECT COALESCE(SUM(price),0) n FROM packages WHERE client_id=? AND origin_booking IS NULL AND status<>'cancelled' AND created_at>=?").get(cid, Date.now() - 365 * 864e5).n;
-  return visits + sold;
+// What the client paid, newest first: visits marked done, plus packages sold at the clinic. Goes back 15 months,
+// because the class looks at 12 months and a lost class is kept for 3 more.
+const GRACE_DAYS = 90;
+function paymentsOf(cid, exceptBooking = 0) {
+  const from = addDays(todayKey(), -365 - GRACE_DAYS);
+  const visits = db.prepare("SELECT day, price FROM bookings WHERE client_id=? AND status='done' AND price>0 AND day>=? AND id<>?").all(cid, from, exceptBooking);
+  const sold = db.prepare("SELECT created_at, price FROM packages WHERE client_id=? AND origin_booking IS NULL AND status<>'cancelled' AND price>0 AND created_at>=?").all(cid, Date.now() - (365 + GRACE_DAYS + 1) * 864e5)
+    .map(p => ({ day: keyOf(new Date(p.created_at)), price: p.price }));
+  const today = todayKey(); // a visit marked done ahead of its date counts as paid today
+  return [...visits.map(v => v.day > today ? { ...v, day: today } : v), ...sold];
 }
 const classFor = spend => { const cl = rwSettings().classes; return cl.filter(c => spend >= c.min).at(-1) || cl[0]; };
+const classRank = key => Math.max(0, rwSettings().classes.findIndex(c => c.key === key));
+// A client's class comes from the last 12 months of spending. A softer step down: a class reached at any point
+// in the last 3 months is kept until 3 months after that point, so nobody drops a class overnight.
+function standing(cid, exceptBooking = 0) {
+  const today = todayKey(), pays = paymentsOf(cid, exceptBooking);
+  const spendAt = t => { const from = addDays(t, -365); return pays.reduce((a, p) => a + (p.day >= from && p.day <= t ? p.price : 0), 0); };
+  const spend = spendAt(today), earnedCls = classFor(spend), since = addDays(today, -GRACE_DAYS);
+  let cls = earnedCls, until = null;
+  // Spend over a 12-month window only falls on the day after a payment leaves it, so these days are the only ones to check.
+  for (const t of pays.map(p => addDays(p.day, 365)).filter(t => t >= since && t < today)) {
+    const c = classFor(spendAt(t)), r = classRank(c.key);
+    if (r > classRank(cls.key) || (r === classRank(cls.key) && r > classRank(earnedCls.key) && t > until)) { cls = c; until = t; }
+  }
+  return { spend, class: cls, earned: earnedCls, keptUntil: cls.key !== earnedCls.key ? addDays(until, GRACE_DAYS) : null };
+}
+const spendOf = (cid, exceptBooking = 0) => standing(cid, exceptBooking).spend;
 function pointsSummary(cid) {
-  const rs = rwSettings(), spend = spendOf(cid), cls = classFor(spend), nxt = rs.classes.find(c => c.min > spend);
-  return { balance: balanceOf(cid), spend, class: cls, next: nxt ? { ...nxt, remaining: nxt.min - spend } : null, per10: rs.per10, classes: rs.classes };
+  const rs = rwSettings(), st = standing(cid), nxt = rs.classes.find(c => c.min > st.spend);
+  return { balance: balanceOf(cid), spend: st.spend, class: st.class, earnedClass: st.earned, keptUntil: st.keptUntil, graceDays: GRACE_DAYS, next: nxt ? { ...nxt, remaining: nxt.min - st.spend } : null, per10: rs.per10, classes: rs.classes };
 }
 const historyOf = (cid, limit = 100) => db.prepare(`SELECT p.*, (SELECT 1 FROM points r WHERE r.reverses=p.id) AS reversed FROM points p WHERE p.client_id=? ORDER BY p.id DESC LIMIT ?`).all(cid, limit);
 const addPoints = (cid, delta, kind, f = {}) => db.prepare('INSERT INTO points (client_id, delta, kind, label, note, booking_id, package_id, reward_id, reverses, by_user, by_name, by_role, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
   .run(cid, delta, kind, f.label || '', f.note || '', f.booking_id ?? null, f.package_id ?? null, f.reward_id ?? null, f.reverses ?? null, f.by?.id ?? null, f.by?.name || '', f.by?.role || '', Date.now()).lastInsertRowid;
 // Points for what was paid: Bs paid ÷ 10 × points per Bs 10 × the class multiplier (class from spend before this payment).
-const earned = (cid, amount, exceptBooking) => Math.floor((amount / 10) * rwSettings().per10 * classFor(spendOf(cid, exceptBooking)).mult);
+const earned = (cid, amount, exceptBooking) => Math.floor((amount / 10) * rwSettings().per10 * standing(cid, exceptBooking).class.mult);
 function visitPoints(b, by) {
   if (!(b.price > 0) || db.prepare("SELECT 1 FROM points p WHERE booking_id=? AND kind='visit' AND NOT EXISTS (SELECT 1 FROM points r WHERE r.reverses=p.id)").get(b.id)) return;
   const n = earned(b.client_id, b.price, b.id), names = db.prepare('SELECT name FROM booking_items WHERE booking_id=? ORDER BY start').all(b.id).map(i => i.name).join(', ');
@@ -461,15 +487,19 @@ app.patch('/api/admin/packages/:id', auth, admin, wrap((req, res) => { // manual
 }));
 
 // ---------- rewards: points ----------
-const rewardRow = r => r && { id: r.id, name: r.name, name_en: r.name_en, description: r.description, description_en: r.description_en, points: r.points, active: !!r.active, sort: r.sort };
+const rewardRow = r => r && { id: r.id, name: r.name, name_en: r.name_en, description: r.description, description_en: r.description_en, points: r.points, active: !!r.active, sort: r.sort, min_class: r.min_class || 'gold', per_year: r.per_year || 0 };
+// How many times a client already took a reward in the last 12 months (undone redemptions don't count).
+const takenThisYear = (cid, rid) => db.prepare("SELECT COUNT(*) n FROM points p WHERE client_id=? AND reward_id=? AND kind='redeem' AND created_at>=? AND NOT EXISTS (SELECT 1 FROM points r WHERE r.reverses=p.id)").get(cid, rid, Date.now() - 365 * 864e5).n;
+// The rewards with, for one client, whether their class reaches it and how many uses are left this year.
+const rewardsFor = cid => { const rank = classRank(standing(cid).class.key); return activeRewards().map(r => ({ ...r, unlocked: rank >= classRank(r.min_class), left: r.per_year ? Math.max(0, r.per_year - takenThisYear(cid, r.id)) : null })); };
 const activeRewards = () => db.prepare('SELECT * FROM rewards WHERE active=1 ORDER BY points, sort, id').all().map(rewardRow);
 // Public: how Club Depilaser works and the rewards on offer (for the club page; no sign-in needed).
-app.get('/api/club', (req, res) => { const r = rwSettings(); res.json({ per10: r.per10, classes: r.classes, rewards: activeRewards() }); });
-app.get('/api/my/points', auth, (req, res) => res.json({ ...pointsSummary(req.user.id), history: historyOf(req.user.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: activeRewards() }));
+app.get('/api/club', (req, res) => { const r = rwSettings(); res.json({ per10: r.per10, classes: r.classes, graceDays: GRACE_DAYS, rewards: activeRewards() }); });
+app.get('/api/my/points', auth, (req, res) => res.json({ ...pointsSummary(req.user.id), history: historyOf(req.user.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: rewardsFor(req.user.id) }));
 // Front desk and admin: a client's points, history and the rewards they can swap points for.
 app.get('/api/staff/points/:id', auth, staff, wrap((req, res) => {
   const c = db.prepare("SELECT id, name, phone FROM users WHERE id=? AND role='client'").get(+req.params.id); if (!c) throw bad('Choose a client.');
-  res.json({ client: c, ...pointsSummary(c.id), history: historyOf(c.id), rewards: activeRewards() });
+  res.json({ client: c, ...pointsSummary(c.id), history: historyOf(c.id), rewards: rewardsFor(c.id) });
 }));
 // Redeem a reward: takes its points off the balance. Never below zero; recorded with who did it.
 app.post('/api/staff/points/redeem', auth, staff, wrap((req, res) => {
@@ -477,6 +507,8 @@ app.post('/api/staff/points/redeem', auth, staff, wrap((req, res) => {
   if (!db.prepare("SELECT 1 FROM users WHERE id=? AND role='client'").get(cid)) throw bad('Choose a client.');
   if (!r) throw bad('Choose a reward.');
   const id = db.transaction(() => {
+    if (classRank(standing(cid).class.key) < classRank(r.min_class)) throw bad(`This reward is for the ${r.min_class === 'diamond' ? 'Diamond' : 'Platinum and Diamond'} class.`);
+    if (r.per_year && takenThisYear(cid, r.id) >= r.per_year) throw bad(`The client already used this reward ${r.per_year === 1 ? 'once' : r.per_year + ' times'} in the last 12 months.`);
     const bal = balanceOf(cid); if (bal < r.points) throw bad(`Not enough points: this reward needs ${r.points} and the client has ${bal}.`);
     return addPoints(cid, -r.points, 'redeem', { label: r.name, note, reward_id: r.id, by: staffBy(req.user) });
   })();
@@ -504,12 +536,14 @@ app.get('/api/admin/points/log', auth, admin, (req, res) => res.json({ log: db.p
 // Admin: the rewards catalogue and the rules for earning.
 app.get('/api/admin/rewards', auth, admin, (req, res) => res.json({ rewards: db.prepare('SELECT r.*, (SELECT COUNT(*) FROM points p WHERE p.reward_id=r.id AND p.kind=\'redeem\') AS used FROM rewards r ORDER BY active DESC, points, sort, id').all().map(r => ({ ...rewardRow(r), used: r.used })), rules: rwSettings() }));
 function rewardBody(b) {
-  const r = { name: str(b.name, 80), name_en: str(b.name_en, 80), description: str(b.description, 300), description_en: str(b.description_en, 300), points: Math.round(+b.points), active: b.active === false ? 0 : 1, sort: Math.round(+b.sort || 0) };
-  if (!r.name) throw bad('Name the reward.'); if (!(r.points >= 1 && r.points <= 100000)) throw bad('A reward costs between 1 and 100000 points.');
+  const r = { name: str(b.name, 80), name_en: str(b.name_en, 80), description: str(b.description, 300), description_en: str(b.description_en, 300), points: Math.round(+b.points), active: b.active === false ? 0 : 1, sort: Math.round(+b.sort || 0),
+    min_class: rwSettings().classes.some(c => c.key === b.min_class) ? b.min_class : 'gold', per_year: Math.max(0, Math.min(52, Math.round(+b.per_year || 0))) };
+  if (!r.name) throw bad('Name the reward.'); if (!(r.points >= 0 && r.points <= 100000)) throw bad('A reward costs between 0 and 100000 points.');
+  if (r.points === 0 && !r.per_year) throw bad('A free reward needs a limit of times per year.');
   return r;
 }
-app.post('/api/admin/rewards', auth, admin, wrap((req, res) => res.json({ id: db.prepare('INSERT INTO rewards (name, name_en, description, description_en, points, active, sort) VALUES (@name,@name_en,@description,@description_en,@points,@active,@sort)').run(rewardBody(req.body)).lastInsertRowid })));
-app.put('/api/admin/rewards/:id', auth, admin, wrap((req, res) => { db.prepare('UPDATE rewards SET name=@name, name_en=@name_en, description=@description, description_en=@description_en, points=@points, active=@active, sort=@sort WHERE id=@id').run({ ...rewardBody(req.body), id: +req.params.id }); res.json({ ok: true }); }));
+app.post('/api/admin/rewards', auth, admin, wrap((req, res) => res.json({ id: db.prepare('INSERT INTO rewards (name, name_en, description, description_en, points, active, sort, min_class, per_year) VALUES (@name,@name_en,@description,@description_en,@points,@active,@sort,@min_class,@per_year)').run(rewardBody(req.body)).lastInsertRowid })));
+app.put('/api/admin/rewards/:id', auth, admin, wrap((req, res) => { db.prepare('UPDATE rewards SET name=@name, name_en=@name_en, description=@description, description_en=@description_en, points=@points, active=@active, sort=@sort, min_class=@min_class, per_year=@per_year WHERE id=@id').run({ ...rewardBody(req.body), id: +req.params.id }); res.json({ ok: true }); }));
 // A reward that was ever redeemed stays in the history, so it's switched off instead of deleted.
 app.delete('/api/admin/rewards/:id', auth, admin, (req, res) => {
   const used = db.prepare("SELECT 1 FROM points WHERE reward_id=? AND kind='redeem'").get(+req.params.id);
@@ -621,7 +655,7 @@ app.patch('/api/admin/bookings/:id', auth, admin, wrap((req, res) => {
 }));
 
 // front desk: pick an existing client or add a walk-in (name + phone only, no client history or notes)
-app.get('/api/desk/clients', auth, staff, (req, res) => res.json({ clients: db.prepare("SELECT id, name, phone FROM users WHERE role='client' ORDER BY name").all().map(c => ({ ...c, points: balanceOf(c.id), class: classFor(spendOf(c.id)).key })) }));
+app.get('/api/desk/clients', auth, staff, (req, res) => res.json({ clients: db.prepare("SELECT id, name, phone FROM users WHERE role='client' ORDER BY name").all().map(c => ({ ...c, points: balanceOf(c.id), class: standing(c.id).class.key })) }));
 app.post('/api/desk/clients', auth, staff, wrap((req, res) => {
   const name = str(req.body.name, 100), phone = str(req.body.phone, 40), email = str(req.body.email).toLowerCase() || null;
   if (!name) throw bad('Enter a name.'); if (!phone) throw bad('Add a phone number for the walk-in client.');
@@ -654,7 +688,7 @@ app.get('/api/admin/clients', auth, admin, (req, res) => {
   const rows = db.prepare("SELECT id, name, email, phone, notes, created_at, last_login, must_change, password_hash IS NOT NULL AS has_password FROM users WHERE role='client' ORDER BY name").all();
   const all = bookingsWhere("u.role='client'");
   const pk = db.prepare('SELECT * FROM packages ORDER BY id DESC').all().map(p => ({ ...p, pending: pendingOf(p.id) }));
-  res.json({ clients: rows.map(r => ({ ...r, bookings: all.filter(b => b.client_id === r.id), packages: pk.filter(p => p.client_id === r.id), points: balanceOf(r.id), class: classFor(spendOf(r.id)).key })) });
+  res.json({ clients: rows.map(r => ({ ...r, bookings: all.filter(b => b.client_id === r.id), packages: pk.filter(p => p.client_id === r.id), points: balanceOf(r.id), class: standing(r.id).class.key })) });
 });
 app.post('/api/admin/clients', auth, admin, wrap((req, res) => {
   const name = str(req.body.name, 100), email = str(req.body.email).toLowerCase() || null;
