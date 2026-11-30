@@ -3,7 +3,7 @@
    Data lives in this browser's localStorage; nothing is sent anywhere. The real site uses server.js. */
 (function () {
   'use strict';
-  const KEY = 'depilaser-demo-v18', STEP = 15;
+  const KEY = 'depilaser-demo-v19', STEP = 15;
   let mem = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return mem; } };
   let full = false; const save = db => { mem = db; full = false; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { full = true; } };
@@ -28,7 +28,7 @@
     name: 'Depilaser', tagline: 'Depilación láser médica con láser diodo. Piel suave, sin jalones. Reserva en un minuto.',
     about: 'Depilación láser médica en Santa Cruz. Cada visita empieza con una breve consulta, y cada cabina se limpia entre clientes.',
     phone: '+591 600 35789', email: '', address: 'Av. Alemana y 2do Anillo, Santa Cruz', cur: 'Bs', promos: [{ id: 1, name: 'Black Friday', name_en: 'Black Friday', starts: '2026-11-05', ends: '2026-11-29' }], waAlertTo: '+591 70000000', waCmb: [], booths: 3, cancelHours: 24, leadHours: 2, windowDays: 60,
-    rewards: { per10: 1, classes: [{ key: 'gold', min: 0, mult: 1 }, { key: 'platinum', min: 2500, mult: 1.25 }, { key: 'diamond', min: 4500, mult: 1.5 }] },
+    rewards: { per10: 1, classes: [{ key: 'pearl', min: 0, mult: 1 }, { key: 'gold', min: 700, mult: 1.1 }, { key: 'platinum', min: 2500, mult: 1.25 }, { key: 'diamond', min: 4500, mult: 1.5 }] },
     hours: { 0: null, 1: ['09:00', '19:00'], 2: ['09:00', '19:00'], 3: ['09:00', '19:00'], 4: ['09:00', '19:00'], 5: ['09:00', '19:00'], 6: ['09:00', '15:00'] }
   };
   const TREATS = [
@@ -48,19 +48,19 @@
   ];
 
   const REWARDS = [ // name, English name, description, English description, points, class needed, times a year (0 = no limit)
-    ['Sesión extra de zona pequeña', 'Extra small-area session', 'En un horario libre: axilas, bozo, mentón y similares.', 'In a free slot: underarms, upper lip, chin and similar.', 110, 'gold', 0],
-    ['Sesión de zona pequeña para una amiga', 'Small-area session for a friend', 'Regala una sesión a alguien que aún no es clienta.', 'Give a session to someone who isn’t a client yet.', 110, 'gold', 0],
+    ['Sesión extra de zona pequeña', 'Extra small-area session', 'En un horario libre: axilas, bozo, mentón y similares.', 'In a free slot: underarms, upper lip, chin and similar.', 110, 'pearl', 0],
+    ['Sesión de zona pequeña para una amiga', 'Small-area session for a friend', 'Regala una sesión a alguien que aún no es clienta.', 'Give a session to someone who isn’t a client yet.', 110, 'pearl', 0],
     ['Control de piel con la especialista (15 min)', 'Skin check with the specialist (15 min)', '', '', 150, 'gold', 0],
     ['Sesión extra de zona mediana', 'Extra medium-area session', 'En un horario libre: rostro, brazos, bikini y similares.', 'In a free slot: face, arms, bikini and similar.', 220, 'platinum', 0],
-    ['Bolso o botella Depilaser', 'Depilaser tote bag or water bottle', '', '', 250, 'gold', 0],
+    ['Bolso o botella Depilaser', 'Depilaser tote bag or water bottle', '', '', 250, 'pearl', 0],
     ['Kit de cuidado: gel calmante y FPS 50', 'After-care kit: soothing gel and SPF 50', '', '', 400, 'gold', 0],
     ['Control de piel gratis', 'Free skin check', 'Beneficio de las clases Platino y Diamante.', 'A Platinum and Diamond benefit.', 0, 'platinum', 1],
     ['20% de descuento en un paquete para un familiar', '20% off a package for a family member', '', '', 350, 'diamond', 0],
     ['Sesión extra de zona grande', 'Extra large-area session', 'En un horario libre: piernas completas, espalda y similares.', 'In a free slot: full legs, back and similar.', 440, 'diamond', 0],
     ['Kit de cuidado premium', 'Premium after-care kit', 'Gel calmante, FPS 50 y crema hidratante en tamaño grande.', 'Soothing gel, SPF 50 and a large moisturiser.', 650, 'diamond', 0],
-    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Para socias con membresía.', 'For members.', 250, 'gold', 0],
-    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Para socias con membresía.', 'For members.', 500, 'gold', 0],
-    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Para socias con membresía.', 'For members.', 600, 'gold', 0],
+    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Para socias con membresía.', 'For members.', 250, 'pearl', 0],
+    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Para socias con membresía.', 'For members.', 500, 'pearl', 0],
+    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Para socias con membresía.', 'For members.', 600, 'pearl', 0],
   ];
   async function seed() {
     const now = Date.now(), db = { settings: { ...DEFAULTS }, treatments: [], users: [], bookings: [], blocks: [], pkgs: [], points: [], rewards: [], slides: [], me: null, n: 100 };
@@ -235,7 +235,7 @@
   const clientsOnly = db => db.users.filter(u => u.role === 'client').sort((a, b) => a.name.localeCompare(b.name));
 
   // ---- rewards (same rules as server.js): a ledger of point movements, never edited; mistakes are undone with a reversing row
-  const tierOrder = r => ({ platinum: 1, diamond: 2 }[r.min_class] || 0); // everyone, then Platinum, then Diamond
+  const tierOrder = r => ({ gold: 1, platinum: 2, diamond: 3 }[r.min_class] || 0); // everyone, then Platinum, then Diamond
   const rwRules = db => { const r = db.settings.rewards || DEFAULTS.rewards; return { per10: +r.per10 || 0, classes: [...r.classes].sort((a, b) => a.min - b.min) }; };
   const balanceOf = (db, cid) => (db.points || []).filter(p => p.client_id === cid).reduce((a, p) => a + p.delta, 0);
   // A class comes from 12 months of spending; a class reached in the last 3 months is kept until 3 months after that.
@@ -274,7 +274,7 @@
       addPts(db, r.client_id, -r.delta, 'reversal', { label: r.label, note, booking_id: r.booking_id, package_id: r.package_id, reverses: r.id, by });
   }
   const byOf = u => u && { id: u.id, name: u.name, role: u.role };
-  const activeRewards = db => (db.rewards || []).filter(r => r.active).sort((a, b) => tierOrder(a) - tierOrder(b) || a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active, min_class: r.min_class || 'gold', per_year: r.per_year || 0 }));
+  const activeRewards = db => (db.rewards || []).filter(r => r.active).sort((a, b) => tierOrder(a) - tierOrder(b) || a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active, min_class: r.min_class || 'pearl', per_year: r.per_year || 0 }));
   const takenThisYear = (db, cid, rid) => (db.points || []).filter(p => p.client_id === cid && p.reward_id === rid && p.kind === 'redeem' && p.created_at >= Date.now() - 365 * 864e5 && !isRev(db, p.id)).length;
   const rewardsFor = (db, cid) => { const rank = classRank(db, standing(db, cid).class.key); return activeRewards(db).map(r => ({ ...r, unlocked: rank >= classRank(db, r.min_class), left: r.per_year ? Math.max(0, r.per_year - takenThisYear(db, cid, r.id)) : null })); };
 
@@ -383,7 +383,7 @@
     if (R('POST', /^staff\/points\/redeem$/)) {
       need('staff'); const cid = +body.client, r = (db.rewards || []).find(x => x.id === +body.reward && x.active);
       if (!db.users.some(u => u.id === cid && u.role === 'client')) throw bad('Choose a client.'); if (!r) throw bad('Choose a reward.');
-      if (classRank(db, standing(db, cid).class.key) < classRank(db, r.min_class || 'gold')) throw bad(`This reward is for the ${r.min_class === 'diamond' ? 'Diamond' : 'Platinum and Diamond'} class.`);
+      if (classRank(db, standing(db, cid).class.key) < classRank(db, r.min_class || 'pearl')) throw bad(`This reward is for the ${{ gold: 'Gold', platinum: 'Platinum', diamond: 'Diamond' }[r.min_class] || r.min_class} class and up.`);
       if (r.per_year && takenThisYear(db, cid, r.id) >= r.per_year) throw bad(`The client already used this reward ${r.per_year === 1 ? 'once' : r.per_year + ' times'} in the last 12 months.`);
       const bal = balanceOf(db, cid); if (bal < r.points) throw bad(`Not enough points: this reward needs ${r.points} and the client has ${bal}.`);
       const pid = addPts(db, cid, -r.points, 'redeem', { label: r.name, note: str(body.note, 300), reward_id: r.id, by: byOf(me) }); return done({ id: pid, balance: balanceOf(db, cid) });
@@ -404,7 +404,7 @@
     if (R('GET', /^admin\/rewards$/)) { need('admin'); return { rewards: [...(db.rewards || [])].sort((a, b) => b.active - a.active || tierOrder(a) - tierOrder(b) || a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active, used: (db.points || []).filter(p => p.reward_id === r.id && p.kind === 'redeem').length })), rules: rwRules(db) }; }
     if (R('POST', /^admin\/rewards$/) || R('PUT', /^admin\/rewards\/\d+$/)) {
       need('admin'); const r = { name: str(body.name, 80), name_en: str(body.name_en, 80), description: str(body.description, 300), description_en: str(body.description_en, 300), points: Math.round(+body.points), active: body.active === false ? 0 : 1, sort: Math.round(+body.sort || 0),
-        min_class: rwRules(db).classes.some(c => c.key === body.min_class) ? body.min_class : 'gold', per_year: Math.max(0, Math.min(52, Math.round(+body.per_year || 0))) };
+        min_class: rwRules(db).classes.some(c => c.key === body.min_class) ? body.min_class : rwRules(db).classes[0].key, per_year: Math.max(0, Math.min(52, Math.round(+body.per_year || 0))) };
       if (!r.name) throw bad('Name the reward.'); if (!(r.points >= 0 && r.points <= 100000)) throw bad('A reward costs between 0 and 100000 points.');
       if (r.points === 0 && !r.per_year) throw bad('A free reward needs a limit of times per year.');
       if (method === 'POST') { const n = { id: ++db.n, ...r }; (db.rewards = db.rewards || []).push(n); return done({ id: n.id }); }
@@ -547,7 +547,7 @@
   addEventListener('DOMContentLoaded', () => {
     const chip = document.createElement('div');
     chip.className = 'demo-chip'; chip.setAttribute('role', 'region'); chip.setAttribute('aria-label', 'Demo');
-    chip.innerHTML = '<span>Demo · datos de ejemplo, guardados solo en este dispositivo.</span><span>Clientes de prueba: celular <b>711 22334</b> (Lucía) o <b>700 11111</b> (María, Platino) o <b>722 00000</b> (Sofía, Diamante por 3 meses más) · Administración: <b>admin@depilaser.demo</b> · Recepción: <b>recepcion@depilaser.demo</b> · contraseña <b>demo1234</b></span><button type="button" class="sm">Reiniciar demo</button>';
+    chip.innerHTML = '<span>Demo · datos de ejemplo, guardados solo en este dispositivo.</span><span>Clientes de prueba: celular <b>744 98765</b> (Camila, Perla), <b>711 22334</b> (Lucía, Oro) o <b>700 11111</b> (María, Platino) o <b>722 00000</b> (Sofía, Diamante por 3 meses más) · Administración: <b>admin@depilaser.demo</b> · Recepción: <b>recepcion@depilaser.demo</b> · contraseña <b>demo1234</b></span><button type="button" class="sm">Reiniciar demo</button>';
     chip.querySelector('button').addEventListener('click', () => { try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch (e) {} mem = null; location.hash = '#home'; location.reload(); });
     document.querySelector('footer .wrap')?.appendChild(chip);
   });
