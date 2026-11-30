@@ -113,6 +113,16 @@ Every client earns points: **1 point for every Bs 10 paid** by default. Points a
 - **Nothing is erased.** Every change is a row in the points ledger; mistakes are corrected with a reversing row. **Admin → Rewards** lists the latest 300 movements with the client, the reason and who made them.
 - **Catalogue.** Add, edit or switch off rewards under **Admin → Rewards**. Only rewards switched on appear on the club page. Three rewards meant for members (pause, move up a plan, price lock) start switched off until memberships launch. A reward that was ever redeemed can be switched off but not deleted, so clients' history stays complete.
 
+## Home page slideshow
+
+The top of the home page shows a slideshow. Manage it under **Admin → Slideshow**.
+
+- **Each slide** has a picture, an optional title, text and button over it (in Spanish and English), where it links (a page of the site or any `https://` address), and optional start and end dates. Slides appear and disappear on their own on those dates.
+- **Pictures.** Upload a JPG, PNG or WebP from the computer or phone; the browser shrinks it to at most 1920 pixels wide before uploading, so phone photos are fine. A wide picture (about 1600 × 700) works best. Three built-in banners come with the site. Uploaded files are kept in `data/uploads/`, next to the database, so back up the whole `data/` folder.
+- **Pictures that already have text** (a designed promotion banner): untick *Show a title, text and button over the picture*; the whole picture then becomes the link.
+- **Order:** use the arrows in the list. The slideshow moves on every 6 seconds, stops while someone hovers over it or uses the keyboard on it, and has pause, previous, next and dot buttons. It doesn't move on its own for visitors whose device asks for reduced motion.
+- A required picture description is read out to people who can't see the picture.
+
 ## Promotions
 - Admin → Treatments → Promotions: each promotion has a start and an end date. Its treatments (those whose category is the promotion's name) appear on the website on the start date and disappear after the end date. Schedule the next promotion ahead of time; it shows as "Scheduled" until it starts. Clients see "Ends in 3 days" near the end.
 

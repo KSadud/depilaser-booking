@@ -294,6 +294,42 @@ function reverseFor(col, id, by, note) {
 }
 const staffBy = u => ({ id: u.id, name: u.name, role: u.role });
 
+// ---------- home page slideshow ----------
+// Each slide is an image (uploaded by the admin, or one of the built-in banners) with optional text over it and a link.
+const UPLOADS = path.join(path.dirname(DB_FILE), 'uploads');
+fs.mkdirSync(UPLOADS, { recursive: true });
+db.exec(`CREATE TABLE IF NOT EXISTS slides (
+  id INTEGER PRIMARY KEY, image TEXT NOT NULL, alt TEXT DEFAULT '', alt_en TEXT DEFAULT '', title TEXT DEFAULT '', title_en TEXT DEFAULT '',
+  text TEXT DEFAULT '', text_en TEXT DEFAULT '', button TEXT DEFAULT '', button_en TEXT DEFAULT '', link TEXT DEFAULT '',
+  overlay INTEGER NOT NULL DEFAULT 1, focus TEXT DEFAULT 'center', starts TEXT, ends TEXT, active INTEGER NOT NULL DEFAULT 1, sort INTEGER DEFAULT 0, created_at INTEGER);`);
+if (!db.prepare('SELECT 1 FROM slides').get()) {
+  const ins = db.prepare('INSERT INTO slides (image, alt, alt_en, title, title_en, text, text_en, button, button_en, link, focus, sort, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+  [
+    ['img/slides/ofertas.svg', 'Fondo dorado con destellos', 'Gold background with sparkles', 'Black Friday en Depilaser', 'Black Friday at Depilaser', 'Paquetes de depilación láser a precio especial, por tiempo limitado.', 'Laser hair removal packages at a special price, for a limited time.', 'Ver ofertas', 'See offers', '#treatments', 'right'],
+    ['img/slides/club.svg', 'Tarjeta de socia dorada', 'Gold member card', 'Únete a Club Depilaser', 'Join Club Depilaser', 'Gana puntos en cada visita y cámbialos por sesiones extra y más.', 'Earn points on every visit and swap them for extra sessions and more.', 'Únete gratis', 'Join free', '#club', 'right'],
+    ['img/slides/reserva.svg', 'Calendario con un horario marcado', 'Calendar with a time marked', 'Reserva en línea en un minuto', 'Book online in a minute', 'Elige tus zonas y un horario libre. Te confirmamos al instante.', 'Choose your areas and a free time. Confirmed instantly.', 'Reservar', 'Book now', '#book', 'right'],
+  ].forEach((r, i) => ins.run(...r, i, Date.now()));
+}
+const LINKS = ['', '#home', '#treatments', '#club', '#book', '#account'];
+const slideState = (sl, today = todayKey()) => !sl.active ? 'hidden' : sl.starts && today < sl.starts ? 'scheduled' : sl.ends && today > sl.ends ? 'ended' : 'live';
+const slideRow = sl => sl && { ...sl, overlay: !!sl.overlay, active: !!sl.active };
+const liveSlides = () => db.prepare('SELECT * FROM slides ORDER BY sort, id').all().filter(sl => slideState(sl) === 'live').map(({ created_at, active, sort, starts, ends, ...sl }) => ({ ...sl, overlay: !!sl.overlay }));
+// Remove an uploaded file once no slide uses it any more.
+function dropUpload(img) {
+  if (!img?.startsWith('/uploads/') || db.prepare('SELECT 1 FROM slides WHERE image=?').get(img)) return;
+  const f = path.join(UPLOADS, path.basename(img)); fs.rm(f, () => {});
+}
+function slideBody(b) {
+  const img = str(b.image, 300), link = str(b.link, 300);
+  if (!/^(\/uploads\/[a-f0-9]{24}\.(jpg|png|webp)|img\/slides\/[a-z0-9-]+\.svg)$/.test(img)) throw bad('Choose an image for the slide.');
+  if (!(LINKS.includes(link) || /^https:\/\/[^\s"'<>]+$/.test(link))) throw bad('The link must be a page of the site or a web address starting with https://.');
+  const day = v => { const d = str(v, 10); if (d && !validDay(d)) throw bad('Pick a valid date.'); return d || null; };
+  const r = { image: img, alt: str(b.alt, 200), alt_en: str(b.alt_en, 200), title: str(b.title, 80), title_en: str(b.title_en, 80), text: str(b.text, 200), text_en: str(b.text_en, 200), button: str(b.button, 30), button_en: str(b.button_en, 30), link, overlay: b.overlay === false ? 0 : 1, focus: ['left', 'center', 'right'].includes(b.focus) ? b.focus : 'center', starts: day(b.starts), ends: day(b.ends), active: b.active === false ? 0 : 1 };
+  if (!r.alt) throw bad('Describe the image in a few words. People who can’t see it hear this description.');
+  if (r.starts && r.ends && r.ends < r.starts) throw bad('The end date must be on or after the start date.');
+  if (r.button && !r.link) throw bad('Choose where the button goes, or leave the button text empty.');
+  return r;
+}
 // ---------- login protection ----------
 const tries = new Map();
 const limited = key => (tries.get(key)?.until || 0) > Date.now();
@@ -312,7 +348,9 @@ function currentUser(req) {
 // ---------- app ----------
 const app = express();
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '100kb', verify: (req, res, buf) => { if (req.path === '/api/whatsapp/webhook') req.rawBody = buf; } }));
+const jsonSmall = express.json({ limit: '100kb', verify: (req, res, buf) => { if (req.path === '/api/whatsapp/webhook') req.rawBody = buf; } });
+const jsonUpload = express.json({ limit: '8mb' }); // slideshow images arrive as base64; only this route accepts large bodies
+app.use((req, res, next) => (req.path === '/api/admin/uploads' ? jsonUpload : jsonSmall)(req, res, next));
 app.use(cookieParser());
 app.use((req, res, next) => {
   res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin',
@@ -332,6 +370,7 @@ const ids = q => String(q || '').split(',').filter(Boolean).map(Number);
 app.get('/api/config', (req, res) => {
   const s = settings();
   res.json({ settings: { name: s.name, tagline: s.tagline, about: s.about, phone: s.phone, email: s.email, address: s.address, cur: s.cur, hours: s.hours, cancelHours: s.cancelHours, leadHours: s.leadHours, windowDays: s.windowDays, promos: s.promos.filter(p => promoState(p) === 'active').map(({ name, name_en, ends }) => ({ name, name_en, ends })), today: todayKey(), wa: wa.configured() ? 'on' : 'off' },
+    slides: liveSlides(),
     treatments: activeTreatments().map(({ id, name, category, description, name_en, category_en, description_en, mins, buffer, price, sessions }) => ({ id, name, category, description, name_en, category_en, description_en, mins, buffer, price, sessions })) });
 });
 app.get('/api/me', (req, res) => res.json({ user: publicUser(req.user) }));
@@ -487,6 +526,43 @@ app.put('/api/admin/rewards-rules', auth, admin, wrap((req, res) => {
   saveSettings({ ...settings(), rewards: { per10, classes } }); res.json({ ok: true });
 }));
 
+// ---------- slideshow (admin) ----------
+app.use('/uploads', express.static(UPLOADS, { maxAge: '30d', immutable: true, index: false }));
+// Images come in as a data URL (the browser shrinks them first). Only real JPEG, PNG or WebP files are kept.
+app.post('/api/admin/uploads', auth, admin, wrap((req, res) => {
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(req.body.data || ''));
+  if (!m) throw bad('Upload a JPG, PNG or WebP image.');
+  const buf = Buffer.from(m[2], 'base64');
+  if (buf.length > 5 * 1024 * 1024) throw bad('The image is too large. Use one under 5 MB.');
+  const kind = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff ? 'jpg' : buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? 'png' : buf.slice(0, 4).toString() === 'RIFF' && buf.slice(8, 12).toString() === 'WEBP' ? 'webp' : null;
+  if (!kind) throw bad('Upload a JPG, PNG or WebP image.');
+  const name = crypto.randomBytes(12).toString('hex') + '.' + kind;
+  fs.writeFileSync(path.join(UPLOADS, name), buf);
+  res.json({ url: '/uploads/' + name });
+}));
+app.get('/api/admin/slides', auth, admin, (req, res) => { const today = todayKey(); res.json({ slides: db.prepare('SELECT * FROM slides ORDER BY sort, id').all().map(sl => ({ ...slideRow(sl), state: slideState(sl, today) })) }); });
+app.post('/api/admin/slides', auth, admin, wrap((req, res) => {
+  const r = slideBody(req.body), sort = (db.prepare('SELECT MAX(sort) m FROM slides').get().m ?? -1) + 1;
+  res.json({ id: db.prepare('INSERT INTO slides (image, alt, alt_en, title, title_en, text, text_en, button, button_en, link, overlay, focus, starts, ends, active, sort, created_at) VALUES (@image,@alt,@alt_en,@title,@title_en,@text,@text_en,@button,@button_en,@link,@overlay,@focus,@starts,@ends,@active,@sort,@created_at)').run({ ...r, sort, created_at: Date.now() }).lastInsertRowid });
+}));
+app.put('/api/admin/slides/:id', auth, admin, wrap((req, res) => {
+  const old = db.prepare('SELECT * FROM slides WHERE id=?').get(+req.params.id); if (!old) throw bad('That slide no longer exists.');
+  const r = slideBody(req.body);
+  db.prepare('UPDATE slides SET image=@image, alt=@alt, alt_en=@alt_en, title=@title, title_en=@title_en, text=@text, text_en=@text_en, button=@button, button_en=@button_en, link=@link, overlay=@overlay, focus=@focus, starts=@starts, ends=@ends, active=@active WHERE id=@id').run({ ...r, id: old.id });
+  if (old.image !== r.image) dropUpload(old.image);
+  res.json({ ok: true });
+}));
+app.post('/api/admin/slides/:id/move', auth, admin, wrap((req, res) => {
+  const all = db.prepare('SELECT id FROM slides ORDER BY sort, id').all().map(x => x.id), i = all.indexOf(+req.params.id), j = i + (req.body.dir === 'up' ? -1 : 1);
+  if (i < 0) throw bad('That slide no longer exists.');
+  if (j >= 0 && j < all.length) { [all[i], all[j]] = [all[j], all[i]]; const up = db.prepare('UPDATE slides SET sort=? WHERE id=?'); db.transaction(() => all.forEach((id, k) => up.run(k, id)))(); }
+  res.json({ ok: true });
+}));
+app.delete('/api/admin/slides/:id', auth, admin, (req, res) => {
+  const old = db.prepare('SELECT * FROM slides WHERE id=?').get(+req.params.id);
+  if (old) { db.prepare('DELETE FROM slides WHERE id=?').run(old.id); dropUpload(old.image); }
+  res.json({ ok: true });
+});
 // client self-service
 app.get('/api/my/bookings', auth, (req, res) => res.json({ bookings: bookingsWhere('b.client_id=?', req.user.id) }));
 app.post('/api/my/bookings', auth, wrap((req, res) => {
