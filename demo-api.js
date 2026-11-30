@@ -235,6 +235,7 @@
   const clientsOnly = db => db.users.filter(u => u.role === 'client').sort((a, b) => a.name.localeCompare(b.name));
 
   // ---- rewards (same rules as server.js): a ledger of point movements, never edited; mistakes are undone with a reversing row
+  const tierOrder = r => ({ platinum: 1, diamond: 2 }[r.min_class] || 0); // everyone, then Platinum, then Diamond
   const rwRules = db => { const r = db.settings.rewards || DEFAULTS.rewards; return { per10: +r.per10 || 0, classes: [...r.classes].sort((a, b) => a.min - b.min) }; };
   const balanceOf = (db, cid) => (db.points || []).filter(p => p.client_id === cid).reduce((a, p) => a + p.delta, 0);
   // A class comes from 12 months of spending; a class reached in the last 3 months is kept until 3 months after that.
@@ -273,7 +274,7 @@
       addPts(db, r.client_id, -r.delta, 'reversal', { label: r.label, note, booking_id: r.booking_id, package_id: r.package_id, reverses: r.id, by });
   }
   const byOf = u => u && { id: u.id, name: u.name, role: u.role };
-  const activeRewards = db => (db.rewards || []).filter(r => r.active).sort((a, b) => a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active, min_class: r.min_class || 'gold', per_year: r.per_year || 0 }));
+  const activeRewards = db => (db.rewards || []).filter(r => r.active).sort((a, b) => tierOrder(a) - tierOrder(b) || a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active, min_class: r.min_class || 'gold', per_year: r.per_year || 0 }));
   const takenThisYear = (db, cid, rid) => (db.points || []).filter(p => p.client_id === cid && p.reward_id === rid && p.kind === 'redeem' && p.created_at >= Date.now() - 365 * 864e5 && !isRev(db, p.id)).length;
   const rewardsFor = (db, cid) => { const rank = classRank(db, standing(db, cid).class.key); return activeRewards(db).map(r => ({ ...r, unlocked: rank >= classRank(db, r.min_class), left: r.per_year ? Math.max(0, r.per_year - takenThisYear(db, cid, r.id)) : null })); };
 
@@ -400,7 +401,7 @@
       addPts(db, cid, delta, 'adjust', { label: delta > 0 ? 'Points added' : 'Points taken off', note, by: byOf(me) }); return done({ ok: true, balance: balanceOf(db, cid) });
     }
     if (R('GET', /^admin\/points\/log$/)) { need('admin'); return { log: [...(db.points || [])].sort((a, b) => b.id - a.id).slice(0, 300).map(p => ({ ...p, client_name: db.users.find(u => u.id === p.client_id)?.name || '—', reversed: isRev(db, p.id) ? 1 : null })) }; }
-    if (R('GET', /^admin\/rewards$/)) { need('admin'); return { rewards: [...(db.rewards || [])].sort((a, b) => b.active - a.active || a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active, used: (db.points || []).filter(p => p.reward_id === r.id && p.kind === 'redeem').length })), rules: rwRules(db) }; }
+    if (R('GET', /^admin\/rewards$/)) { need('admin'); return { rewards: [...(db.rewards || [])].sort((a, b) => b.active - a.active || tierOrder(a) - tierOrder(b) || a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active, used: (db.points || []).filter(p => p.reward_id === r.id && p.kind === 'redeem').length })), rules: rwRules(db) }; }
     if (R('POST', /^admin\/rewards$/) || R('PUT', /^admin\/rewards\/\d+$/)) {
       need('admin'); const r = { name: str(body.name, 80), name_en: str(body.name_en, 80), description: str(body.description, 300), description_en: str(body.description_en, 300), points: Math.round(+body.points), active: body.active === false ? 0 : 1, sort: Math.round(+body.sort || 0),
         min_class: rwRules(db).classes.some(c => c.key === body.min_class) ? body.min_class : 'gold', per_year: Math.max(0, Math.min(52, Math.round(+body.per_year || 0))) };
