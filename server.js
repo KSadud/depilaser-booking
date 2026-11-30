@@ -492,7 +492,8 @@ const rewardRow = r => r && { id: r.id, name: r.name, name_en: r.name_en, descri
 const takenThisYear = (cid, rid) => db.prepare("SELECT COUNT(*) n FROM points p WHERE client_id=? AND reward_id=? AND kind='redeem' AND created_at>=? AND NOT EXISTS (SELECT 1 FROM points r WHERE r.reverses=p.id)").get(cid, rid, Date.now() - 365 * 864e5).n;
 // The rewards with, for one client, whether their class reaches it and how many uses are left this year.
 const rewardsFor = cid => { const rank = classRank(standing(cid).class.key); return activeRewards().map(r => ({ ...r, unlocked: rank >= classRank(r.min_class), left: r.per_year ? Math.max(0, r.per_year - takenThisYear(cid, r.id)) : null })); };
-const activeRewards = () => db.prepare('SELECT * FROM rewards WHERE active=1 ORDER BY points, sort, id').all().map(rewardRow);
+// Rewards for everyone first, then Platinum, then Diamond; cheapest first within each.
+const activeRewards = () => db.prepare("SELECT * FROM rewards WHERE active=1 ORDER BY CASE min_class WHEN 'diamond' THEN 2 WHEN 'platinum' THEN 1 ELSE 0 END, points, sort, id").all().map(rewardRow);
 // Public: how Club Depilaser works and the rewards on offer (for the club page; no sign-in needed).
 app.get('/api/club', (req, res) => { const r = rwSettings(); res.json({ per10: r.per10, classes: r.classes, graceDays: GRACE_DAYS, rewards: activeRewards() }); });
 app.get('/api/my/points', auth, (req, res) => res.json({ ...pointsSummary(req.user.id), history: historyOf(req.user.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: rewardsFor(req.user.id) }));
@@ -534,7 +535,7 @@ app.post('/api/admin/points/adjust', auth, admin, wrap((req, res) => {
 // Admin: every movement, newest first, with the client's name.
 app.get('/api/admin/points/log', auth, admin, (req, res) => res.json({ log: db.prepare('SELECT p.*, u.name AS client_name, (SELECT 1 FROM points r WHERE r.reverses=p.id) AS reversed FROM points p JOIN users u ON u.id=p.client_id ORDER BY p.id DESC LIMIT 300').all() }));
 // Admin: the rewards catalogue and the rules for earning.
-app.get('/api/admin/rewards', auth, admin, (req, res) => res.json({ rewards: db.prepare('SELECT r.*, (SELECT COUNT(*) FROM points p WHERE p.reward_id=r.id AND p.kind=\'redeem\') AS used FROM rewards r ORDER BY active DESC, points, sort, id').all().map(r => ({ ...rewardRow(r), used: r.used })), rules: rwSettings() }));
+app.get('/api/admin/rewards', auth, admin, (req, res) => res.json({ rewards: db.prepare(`SELECT r.*, (SELECT COUNT(*) FROM points p WHERE p.reward_id=r.id AND p.kind='redeem') AS used FROM rewards r ORDER BY active DESC, CASE r.min_class WHEN 'diamond' THEN 2 WHEN 'platinum' THEN 1 ELSE 0 END, points, sort, id`).all().map(r => ({ ...rewardRow(r), used: r.used })), rules: rwSettings() }));
 function rewardBody(b) {
   const r = { name: str(b.name, 80), name_en: str(b.name_en, 80), description: str(b.description, 300), description_en: str(b.description_en, 300), points: Math.round(+b.points), active: b.active === false ? 0 : 1, sort: Math.round(+b.sort || 0),
     min_class: rwSettings().classes.some(c => c.key === b.min_class) ? b.min_class : 'gold', per_year: Math.max(0, Math.min(52, Math.round(+b.per_year || 0))) };
