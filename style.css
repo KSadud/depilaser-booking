@@ -352,5 +352,24 @@ fieldset.cabs{border:1px solid var(--line);border-radius:12px;padding:8px 14px 1
 :root[data-mode=dark] .chip.cls.pearl,:root[data-theme=dark]:not([data-mode=light]) .chip.cls.pearl{background:#3d3a36;color:#e8e2d8;box-shadow:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]) .chip.cls.pearl{background:#3d3a36;color:#e8e2d8;box-shadow:none}}
 
+/* Club Depilaser card */
+.mcard-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:14px}
+.mcard{border-radius:22px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 36px -20px rgba(20,25,30,.6)}
+.mc-top,.mc-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}.mc-bottom{align-items:flex-end}
+.mc-brand{font-family:Cinzel,Georgia,serif;font-size:13px;letter-spacing:.12em}
+.mc-cls{font-size:12px;font-weight:600;letter-spacing:.1em;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}
+.mcard.pearl .mc-cls{background:rgba(61,54,45,.08);border-color:rgba(61,54,45,.25)}
+.mc-qr{align-self:center;background:#fff;border-radius:16px;padding:10px;width:min(200px,70%)}.mc-qr svg{display:block;width:100%;height:auto}
+.mc-name{font-size:18px;font-weight:600}.mc-code{font-size:13px;opacity:.85;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.mc-pts{text-align:right;display:flex;flex-direction:column}.mc-pts b{font:600 30px/1 'Cormorant Garamond',Georgia,serif}.mc-pts span{font-size:12px;opacity:.85}
+.mcard-side .acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media(max-width:700px){.mcard-wrap{grid-template-columns:1fr}.mcard{max-width:360px}}
+/* staff: find by card */
+.cardfind{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.row-inline{display:flex;gap:8px;flex-wrap:wrap}.row-inline input{flex:1 1 200px;min-width:0}
+.scanbox{position:relative;margin-top:10px;border-radius:14px;overflow:hidden;background:#1f1b17;aspect-ratio:4/3;max-width:420px}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanframe{position:absolute;inset:18% 24%;border:3px solid #e9c97a;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+
 /* demo chip */
 .demo-chip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;padding:10px 14px;border:1px dashed var(--gold);border-radius:14px;color:var(--mute);font-size:13px}

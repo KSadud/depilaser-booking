@@ -3,7 +3,7 @@
    Data lives in this browser's localStorage; nothing is sent anywhere. The real site uses server.js. */
 (function () {
   'use strict';
-  const KEY = 'depilaser-demo-v19', STEP = 15;
+  const KEY = 'depilaser-demo-v20', STEP = 15;
   let mem = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return mem; } };
   let full = false; const save = db => { mem = db; full = false; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { full = true; } };
@@ -108,6 +108,7 @@
       db.points.push({ id: ++db.n, client_id: ma.id, delta: Math.floor(t.price / 10), kind: 'package', label: t.name, package_id: p.id, by_user: adm.id, by_name: adm.name, by_role: 'admin', created_at: at(d) }); });
     // Sofía: Diamond a year ago; an old package has just left her 12-month window, so she's Platinum by spend
     // but keeps Diamond for 3 more months (the softer step down).
+    c[2].card_code = '7Q4MK2XP'; // the number in the design mockup
     const so = c[2], t20 = db.treatments.find(t => t.name.startsWith('20 sesiones'));
     [[t30, -385, 1], [tl, -385, 1], [t20, -200, 1], [t30, -100, 1.25]].forEach(([t, d, m]) => { const p = { id: ++db.n, client_id: so.id, treatment_id: t.id, name: t.name, total: t.sessions, used: Math.min(t.sessions, 4), price: t.price, status: 'active', created_at: at(d) }; db.pkgs.push(p);
       db.points.push({ id: ++db.n, client_id: so.id, delta: Math.floor(t.price / 10 * m), kind: 'package', label: t.name, package_id: p.id, by_user: adm.id, by_name: adm.name, by_role: 'admin', created_at: at(d) }); });
@@ -274,6 +275,11 @@
       addPts(db, r.client_id, -r.delta, 'reversal', { label: r.label, note, booking_id: r.booking_id, package_id: r.package_id, reverses: r.id, by });
   }
   const byOf = u => u && { id: u.id, name: u.name, role: u.role };
+  // Club card numbers (same rules as server.js): 8 characters, no 0/O, 1/I/L.
+  const CARD_ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  function newCard(db, u) { let c; do { c = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => CARD_ABC[b % CARD_ABC.length]).join(''); } while (db.users.some(x => x.card_code === c)); u.card_code = c; return c; }
+  const cardOf = (db, u) => u.card_code || newCard(db, u);
+  const cardFrom = raw => { const m = /([2-9A-HJ-NP-Z]{4})[\s-]?([2-9A-HJ-NP-Z]{4})\s*$/i.exec(String(raw || '').trim()); return m ? (m[1] + m[2]).toUpperCase() : null; };
   const activeRewards = db => (db.rewards || []).filter(r => r.active).sort((a, b) => tierOrder(a) - tierOrder(b) || a.points - b.points || a.sort - b.sort).map(r => ({ ...r, active: !!r.active, min_class: r.min_class || 'pearl', per_year: r.per_year || 0 }));
   const takenThisYear = (db, cid, rid) => (db.points || []).filter(p => p.client_id === cid && p.reward_id === rid && p.kind === 'redeem' && p.created_at >= Date.now() - 365 * 864e5 && !isRev(db, p.id)).length;
   const rewardsFor = (db, cid) => { const rank = classRank(db, standing(db, cid).class.key); return activeRewards(db).map(r => ({ ...r, unlocked: rank >= classRank(db, r.min_class), left: r.per_year ? Math.max(0, r.per_year - takenThisYear(db, cid, r.id)) : null })); };
@@ -378,8 +384,10 @@
     if (R('DELETE', /^admin\/slides\/\d+$/)) { need('admin'); db.slides = (db.slides || []).filter(x => x.id !== id); return done({ ok: true }); }
     // ---- rewards
     if (R('GET', /^club$/)) { const r = rwRules(db); return { per10: r.per10, classes: r.classes, graceDays: GRACE_DAYS, rewards: activeRewards(db) }; }
-    if (R('GET', /^my\/points$/)) { need(); return { ...ptsSummary(db, me.id), history: histOf(db, me.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: rewardsFor(db, me.id) }; }
-    if (R('GET', /^staff\/points\/\d+$/)) { need('staff'); const c = db.users.find(u => u.id === id && u.role === 'client'); if (!c) throw bad('Choose a client.'); return { client: { id: c.id, name: c.name, phone: c.phone }, ...ptsSummary(db, c.id), history: histOf(db, c.id), rewards: rewardsFor(db, c.id) }; }
+    if (R('GET', /^my\/points$/)) { need(); const card = cardOf(db, me); done({}); return { ...ptsSummary(db, me.id), card, history: histOf(db, me.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: rewardsFor(db, me.id) }; }
+    if (R('POST', /^my\/card\/reset$/)) { need(); if (me.role !== 'client') throw bad('Only clients have a club card.', 403); const card = newCard(db, me); return done({ card }); }
+    if (R('GET', /^staff\/card\/.+$/)) { need('staff'); const code = cardFrom(decodeURIComponent(path.slice(11))); if (!code) throw bad('That isn’t a Club Depilaser card number. It has 8 letters and numbers, like 7Q4M-K2XP.'); const c = db.users.find(u => u.card_code === code && u.role === 'client'); if (!c) throw bad('No client has that card. They may have replaced it: ask them to open the card in their account.', 404); return { client: { id: c.id, name: c.name } }; }
+    if (R('GET', /^staff\/points\/\d+$/)) { need('staff'); const c = db.users.find(u => u.id === id && u.role === 'client'); if (!c) throw bad('Choose a client.'); const card = cardOf(db, c); done({}); return { client: { id: c.id, name: c.name, phone: c.phone }, card, ...ptsSummary(db, c.id), history: histOf(db, c.id), rewards: rewardsFor(db, c.id) }; }
     if (R('POST', /^staff\/points\/redeem$/)) {
       need('staff'); const cid = +body.client, r = (db.rewards || []).find(x => x.id === +body.reward && x.active);
       if (!db.users.some(u => u.id === cid && u.role === 'client')) throw bad('Choose a client.'); if (!r) throw bad('Choose a reward.');

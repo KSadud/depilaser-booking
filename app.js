@@ -573,7 +573,35 @@ const ES = {
   "This reward is for the Diamond class.": "Esta recompensa es para la clase Diamante.",
   "This reward is for the Platinum and Diamond class.": "Esta recompensa es para las clases Platino y Diamante.",
   "A reward costs between 0 and 100000 points.": "Una recompensa cuesta entre 0 y 100000 puntos.",
-  "A free reward needs a limit of times per year.": "Una recompensa gratis necesita un límite de veces por año."
+  "A free reward needs a limit of times per year.": "Una recompensa gratis necesita un límite de veces por año.",
+  // club card
+  "Club Depilaser card QR code for {n}": "Código QR de la tarjeta Club Depilaser de {n}",
+  "No. {c}": "Nº {c}",
+  "Show this code at the front desk.": "Muestra este código en recepción.",
+  "{c} class on {d}": "Clase {c} al {d}",
+  "Card saved as a picture.": "Tarjeta guardada como imagen.",
+  "This browser can’t use the camera. Type the card number instead.": "Este navegador no puede usar la cámara. Escribe el número de tarjeta.",
+  "Point the camera at the client’s QR code.": "Apunta la cámara al código QR de la clienta.",
+  "The camera is blocked. Allow it in the browser, or type the card number instead.": "La cámara está bloqueada. Permítela en el navegador o escribe el número de tarjeta.",
+  "No camera found. Type the card number instead.": "No se encontró una cámara. Escribe el número de tarjeta.",
+  "Card read: {n}.": "Tarjeta leída: {n}.",
+  "Show this card at the front desk to see your points, class and packages straight away. You can save it as a picture, like a bank QR.": "Muestra esta tarjeta en recepción para que vean tus puntos, tu clase y tus paquetes al instante. Puedes guardarla como imagen, como un QR del banco.",
+  "Save card as a picture": "Guardar tarjeta como imagen",
+  "Tap again: the old card stops working": "Toca otra vez: la tarjeta anterior deja de servir",
+  "Get a new card number": "Pedir un número nuevo",
+  "Get a new number if you lost your phone or shared the picture. The old one stops working at once.": "Pide un número nuevo si perdiste tu celular o compartiste la imagen. El anterior deja de servir al instante.",
+  "Card {c}": "Tarjeta {c}",
+  "Club card": "Tarjeta del club",
+  "Scan or type the card number": "Escanea o escribe el número de tarjeta",
+  "Find": "Buscar",
+  "Close camera": "Cerrar la cámara",
+  "Use the camera": "Usar la cámara",
+  "A USB QR reader types into this box by itself.": "Un lector QR USB escribe en esta casilla solo.",
+  "Starting the camera…": "Encendiendo la cámara…",
+  "New card number ready. Save the new picture; the old one no longer works.": "Número nuevo listo. Guarda la imagen nueva; la anterior ya no sirve.",
+  "That isn’t a Club Depilaser card number. It has 8 letters and numbers, like 7Q4M-K2XP.": "Eso no es un número de tarjeta Club Depilaser. Tiene 8 letras y números, como 7Q4M-K2XP.",
+  "No client has that card. They may have replaced it: ask them to open the card in their account.": "Ninguna clienta tiene esa tarjeta. Puede que la haya cambiado: pídele que abra la tarjeta en su cuenta.",
+  "Only clients have a club card.": "Solo los clientes tienen tarjeta del club."
 };
 const SERVER_PATTERNS = [
   [/^This reward is for the (Gold|Platinum|Diamond) class and up\.$/, c => `Esta recompensa es para la clase ${{ Gold: 'Oro', Platinum: 'Platino', Diamond: 'Diamante' }[c]} o superior.`],
@@ -671,7 +699,7 @@ async function loadSlots() {
   S.slots = S.bk.day && S.cart.length ? (await api(`availability?day=${S.bk.day}&items=${S.cart.join(',')}`)).slots : [];
   if (!S.slots.includes(S.bk.start)) S.bk.start = null;
 }
-async function loadMy() { S.my = S.user ? (await api('my/bookings')).bookings : []; S.pkgs = S.user?.role === 'client' ? (await api('my/packages')).packages : []; S.pts = S.user?.role === 'client' ? await api('my/points') : null; locPkgs(); }
+async function loadMy() { S.my = S.user ? (await api('my/bookings')).bookings : []; S.pkgs = S.user?.role === 'client' ? (await api('my/packages')).packages : []; S.pts = S.user?.role === 'client' ? await api('my/points') : null; if (S.pts) await loadScript('vendor/qrcode.js').catch(() => {}); locPkgs(); }
 // The client's packages, and their treatments (bookable even after the promotion that sold them has ended).
 function locPkgs() {
   const en = LANG === 'en';
@@ -758,6 +786,85 @@ function ptsWhat(h) {
   }
 }
 // Which classes a reward is for, as a small badge (nothing for rewards open to everyone).
+/* ---------- Club Depilaser card (QR) ---------- */
+const fmtCard = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
+const CARD_QR = c => 'DEPILASER-CLUB:' + c; // what the QR holds: only the member code
+const loaded = {};
+// Load a script from this site once (the QR maker and reader are only needed on a few screens).
+const loadScript = src => loaded[src] || (loaded[src] = new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => { delete loaded[src]; no(new Error(t('Something went wrong. Please try again.'))); }; document.head.append(el); }));
+// The QR's dark squares as one SVG path, from the bundled qrcode-generator.
+function qrModules(text) { const q = window.qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), m = []; for (let y = 0; y < n; y++) { m.push([]); for (let x = 0; x < n; x++) m[y].push(q.isDark(y, x)); } return m; }
+function qrSvg(text, label, color = '#16202b') {
+  const m = qrModules(text), n = m.length; let d = '';
+  m.forEach((row, y) => { for (let x = 0; x < n; x++) if (row[x]) { let e = x; while (e < n && row[e]) e++; d += `M${x} ${y}h${e - x}v1h-${e - x}z`; x = e - 1; } });
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="${esc(label)}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="${color}"/></svg>`;
+}
+const CARD_LOOK = { pearl: ['#fbf9f5', '#ece6dc', '#d9d0c2', '#3d362d'], gold: ['#2b2218', '#6b5022', '#b8913a', '#ffffff'], platinum: ['#2c3136', '#59626b', '#a3acb4', '#ffffff'], diamond: ['#16202b', '#24405c', '#4f7fa8', '#ffffff'] };
+function memberCard(P, name) {
+  const k = P.class.key, L = CARD_LOOK[k] || CARD_LOOK.pearl;
+  return `<div class="mcard ${esc(k)}" style="background:linear-gradient(140deg,${L[0]} 0%,${L[1]} 55%,${L[2]} 100%);color:${L[3]}">
+    <div class="mc-top"><span class="mc-brand">CLUB DEPILASER</span><span class="mc-cls">${esc(clsName(k).toUpperCase())}</span></div>
+    <div class="mc-qr">${qrSvg(CARD_QR(P.card), t('Club Depilaser card QR code for {n}', { n: name }), k === 'pearl' ? '#3d362d' : L[0])}</div>
+    <div class="mc-bottom"><div><div class="mc-name">${esc(name)}</div><div class="mc-code">${t('No. {c}', { c: esc(fmtCard(P.card)) })}</div></div><div class="mc-pts"><b>${ptsN(P.balance)}</b><span>${t('points')}</span></div></div></div>`;
+}
+// The card as a picture (1080 × 1350, like a bank QR image) to save in the phone's gallery or share.
+async function cardImage(P, name) {
+  await loadScript('vendor/qrcode.js'); try { await Promise.all(['600 40px Cinzel', '600 40px "Cormorant Garamond"'].map(f => document.fonts.load(f))); } catch (e) {}
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), k = P.class.key, L = CARD_LOOK[k] || CARD_LOOK.pearl;
+  const grad = g.createLinearGradient(0, 0, W, H); grad.addColorStop(0, L[0]); grad.addColorStop(0.55, L[1]); grad.addColorStop(1, L[2]); g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  g.fillStyle = L[3]; g.textBaseline = 'alphabetic';
+  g.font = '600 44px Cinzel, Georgia, serif'; g.textAlign = 'left'; g.fillText('CLUB DEPILASER', 80, 140);
+  const cls = clsName(k).toUpperCase(); g.font = '600 32px Inter, Arial, sans-serif'; const cw = g.measureText(cls).width + 64;
+  g.globalAlpha = 0.18; rr(W - 80 - cw, 92, cw, 64, 32); g.fill(); g.globalAlpha = 1; g.strokeStyle = L[3]; g.lineWidth = 2; g.globalAlpha = 0.45; rr(W - 80 - cw, 92, cw, 64, 32); g.stroke(); g.globalAlpha = 1;
+  g.textAlign = 'center'; g.fillText(cls, W - 80 - cw / 2, 136);
+  const S = 620, X = (W - S) / 2, Y = 230; g.fillStyle = '#ffffff'; rr(X - 40, Y - 40, S + 80, S + 80, 40); g.fill();
+  const m = qrModules(CARD_QR(P.card)), n = m.length, u = S / n; g.fillStyle = k === 'pearl' ? '#3d362d' : L[0];
+  m.forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect(Math.floor(X + x * u), Math.floor(Y + y * u), Math.ceil(u), Math.ceil(u)); }));
+  g.fillStyle = L[3]; g.textAlign = 'center';
+  g.font = '600 64px "Cormorant Garamond", Georgia, serif'; g.fillText(name, W / 2, 1010, W - 160);
+  g.font = '500 40px Inter, Arial, sans-serif'; g.fillText(t('No. {c}', { c: fmtCard(P.card) }), W / 2, 1075);
+  g.font = '400 30px Inter, Arial, sans-serif'; g.globalAlpha = 0.85;
+  g.fillText(t('Show this code at the front desk.'), W / 2, 1180); g.fillText(t('{c} class on {d}', { c: clsName(k), d: dl(keyOf(new Date()), { day: 'numeric', month: 'long', year: 'numeric' }) }), W / 2, 1225);
+  g.globalAlpha = 1; g.font = '600 30px Cinzel, Georgia, serif'; g.fillText('DEPILASER', W / 2, 1290);
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+async function saveCard() {
+  const P = S.pts, name = S.user.name, blob = await cardImage(P, name), file = new File([blob], `club-depilaser-${fmtCard(P.card)}.png`, { type: 'image/png' });
+  // On phones, the share sheet lets people save the picture to their gallery; elsewhere it downloads.
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Club Depilaser' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  say(t('Card saved as a picture.'));
+}
+/* staff: find a client by card, typed, with a USB scanner, or with the camera */
+let scan = null;
+function scanStop() { if (!scan) return; scan.stop = true; scan.stream?.getTracks().forEach(tr => tr.stop()); scan = null; }
+async function scanStart() {
+  const v = $('#scan-v'), st = $('#scan-st'); if (!v) return;
+  if (!navigator.mediaDevices?.getUserMedia) { st.textContent = t('This browser can’t use the camera. Type the card number instead.'); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); scan = { stream }; v.srcObject = stream; await v.play();
+    st.textContent = t('Point the camera at the client’s QR code.');
+    let det = null; try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {}
+    if (!det) await loadScript('vendor/jsQR.min.js');
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), me = scan;
+    const tick = async () => {
+      if (me.stop || !v.isConnected) return;
+      let text = null;
+      if (v.readyState >= 2) {
+        if (det) { const r = await det.detect(v).catch(() => []); text = r[0]?.rawValue; }
+        else { cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); text = window.jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' })?.data; }
+      }
+      if (text) { scanStop(); return findCard(text); }
+      setTimeout(tick, 200);
+    };
+    tick();
+  } catch (e) { scanStop(); st.textContent = e.name === 'NotAllowedError' ? t('The camera is blocked. Allow it in the browser, or type the card number instead.') : t('No camera found. Type the card number instead.'); }
+}
+async function findCard(raw) {
+  const A = S.adm;
+  return run(async () => { const r = await api('staff/card/' + encodeURIComponent(raw)); A.scanOn = false; A.psel = r.client.id; A.confirm = null; A.rdPick = null; await loadPts(); A.pq = ''; S.msg = { t: t('Card read: {n}.', { n: r.client.name }) }; });
+}
 const tierText = k => k === 'diamond' ? t('Diamond') : k === 'platinum' ? t('Platinum+') : k === 'gold' ? t('Gold+') : '';
 const tierBadge = k => k && k !== 'pearl' ? `<span class="chip cls ${esc(k)} tier">${esc(tierText(k))}</span>` : '';
 const rwCost = r => r.points ? ptsLabel(r.points) : t('Free');
@@ -888,7 +995,10 @@ function vAccount() {
       <p class="note">${[p.pending ? plural(p.pending, '{n} session booked', '{n} sessions booked') : '', left ? plural(left, '{n} session left to book', '{n} sessions left to book') : t('All sessions are booked')].filter(Boolean).join(' · ')}</p>
       ${left ? `<button class="sm pri" data-act="pkbook" data-id="${p.treatment_id}">${t('Book my next session')}</button>` : ''}</li>`; }).join('')}
       ${old.map(p => `<li class="done"><div class="pk-h"><b>${esc(iName({ treatment_id: p.treatment_id, name: p.name }))}</b><span class="chip ${p.status === 'completed' ? 'done' : 'cancelled'}">${p.status === 'completed' ? t('Completed') : t('Cancelled')}</span></div><p class="note">${t('{u} of {t} sessions used', { u: p.used, t: p.total })}</p></li>`).join('')}</ul></section>` : '';
-  const P = S.pts, ptsPanel = P ? `<section class="panel"><div class="bar"><h2>Club Depilaser</h2><a class="sm" href="#club">${t('How it works')}</a></div>${ptsCard(P, 'me')}
+  const P = S.pts, ptsPanel = P ? `<section class="panel"><div class="bar"><h2>Club Depilaser</h2><a class="sm" href="#club">${t('How it works')}</a></div>
+    ${P.card && window.qrcode ? `<div class="mcard-wrap">${memberCard(P, u.name)}<div class="mcard-side"><p class="note">${t('Show this card at the front desk to see your points, class and packages straight away. You can save it as a picture, like a bank QR.')}</p>
+      <div class="acts"><button class="pri" data-act="card-dl">${t('Save card as a picture')}</button><button class="sm" data-act="card-new">${S.adm.confirm === 'card' ? t('Tap again: the old card stops working') : t('Get a new card number')}</button></div>
+      <p class="note">${t('Get a new number if you lost your phone or shared the picture. The old one stops working at once.')}</p></div></div>` : ''}${ptsCard(P, 'me')}
     <p class="note">${t('You earn {n} point for every {m} you pay, on packages and visits. Points are added when your visit is completed.', { n: P.per10, m: money(10) })}</p>
     <details class="rwlist"><summary>${t('Rewards you can get')}</summary><ul class="rws">${P.rewards.map(r => { const need = r.points - P.balance, why = r.unlocked === false ? t('Unlocks at {c}', { c: clsName(r.min_class) }) : r.left === 0 ? t('Already used this year') : need > 0 ? t('{n} to go', { n: ptsN(need) }) : t('Ask at the front desk');
       return `<li class="${r.unlocked === false ? 'locked' : ''}"><div><b>${esc(rwName(r))}</b> ${tierBadge(r.min_class)}${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}${r.per_year ? `<div class="note">${perYear(r.per_year)}</div>` : ''}</div><div class="rwp"><b>${rwCost(r)}</b><span class="note">${why}</span></div></li>`; }).join('')}</ul></details>
@@ -1066,7 +1176,7 @@ function vAdminPoints() {
   let side = `<h2>${t('Choose a client')}</h2><p class="note">${t('Search by name or phone, then pick the client to see their points and redeem a reward.')}</p>`;
   if (P) {
     const c = P.client, cf = A.confirm?.startsWith('rd') ? A.rdPick : null;
-    side = `<div class="bar"><h2>${esc(c.name)}</h2><button class="sm" data-act="ptsel" data-id="">${t('Close')}</button></div><p class="note">${esc(c.phone || '')}</p>${ptsCard(P, 'staff')}
+    side = `<div class="bar"><h2>${esc(c.name)}</h2><button class="sm" data-act="ptsel" data-id="">${t('Close')}</button></div><p class="note">${esc(c.phone || '')}${P.card ? ' · ' + t('Card {c}', { c: esc(fmtCard(P.card)) }) : ''}</p>${ptsCard(P, 'staff')}
     <form data-form="redeem"><h3>${t('Redeem a reward')}</h3>${P.rewards.length ? `<label for="rd-r">${t('Reward')}</label><select id="rd-r" required><option value="">${t('Choose…')}</option>${P.rewards.map(r => { const why = rwBlock(r, P.balance); return `<option value="${r.id}"${why ? ' disabled' : ''}${cf && cf.id === r.id ? ' selected' : ''}>${esc(rwName(r))} · ${esc(rwCost(r))}${why ? ' · ' + esc(why) : ''}</option>`; }).join('')}</select>
       <label for="rd-n">${t('Note (optional)')}</label><input id="rd-n" maxlength="300" placeholder="${t('e.g. extra session booked for Saturday at 10:00')}">
       ${cf ? `<p class="msg warn">${cf.points ? t('Take {p} from {n} for “{r}”? Press the button again to confirm.', { p: ptsLabel(cf.points), n: esc(c.name), r: esc(rwName(cf)) }) : t('Give “{r}” to {n}? Press the button again to confirm.', { n: esc(c.name), r: esc(rwName(cf)) })}</p>` : ''}
@@ -1076,7 +1186,10 @@ function vAdminPoints() {
       return `<li class="${h.reversed ? 'rev' : ''}"><span class="note nw">${esc(when(h.created_at))}</span><span>${esc(ptsWhat(h))}${h.note ? `<span class="bnote">${esc(t(h.note))}</span>` : ''}${h.by_name ? `<span class="note">${t('By {n}', { n: esc(h.by_name) })}${h.by_role === 'desk' ? ' (' + t('Front desk') + ')' : ''}</span>` : ''}${h.reversed ? `<span class="note">${t('Undone')}</span>` : ''}</span>${ptsDelta(h.delta)}${undo ? `<button class="sm" data-act="ptundo" data-id="${h.id}">${A.confirm === 'u' + h.id ? t('Tap again to undo') : t('Undo')}</button>` : ''}</li>`; }).join('')}</ul>` : `<p class="note">${t('No points yet. They’re added when a visit is marked done or a package is sold.')}</p>`}`;
   }
   return `${head()}<div class="grid"><section class="panel"><div class="bar"><h2>${t('Points')} <span class="note">${all.length}</span></h2></div>
-    <label for="pq" style="margin-top:0">${t('Search by name or phone')}</label><input id="pq" type="search" value="${esc(A.pq || '')}" style="margin-bottom:12px">
+    <form data-form="card" class="cardfind"><label for="pcard" style="margin-top:0">${t('Club card')}</label><div class="row-inline"><input id="pcard" autocomplete="off" placeholder="${t('Scan or type the card number')}" aria-describedby="pcard-h"><button class="pri">${t('Find')}</button><button type="button" class="ghost" data-act="scan">${A.scanOn ? t('Close camera') : t('Use the camera')}</button></div>
+      <p class="note" id="pcard-h">${t('A USB QR reader types into this box by itself.')}</p>
+      ${A.scanOn ? `<div class="scanbox"><video id="scan-v" playsinline muted></video><div class="scanframe" aria-hidden="true"></div></div><p class="note" id="scan-st" role="status">${t('Starting the camera…')}</p>` : ''}</form>
+    <label for="pq">${t('Search by name or phone')}</label><input id="pq" type="search" value="${esc(A.pq || '')}" style="margin-bottom:12px">
     ${list.length ? `<table class="list stack"><thead><tr><th>${t('Name')}</th><th>${t('Phone')}</th><th>${t('Class')}</th><th style="text-align:right">${t('Points')}</th></tr></thead><tbody>${list.slice(0, 200).map(c => `<tr class="pick" data-act="ptsel" data-id="${c.id}" aria-selected="${c.id === A.psel}"><td><button class="linkbtn" data-act="ptsel" data-id="${c.id}" aria-pressed="${c.id === A.psel}">${esc(c.name)}</button></td><td class="nw">${esc(c.phone || '')}</td><td>${clsChip(c.class || 'pearl')}</td><td style="text-align:right"><b>${ptsN(c.points || 0)}</b></td></tr>`).join('')}</tbody></table>` : `<p class="note">${t('No clients match.')}</p>`}</section>
   <aside class="panel">${side}</aside></div></div>`;
 }
@@ -1226,6 +1339,9 @@ function drawNow() {
   if (drawnRoute !== r) { scrollTo(0, 0); if (drawnRoute !== null) { const h = $('#view h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }
   drawnRoute = r;
   if (r === 'home') carWire(); else carStop();
+  if (r !== 'admin-points' && scan) { scanStop(); S.adm.scanOn = false; }
+  // A redraw replaces the video element: start the camera again on the new one.
+  if (r === 'admin-points' && S.adm.scanOn && $('#scan-v') && !$('#scan-v').srcObject) { scanStop(); scanStart(); }
 }
 const say = (m, err) => { S.msg = { t: m, err: !!err }; draw(); announce(m); if (err) $('#msg')?.focus(); };
 async function run(fn, ok) {
@@ -1321,6 +1437,9 @@ document.addEventListener('click', e => {
     case 'cmbtest': return run(async () => { await api('admin/whatsapp/test', 'POST', { via: 'callmebot' }); A.wa = await api('admin/whatsapp'); }, cfg().wa === 'demo' ? t('Test alert added to the list. Tap “Send it for real” to get it on WhatsApp.') : t('Test sent. Check the phone and the list.'));
     case 'warefresh': return run(async () => { A.wa = await api('admin/whatsapp'); }, t('Updated.'));
     case 'wareply': return run(async () => { await api(`admin/whatsapp/${d.id}/reply`, 'POST', {}); A.wa = await api('admin/whatsapp'); }, t('Reply added (simulated).'));
+    case 'card-dl': return saveCard().catch(e => say(e.message, 1));
+    case 'card-new': if (A.confirm !== 'card') { A.confirm = 'card'; draw(); $('[data-act="card-new"]')?.focus(); return; } A.confirm = null; return run(async () => { S.pts.card = (await api('my/card/reset', 'POST', {})).card; }, t('New card number ready. Save the new picture; the old one no longer works.'));
+    case 'scan': A.scanOn = !A.scanOn; scanStop(); draw(); return;
     case 'ptsel': A.psel = d.id ? +d.id : null; A.confirm = null; A.rdPick = null; return run(loadPts);
     case 'ptopen': A.psel = +d.id; A.pts = null; location.hash = '#admin-points'; return;
     case 'ptundo': if (!two('u' + d.id)) return; return run(async () => { await api(`staff/points/${d.id}/undo`, 'POST', {}); await loadPts(); await reloadClients(); }, t('Redemption undone. The points are back.'));
@@ -1382,6 +1501,7 @@ document.addEventListener('submit', e => {
     case 'waalert': return run(async () => { await api('admin/whatsapp', 'PUT', { alertTo: val('wa-to') }); A.wa = await api('admin/whatsapp'); }, t('Alert numbers saved.'));
     case 'watest': return run(async () => { await api('admin/whatsapp/test', 'POST', { to: val('wa-tt') }); A.wa = await api('admin/whatsapp'); }, cfg().wa === 'demo' ? t('Test message simulated. See it in the list.') : t('Test sent. Check the phone and the list.'));
     case 'site': return run(async () => { await api('admin/settings', 'PUT', { name: val('w-n'), cur: val('w-cur'), tagline: val('w-t'), about: val('w-a'), phone: val('w-p'), email: val('w-e'), address: val('w-ad') }); await loadSettings(); await loadConfig(); }, t('Website details saved.'));
+    case 'card': { const v = val('pcard'); if (!v) return say(t('Scan or type the card number'), 1); clear(['pcard']); scanStop(); return findCard(v); }
     case 'slide': { const id = f.dataset.id, cur = id === 'new' ? null : A.slides.find(x => x.id === +id), link = val('sl-l') === 'custom' ? val('sl-u') : val('sl-l');
       if (!(A.slImg || cur)) return say(t('Choose a picture for the slide.'), 1);
       return run(async () => {
