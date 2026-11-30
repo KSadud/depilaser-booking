@@ -116,6 +116,21 @@ Every client earns points: **1 point for every Bs 10 paid** by default. Points a
 - **Nothing is erased.** Every change is a row in the points ledger; mistakes are corrected with a reversing row. **Admin → Rewards** lists the latest 300 movements with the client, the reason and who made them.
 - **Catalogue.** Add, edit or switch off rewards under **Admin → Rewards**. Only rewards switched on appear on the club page. Three rewards meant for members (pause, move up a plan, price lock) start switched off until memberships launch. A reward that was ever redeemed can be switched off but not deleted, so clients' history stays complete.
 
+## Club card (QR)
+
+Every client has a personal Club Depilaser card in **My account**: a QR code with her name, class and an 8-character member number (for example Nº 7Q4M-K2XP). She can tap **Save card as image** to keep it in her photos, like a bank QR, and show it at the desk.
+
+At the front desk, open **Points** and either:
+- type the member number (with or without the dash),
+- scan the QR with a USB/Bluetooth barcode reader (it types into the same box and presses Enter), or
+- press **Use the camera** and hold the card up to the computer's or tablet's camera.
+
+Her file opens straight away with points, class and packages, ready to redeem a reward.
+
+The picture is a fixed code, so anyone holding a copy could show it. That's why the card always shows her name for the desk to check, and the code only opens her file (it can't book, pay or redeem on its own). If she loses her phone or shares the picture, **Ask for a new number** replaces it and the old one stops working at once.
+
+Libraries included in `public/vendor/`: qrcode-generator 1.4.4 (MIT) to draw the QR, and jsQR 1.4.0 (Apache-2.0) to read it on browsers without a built-in barcode reader.
+
 ## Home page slideshow
 
 The top of the home page shows a slideshow. Manage it under **Admin → Slideshow**.

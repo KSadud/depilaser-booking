@@ -328,6 +328,18 @@ function reverseFor(col, id, by, note) {
     addPoints(r.client_id, -r.delta, 'reversal', { label: r.label, note, booking_id: r.booking_id, package_id: r.package_id, reverses: r.id, by });
 }
 const staffBy = u => ({ id: u.id, name: u.name, role: u.role });
+// Club card: each client gets a random 8-character member code (no 0/O, 1/I/L, so it reads aloud cleanly).
+// It's printed on the card and in its QR; it reveals nothing by itself and the client can replace it.
+if (!db.prepare('PRAGMA table_info(users)').all().some(x => x.name === 'card_code')) db.exec('ALTER TABLE users ADD COLUMN card_code TEXT');
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_card ON users(card_code)');
+const CARD_ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+function newCardCode(cid) {
+  for (;;) { const c = Array.from(crypto.randomBytes(8), b => CARD_ABC[b % CARD_ABC.length]).join('');
+    try { db.prepare('UPDATE users SET card_code=? WHERE id=?').run(c, cid); return c; } catch (e) { if (!/UNIQUE/.test(e.message)) throw e; } }
+}
+const cardOf = cid => db.prepare('SELECT card_code FROM users WHERE id=?').get(cid)?.card_code || newCardCode(cid);
+// What a scanner or a typed number may contain: the QR text "DEPILASER-CLUB:7Q4MK2XP", or the code with or without the dash.
+const cardFrom = raw => { const m = /([2-9A-HJ-NP-Z]{4})[\s-]?([2-9A-HJ-NP-Z]{4})\s*$/i.exec(String(raw || '').trim()); return m ? (m[1] + m[2]).toUpperCase() : null; };
 
 // ---------- home page slideshow ----------
 // Each slide is an image (uploaded by the admin, or one of the built-in banners) with optional text over it and a link.
@@ -505,11 +517,19 @@ const rewardsFor = cid => { const rank = classRank(standing(cid).class.key); ret
 const activeRewards = () => db.prepare("SELECT * FROM rewards WHERE active=1 ORDER BY CASE min_class WHEN 'diamond' THEN 3 WHEN 'platinum' THEN 2 WHEN 'gold' THEN 1 ELSE 0 END, points, sort, id").all().map(rewardRow);
 // Public: how Club Depilaser works and the rewards on offer (for the club page; no sign-in needed).
 app.get('/api/club', (req, res) => { const r = rwSettings(); res.json({ per10: r.per10, classes: r.classes, graceDays: GRACE_DAYS, rewards: activeRewards() }); });
-app.get('/api/my/points', auth, (req, res) => res.json({ ...pointsSummary(req.user.id), history: historyOf(req.user.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: rewardsFor(req.user.id) }));
+app.get('/api/my/points', auth, (req, res) => res.json({ ...pointsSummary(req.user.id), card: cardOf(req.user.id), history: historyOf(req.user.id, 50).map(({ by_user, by_role, note, ...h }) => h), rewards: rewardsFor(req.user.id) }));
+// A client replaces their card code (lost phone, shared picture): the old card stops working at once.
+app.post('/api/my/card/reset', auth, (req, res) => { if (req.user.role !== 'client') return res.status(403).json({ error: 'Only clients have a club card.' }); res.json({ card: newCardCode(req.user.id) }); });
+// Front desk and admin: find a client from their card (scanned or typed).
+app.get('/api/staff/card/:code', auth, staff, wrap((req, res) => {
+  const code = cardFrom(req.params.code); if (!code) throw bad('That isn’t a Club Depilaser card number. It has 8 letters and numbers, like 7Q4M-K2XP.');
+  const c = db.prepare("SELECT id, name FROM users WHERE card_code=? AND role='client'").get(code); if (!c) throw bad('No client has that card. They may have replaced it: ask them to open the card in their account.', 404);
+  res.json({ client: c });
+}));
 // Front desk and admin: a client's points, history and the rewards they can swap points for.
 app.get('/api/staff/points/:id', auth, staff, wrap((req, res) => {
   const c = db.prepare("SELECT id, name, phone FROM users WHERE id=? AND role='client'").get(+req.params.id); if (!c) throw bad('Choose a client.');
-  res.json({ client: c, ...pointsSummary(c.id), history: historyOf(c.id), rewards: rewardsFor(c.id) });
+  res.json({ client: c, card: cardOf(c.id), ...pointsSummary(c.id), history: historyOf(c.id), rewards: rewardsFor(c.id) });
 }));
 // Redeem a reward: takes its points off the balance. Never below zero; recorded with who did it.
 app.post('/api/staff/points/redeem', auth, staff, wrap((req, res) => {
