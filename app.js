@@ -546,6 +546,8 @@ const ES = {
   "The image is too large. Use one under 5 MB.": "La imagen es demasiado grande. Usa una de menos de 5 MB.",
   "That slide no longer exists.": "Esa diapositiva ya no existe.",
   // class perks
+  "Platinum+": "Platino+",
+  "Platinum+ (Platinum and Diamond)": "Platino+ (Platino y Diamante)",
   "Confirm: give it": "Confirmar: entregar",
   "Diamond only": "Solo Diamante",
   "Platinum and Diamond": "Platino y Diamante",
@@ -752,7 +754,7 @@ function ptsWhat(h) {
   }
 }
 // Which classes a reward is for, as a small badge (nothing for rewards open to everyone).
-const tierText = k => k === 'diamond' ? t('Diamond only') : k === 'platinum' ? t('Platinum and Diamond') : '';
+const tierText = k => k === 'diamond' ? t('Diamond') : k === 'platinum' ? t('Platinum+') : '';
 const tierBadge = k => k && k !== 'gold' ? `<span class="chip cls ${esc(k)} tier">${esc(tierText(k))}</span>` : '';
 const rwCost = r => r.points ? ptsLabel(r.points) : t('Free');
 const perYear = n => n === 1 ? t('once a year') : t('{n} times a year', { n });
@@ -1083,7 +1085,7 @@ function vAdminRewards() {
     <label for="rw-n">${t('Name (Spanish)')}</label><input id="rw-n" value="${esc(e.name)}" required maxlength="80"><label for="rw-ne">${t('Name (English)')}</label><input id="rw-ne" value="${esc(e.name_en)}" maxlength="80">
     <label for="rw-d">${t('Description (Spanish, optional)')}</label><input id="rw-d" value="${esc(e.description)}" maxlength="300"><label for="rw-de">${t('Description (English, optional)')}</label><input id="rw-de" value="${esc(e.description_en)}" maxlength="300">
     <div class="row"><div><label for="rw-p">${t('Points needed')}</label><input id="rw-p" type="number" min="0" value=""${e.points}" required></div><div><label for="rw-s">${t('Order')}</label><input id="rw-s" type="number" value="${e.sort || 0}"></div></div>
-    <div class="row"><div><label for="rw-c">${t('Who can redeem it')}</label><select id="rw-c">${[['gold', 'Everyone'], ['platinum', 'Platinum and Diamond'], ['diamond', 'Diamond only']].map(([v, l]) => `<option value="${v}"${(e.min_class || 'gold') === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select></div>
+    <div class="row"><div><label for="rw-c">${t('Who can redeem it')}</label><select id="rw-c">${[['gold', 'Everyone'], ['platinum', 'Platinum+ (Platinum and Diamond)'], ['diamond', 'Diamond']].map(([v, l]) => `<option value="${v}"${(e.min_class || 'gold') === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select></div>
       <div><label for="rw-y">${t('Times per client in 12 months')}</label><input id="rw-y" type="number" min="0" max="52" value="${e.per_year || 0}" aria-describedby="rw-y-h"></div></div><p class="note" id="rw-y-h">${t('0 means no limit. A free reward (0 points) needs a limit, for example a free skin check once a year.')}</p>
     <label class="check"><input type="checkbox" id="rw-a"${e.active ? ' checked' : ''}> ${t('Offered to clients')}</label>
     <div class="acts" style="margin-top:12px"><button class="pri">${t('Save reward')}</button>${A.editR !== 'new' ? `<button type="button" class="sm warn" data-act="rwdel" data-id="${e.id}">${A.confirm === 'r' + e.id ? t('Tap again to delete') : e.used ? t('Stop offering') : t('Delete reward')}</button>` : ''}</div>${e.used ? `<p class="note">${t('Redeemed {n} times. It stays in clients’ history, so it can be switched off but not deleted.', { n: e.used })}</p>` : ''}</form>` : '';
