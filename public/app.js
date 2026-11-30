@@ -546,6 +546,9 @@ const ES = {
   "The image is too large. Use one under 5 MB.": "La imagen es demasiado grande. Usa una de menos de 5 MB.",
   "That slide no longer exists.": "Esa diapositiva ya no existe.",
   // class perks
+  "Pearl": "Perla",
+  "Gold+": "Oro+",
+  "Gold+ (Gold, Platinum and Diamond)": "Oro+ (Oro, Platino y Diamante)",
   "Platinum+": "Platino+",
   "Platinum+ (Platinum and Diamond)": "Platino+ (Platino y Diamante)",
   "Confirm: give it": "Confirmar: entregar",
@@ -573,6 +576,7 @@ const ES = {
   "A free reward needs a limit of times per year.": "Una recompensa gratis necesita un límite de veces por año."
 };
 const SERVER_PATTERNS = [
+  [/^This reward is for the (Gold|Platinum|Diamond) class and up\.$/, c => `Esta recompensa es para la clase ${{ Gold: 'Oro', Platinum: 'Platino', Diamond: 'Diamante' }[c]} o superior.`],
   [/^The client already used this reward (once|\d+ times) in the last 12 months\.$/, a => `El cliente ya usó esta recompensa ${a === 'once' ? 'una vez' : a.replace(' times', ' veces')} en los últimos 12 meses.`],
   [/^Not enough points: this reward needs (\d+) and the client has (-?\d+)\.$/, (a, b) => `No alcanzan los puntos: esta recompensa necesita ${a} y el cliente tiene ${b}.`],
   [/^“(.+)” doesn’t look like a phone number\.$/, x => `“${x}” no parece un número de teléfono.`],
@@ -733,7 +737,7 @@ const itemsList = b => b.items.map(i => `${esc(iName(i))}${i.session_no ? ` <spa
 
 /* ---------- public pages ---------- */
 /* ---------- rewards ---------- */
-const CLASSES = { gold: 'Gold', platinum: 'Platinum', diamond: 'Diamond' };
+const CLASSES = { pearl: 'Pearl', gold: 'Gold', platinum: 'Platinum', diamond: 'Diamond' };
 const clsName = k => t(CLASSES[k] || k);
 const clsChip = k => `<span class="chip cls ${esc(k)}">${esc(clsName(k))}</span>`;
 const ptsN = n => (+n).toLocaleString(LOC());
@@ -754,8 +758,8 @@ function ptsWhat(h) {
   }
 }
 // Which classes a reward is for, as a small badge (nothing for rewards open to everyone).
-const tierText = k => k === 'diamond' ? t('Diamond') : k === 'platinum' ? t('Platinum+') : '';
-const tierBadge = k => k && k !== 'gold' ? `<span class="chip cls ${esc(k)} tier">${esc(tierText(k))}</span>` : '';
+const tierText = k => k === 'diamond' ? t('Diamond') : k === 'platinum' ? t('Platinum+') : k === 'gold' ? t('Gold+') : '';
+const tierBadge = k => k && k !== 'pearl' ? `<span class="chip cls ${esc(k)} tier">${esc(tierText(k))}</span>` : '';
 const rwCost = r => r.points ? ptsLabel(r.points) : t('Free');
 const perYear = n => n === 1 ? t('once a year') : t('{n} times a year', { n });
 // Why a client can't take a reward right now, or '' if they can.
@@ -966,7 +970,7 @@ function vAdminClients() {
   if (c) {
     const id = c.id, visits = c.bookings.filter(b => b.status === 'done').length, ns = c.bookings.filter(b => b.status === 'no-show').length;
     side = `<div class="bar"><h2>${esc(c.name)}</h2><button class="sm" data-act="csel" data-id="">${t('Close')}</button></div>
-    <dl class="kv"><dt>${t('Visits')}</dt><dd>${t('{n} completed', { n: visits })}${ns ? ', ' + plural(ns, '{n} no-show', '{n} no-shows') : ''}</dd><dt>${t('Spent')}</dt><dd>${esc(money(c.bookings.filter(b => b.status === 'done').reduce((a, b) => a + b.price, 0)))}</dd><dt>${t('Points')}</dt><dd><b>${ptsN(c.points || 0)}</b> ${clsChip(c.class || 'gold')} <button class="linkbtn" data-act="ptopen" data-id="${id}">${t('See points and redeem')}</button></dd></dl>
+    <dl class="kv"><dt>${t('Visits')}</dt><dd>${t('{n} completed', { n: visits })}${ns ? ', ' + plural(ns, '{n} no-show', '{n} no-shows') : ''}</dd><dt>${t('Spent')}</dt><dd>${esc(money(c.bookings.filter(b => b.status === 'done').reduce((a, b) => a + b.price, 0)))}</dd><dt>${t('Points')}</dt><dd><b>${ptsN(c.points || 0)}</b> ${clsChip(c.class || 'pearl')} <button class="linkbtn" data-act="ptopen" data-id="${id}">${t('See points and redeem')}</button></dd></dl>
     <form data-form="editc" data-id="${id}"><label for="en-${id}">${t('Name')}</label><input id="en-${id}" value="${esc(c.name)}" required><label for="ee-${id}">${t('Login email')}</label><input id="ee-${id}" type="email" value="${esc(c.email || '')}"><label for="ep-${id}">${t('Phone')}</label><input id="ep-${id}" type="tel" value="${esc(c.phone || '')}">
       <label for="eo-${id}">${t('Staff notes (skin type, patch test, consent…) · clients never see these')}</label><textarea id="eo-${id}">${esc(c.notes || '')}</textarea><button class="pri" style="margin-top:12px">${t('Save changes')}</button></form>
     <h3>${t('Login information')}</h3><dl class="kv"><dt>${t('Account')}</dt><dd>${acct(c)}</dd><dt>${t('Login email')}</dt><dd>${esc(c.email || '—')}</dd><dt>${t('Password')}</dt><dd>${c.has_password ? t('Stored securely (bcrypt hash)') : t('Not set')}</dd><dt>${t('Joined')}</dt><dd>${esc(when(c.created_at))}</dd><dt>${t('Last sign-in')}</dt><dd>${esc(when(c.last_login))}</dd></dl>
@@ -1073,19 +1077,19 @@ function vAdminPoints() {
   }
   return `${head()}<div class="grid"><section class="panel"><div class="bar"><h2>${t('Points')} <span class="note">${all.length}</span></h2></div>
     <label for="pq" style="margin-top:0">${t('Search by name or phone')}</label><input id="pq" type="search" value="${esc(A.pq || '')}" style="margin-bottom:12px">
-    ${list.length ? `<table class="list stack"><thead><tr><th>${t('Name')}</th><th>${t('Phone')}</th><th>${t('Class')}</th><th style="text-align:right">${t('Points')}</th></tr></thead><tbody>${list.slice(0, 200).map(c => `<tr class="pick" data-act="ptsel" data-id="${c.id}" aria-selected="${c.id === A.psel}"><td><button class="linkbtn" data-act="ptsel" data-id="${c.id}" aria-pressed="${c.id === A.psel}">${esc(c.name)}</button></td><td class="nw">${esc(c.phone || '')}</td><td>${clsChip(c.class || 'gold')}</td><td style="text-align:right"><b>${ptsN(c.points || 0)}</b></td></tr>`).join('')}</tbody></table>` : `<p class="note">${t('No clients match.')}</p>`}</section>
+    ${list.length ? `<table class="list stack"><thead><tr><th>${t('Name')}</th><th>${t('Phone')}</th><th>${t('Class')}</th><th style="text-align:right">${t('Points')}</th></tr></thead><tbody>${list.slice(0, 200).map(c => `<tr class="pick" data-act="ptsel" data-id="${c.id}" aria-selected="${c.id === A.psel}"><td><button class="linkbtn" data-act="ptsel" data-id="${c.id}" aria-pressed="${c.id === A.psel}">${esc(c.name)}</button></td><td class="nw">${esc(c.phone || '')}</td><td>${clsChip(c.class || 'pearl')}</td><td style="text-align:right"><b>${ptsN(c.points || 0)}</b></td></tr>`).join('')}</tbody></table>` : `<p class="note">${t('No clients match.')}</p>`}</section>
   <aside class="panel">${side}</aside></div></div>`;
 }
 // Rewards (admin): how points are earned, the catalogue, and every movement.
 function vAdminRewards() {
   const A = S.adm, R = A.rw; if (!R) return '';
-  const e = A.editR === 'new' ? { name: '', name_en: '', description: '', description_en: '', points: 100, sort: 0, active: true, min_class: 'gold', per_year: 0 } : R.rewards.find(r => r.id === A.editR);
+  const e = A.editR === 'new' ? { name: '', name_en: '', description: '', description_en: '', points: 100, sort: 0, active: true, min_class: 'pearl', per_year: 0 } : R.rewards.find(r => r.id === A.editR);
   const rules = R.rules, mult = m => String(m);
   const form = e ? `<form data-form="reward" data-id="${A.editR}"><div class="bar"><h2>${A.editR === 'new' ? t('New reward') : t('Edit reward')}</h2><button type="button" class="sm" data-act="rwsel" data-id="">${t('Close')}</button></div>
     <label for="rw-n">${t('Name (Spanish)')}</label><input id="rw-n" value="${esc(e.name)}" required maxlength="80"><label for="rw-ne">${t('Name (English)')}</label><input id="rw-ne" value="${esc(e.name_en)}" maxlength="80">
     <label for="rw-d">${t('Description (Spanish, optional)')}</label><input id="rw-d" value="${esc(e.description)}" maxlength="300"><label for="rw-de">${t('Description (English, optional)')}</label><input id="rw-de" value="${esc(e.description_en)}" maxlength="300">
     <div class="row"><div><label for="rw-p">${t('Points needed')}</label><input id="rw-p" type="number" min="0" value=""${e.points}" required></div><div><label for="rw-s">${t('Order')}</label><input id="rw-s" type="number" value="${e.sort || 0}"></div></div>
-    <div class="row"><div><label for="rw-c">${t('Who can redeem it')}</label><select id="rw-c">${[['gold', 'Everyone'], ['platinum', 'Platinum+ (Platinum and Diamond)'], ['diamond', 'Diamond']].map(([v, l]) => `<option value="${v}"${(e.min_class || 'gold') === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select></div>
+    <div class="row"><div><label for="rw-c">${t('Who can redeem it')}</label><select id="rw-c">${[['pearl', 'Everyone'], ['gold', 'Gold+ (Gold, Platinum and Diamond)'], ['platinum', 'Platinum+ (Platinum and Diamond)'], ['diamond', 'Diamond']].map(([v, l]) => `<option value="${v}"${(e.min_class || 'pearl') === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select></div>
       <div><label for="rw-y">${t('Times per client in 12 months')}</label><input id="rw-y" type="number" min="0" max="52" value="${e.per_year || 0}" aria-describedby="rw-y-h"></div></div><p class="note" id="rw-y-h">${t('0 means no limit. A free reward (0 points) needs a limit, for example a free skin check once a year.')}</p>
     <label class="check"><input type="checkbox" id="rw-a"${e.active ? ' checked' : ''}> ${t('Offered to clients')}</label>
     <div class="acts" style="margin-top:12px"><button class="pri">${t('Save reward')}</button>${A.editR !== 'new' ? `<button type="button" class="sm warn" data-act="rwdel" data-id="${e.id}">${A.confirm === 'r' + e.id ? t('Tap again to delete') : e.used ? t('Stop offering') : t('Delete reward')}</button>` : ''}</div>${e.used ? `<p class="note">${t('Redeemed {n} times. It stays in clients’ history, so it can be switched off but not deleted.', { n: e.used })}</p>` : ''}</form>` : '';
@@ -1171,7 +1175,7 @@ function vAdminWhatsApp() {
 // Club Depilaser: the public page about the rewards program, with the rewards table and a way to join.
 function vClub() {
   const C = S.club; if (!C) return '';
-  const cl = C.classes, mx = m => String(m).replace('.', LANG === 'es' ? ',' : '.'), first = C.rewards.find(r => r.points > 0 && (r.min_class || 'gold') === 'gold');
+  const cl = C.classes, mx = m => String(m).replace('.', LANG === 'es' ? ',' : '.'), first = C.rewards.find(r => r.points > 0 && (r.min_class || 'pearl') === cl[0].key);
   const cta = isStaff() ? '' : S.user ? `<a class="btn pri" href="#account">${t('See my points')}</a>` : `<button class="pri" data-act="join">${t('Join now, it’s free')}</button>`;
   const steps = [
     ['Create your account', 'Sign up with your mobile number. It’s free and takes a minute.'],
@@ -1184,8 +1188,8 @@ function vClub() {
     <h2>${t('How it works')}</h2><ol class="csteps">${steps.map(([h, b], i) => `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${t(h)}</h3><p class="note">${i === 1 ? b : t(b)}</p></li>`).join('')}</ol>
     ${first ? `<p class="note">${t('For example, a {m} package earns {p}. A second one and you can already swap {q} for “{r}”.', { m: money(750), p: ptsLabel(Math.floor(75 * C.per10)), q: ptsLabel(first.points), r: rwName(first) })}</p>` : ''}
     <h2>${t('Classes')}</h2><p class="note" style="max-width:42em">${t('Your class depends on what you spent at Depilaser in the last 12 months. Higher classes earn points faster and unlock their own rewards. If your spending drops, you keep your class for {n} more months.', { n: Math.round((C.graceDays || 90) / 30) })}</p>
-    <table class="list stack club-cls"><thead><tr><th>${t('Class')}</th><th>${t('Spent in the last 12 months')}</th><th>${t('Points you earn')}</th><th>${t('Also unlocks')}</th></tr></thead><tbody>${cl.map((c, i) => { const own = C.rewards.filter(r => (r.min_class || 'gold') === c.key && i);
-      return `<tr><td>${clsChip(c.key)}</td><td>${i ? t('From {m}', { m: money(c.min) }) : t('From your first visit')}</td><td>${mx(c.mult)}× · ${t('{n} per {m}', { n: mx(Math.round(C.per10 * c.mult * 100) / 100), m: money(10) })}</td><td>${!i ? t('All everyday rewards') : `${i > 1 ? t('Everything in {c}', { c: clsName(cl[i - 1].key) }) + (own.length ? ', ' : '') : ''}${own.map(r => esc(rwName(r)) + (r.per_year ? ' (' + perYear(r.per_year) + ')' : '')).join(', ')}`}</td></tr>`; }).join('')}</tbody></table>
+    <table class="list stack club-cls"><thead><tr><th>${t('Class')}</th><th>${t('Spent in the last 12 months')}</th><th>${t('Points you earn')}</th><th>${t('Also unlocks')}</th></tr></thead><tbody>${cl.map((c, i) => { const own = C.rewards.filter(r => (r.min_class || 'pearl') === c.key && i);
+      return `<tr><td>${clsChip(c.key)}</td><td>${i ? t('From {m}', { m: money(c.min) }) : t('From your first visit')}</td><td>${mx(c.mult)}× · ${t('{n} per {m}', { n: mx(Math.round(C.per10 * c.mult * 100) / 100), m: money(10) })}</td><td>${!i ? t('All everyday rewards') : `${t('Everything in {c}', { c: clsName(cl[i - 1].key) }) + (own.length ? ', ' : '')}${own.map(r => esc(rwName(r)) + (r.per_year ? ' (' + perYear(r.per_year) + ')' : '')).join(', ')}`}</td></tr>`; }).join('')}</tbody></table>
     <h2 id="club-rewards" tabindex="-1">${t('Rewards')}</h2>${C.rewards.length ? `<table class="list stack club-rw"><thead><tr><th>${t('Reward')}</th><th style="text-align:right">${t('Points')}</th></tr></thead><tbody>${C.rewards.map(r => `<tr class="${r.min_class && r.min_class !== 'gold' ? 'tiered' : ''}"><td><b>${esc(rwName(r))}</b> ${tierBadge(r.min_class)}${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}${r.per_year ? `<div class="note">${perYear(r.per_year)}</div>` : ''}</td><td style="text-align:right" class="nw"><b>${rwCost(r)}</b></td></tr>`).join('')}</tbody></table>
     <p class="note">${t('Rewards are given at the front desk. Sessions are booked in a free slot. Rewards may change; the table above is always up to date.')}</p>` : `<p class="note">${t('Rewards will be announced soon.')}</p>`}
     ${isStaff() ? '' : `<section class="panel join"><h2>${S.user ? t('You’re already in the club') : t('Join Club Depilaser')}</h2><p>${S.user ? t('Every visit you complete adds points to your account. See your balance and history in My account.') : t('Create your free account and start earning points from your next visit.')}</p>${cta}</section>`}
