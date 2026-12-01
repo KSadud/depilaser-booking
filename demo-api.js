@@ -3,7 +3,7 @@
    Data lives in this browser's localStorage; nothing is sent anywhere. The real site uses server.js. */
 (function () {
   'use strict';
-  const KEY = 'depilaser-demo-v20', STEP = 15;
+  const KEY = 'depilaser-demo-v21', STEP = 15;
   let mem = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return mem; } };
   let full = false; const save = db => { mem = db; full = false; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { full = true; } };
@@ -49,8 +49,8 @@
 
   const REWARDS = [ // name, English name, description, English description, points, class needed, times a year (0 = no limit)
     ['Sesión extra de zona pequeña', 'Extra small-area session', 'En un horario libre: axilas, bozo, mentón y similares.', 'In a free slot: underarms, upper lip, chin and similar.', 110, 'pearl', 0],
-    ['Sesión de zona pequeña para una amiga', 'Small-area session for a friend', 'Regala una sesión a alguien que aún no es clienta.', 'Give a session to someone who isn’t a client yet.', 110, 'pearl', 0],
-    ['Control de piel con la especialista (15 min)', 'Skin check with the specialist (15 min)', '', '', 150, 'gold', 0],
+    ['Sesión de zona pequeña para regalar', 'Small-area session for a friend', 'Regala una sesión a alguien que todavía no viene a Depilaser.', 'Give a session to someone who isn’t a client yet.', 110, 'pearl', 0],
+    ['Control de piel con especialista (15 min)', 'Skin check with the specialist (15 min)', '', '', 150, 'gold', 0],
     ['Sesión extra de zona mediana', 'Extra medium-area session', 'En un horario libre: rostro, brazos, bikini y similares.', 'In a free slot: face, arms, bikini and similar.', 220, 'platinum', 0],
     ['Bolso o botella Depilaser', 'Depilaser tote bag or water bottle', '', '', 250, 'pearl', 0],
     ['Kit de cuidado: gel calmante y FPS 50', 'After-care kit: soothing gel and SPF 50', '', '', 400, 'gold', 0],
@@ -58,18 +58,18 @@
     ['20% de descuento en un paquete para un familiar', '20% off a package for a family member', '', '', 350, 'diamond', 0],
     ['Sesión extra de zona grande', 'Extra large-area session', 'En un horario libre: piernas completas, espalda y similares.', 'In a free slot: full legs, back and similar.', 440, 'diamond', 0],
     ['Kit de cuidado premium', 'Premium after-care kit', 'Gel calmante, FPS 50 y crema hidratante en tamaño grande.', 'Soothing gel, SPF 50 and a large moisturiser.', 650, 'diamond', 0],
-    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Para socias con membresía.', 'For members.', 250, 'pearl', 0],
-    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Para socias con membresía.', 'For members.', 500, 'pearl', 0],
-    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Para socias con membresía.', 'For members.', 600, 'pearl', 0],
+    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Solo con membresía.', 'For members.', 250, 'pearl', 0],
+    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Solo con membresía.', 'For members.', 500, 'pearl', 0],
+    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Solo con membresía.', 'For members.', 600, 'pearl', 0],
   ];
   async function seed() {
     const now = Date.now(), db = { settings: { ...DEFAULTS }, treatments: [], users: [], bookings: [], blocks: [], pkgs: [], points: [], rewards: [], slides: [], me: null, n: 100 };
     [ // the three built-in banners, as on a fresh server
       ['img/slides/ofertas.svg', 'Fondo dorado con destellos', 'Gold background with sparkles', 'Black Friday en Depilaser', 'Black Friday at Depilaser', 'Paquetes de depilación láser a precio especial, por tiempo limitado.', 'Laser hair removal packages at a special price, for a limited time.', 'Ver ofertas', 'See offers', '#treatments'],
-      ['img/slides/club.svg', 'Tarjeta de socia dorada', 'Gold member card', 'Únete a Club Depilaser', 'Join Club Depilaser', 'Gana puntos en cada visita y cámbialos por sesiones extra y más.', 'Earn points on every visit and swap them for extra sessions and more.', 'Únete gratis', 'Join free', '#club'],
+      ['img/slides/club.svg', 'Tarjeta de miembro dorada', 'Gold member card', 'Únete a Club Depilaser', 'Join Club Depilaser', 'Gana puntos en cada visita y cámbialos por sesiones extra y más.', 'Earn points on every visit and swap them for extra sessions and more.', 'Únete gratis', 'Join free', '#club'],
       ['img/slides/reserva.svg', 'Calendario con un horario marcado', 'Calendar with a time marked', 'Reserva en línea en un minuto', 'Book online in a minute', 'Elige tus zonas y un horario libre. Te confirmamos al instante.', 'Choose your areas and a free time. Confirmed instantly.', 'Reservar', 'Book now', '#book'],
     ].forEach((r, i) => db.slides.push({ id: ++db.n, image: r[0], alt: r[1], alt_en: r[2], title: r[3], title_en: r[4], text: r[5], text_en: r[6], button: r[7], button_en: r[8], link: r[9], overlay: true, focus: 'right', starts: null, ends: null, active: true, sort: i }));
-    REWARDS.forEach((r, i) => db.rewards.push({ id: ++db.n, name: r[0], name_en: r[1], description: r[2], description_en: r[3], points: r[4], min_class: r[5], per_year: r[6], active: r[2] === 'Para socias con membresía.' ? 0 : 1, sort: i })); // member-only rewards wait for memberships
+    REWARDS.forEach((r, i) => db.rewards.push({ id: ++db.n, name: r[0], name_en: r[1], description: r[2], description_en: r[3], points: r[4], min_class: r[5], per_year: r[6], active: r[2] === 'Solo con membresía.' ? 0 : 1, sort: i })); // member-only rewards wait for memberships
     TREATS.forEach((t, i) => db.treatments.push({ id: i + 1, name: t[0], category: t[1], description: t[2], mins: t[3], buffer: t[4], price: t[5], max_parallel: t[6], name_en: t[7], category_en: t[8], description_en: t[9], sessions: +(t[0].match(/(\d+)\s*sesiones/i) || [0, 1])[1], active: 1, sort: i }));
     const mk = async (role, name, email, phone, pw, extra = {}) => { const salt = rid(); const u = { id: ++db.n, role, name, email, phone, notes: '', salt, password_hash: pw ? await hash(pw, salt) : null, must_change: 0, created_at: now - 864e5 * 20, last_login: null, ...extra }; db.users.push(u); return u; };
     await mk('admin', 'Administración', 'admin@depilaser.demo', '', 'demo1234');
