@@ -131,6 +131,16 @@ The picture is a fixed code, so anyone holding a copy could show it. That's why 
 
 Libraries included in `public/vendor/`: qrcode-generator 1.4.4 (MIT) to draw the QR, and jsQR 1.4.0 (Apache-2.0) to read it on browsers without a built-in barcode reader.
 
+## Welcome card and guided tour
+
+When a client creates an account she sees her new Club Depilaser card animate in (class, name, member number), with two choices: **Show me around** or **Not now**. If she signs up in the middle of booking, the welcome waits until the booking is finished. It shows once per account on that device.
+
+The tour dims the page and spotlights, one by one: Book now, Treatments & offers, Club Depilaser, My account, her member card, points and class, rewards, upcoming visits, and the light/dark and language buttons. On phones it opens the Menu so the links can be shown. Next/Back buttons, ← → keys and Esc work; it adapts to small and sideways phones, and it plays without animation for people who turn motion off on their device. She can replay it from **Take the tour** in the Club panel of My account.
+
+## Top bar
+
+The links switch to the **Menu** button whenever they wouldn't fit on one line next to the Depilaser name, measured live (so it adapts to Spanish/English, signed-in links and the cart badge) rather than at a fixed screen width.
+
 ## Home page slideshow
 
 The top of the home page shows a slideshow. Manage it under **Admin → Slideshow**.

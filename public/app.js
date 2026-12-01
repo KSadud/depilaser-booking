@@ -574,6 +574,37 @@ const ES = {
   "This reward is for the Platinum and Diamond class.": "Esta recompensa es para las clases Platino y Diamante.",
   "A reward costs between 0 and 100000 points.": "Una recompensa cuesta entre 0 y 100000 puntos.",
   "A free reward needs a limit of times per year.": "Una recompensa gratis necesita un límite de veces por año.",
+  // welcome + tour
+  "Welcome, {n}": "Bienvenida, {n}",
+  "You’re in Club Depilaser": "Ya eres parte del Club Depilaser",
+  "Your class is {c}. You earn {n} point for every {m} you pay.": "Tu clase es {c}. Ganas {n} punto por cada {m} que pagas.",
+  "Spend {m} in 12 months to reach {c}.": "Gasta {m} en 12 meses para llegar a {c}.",
+  "Show me around": "Ver cómo funciona",
+  "Not now": "Ahora no",
+  "You can take the tour again any time from My account.": "Puedes ver el recorrido cuando quieras desde Mi cuenta.",
+  "Book here": "Reserva aquí",
+  "Choose your treatments, then the day and time that suit you. You can book several areas in one visit.": "Elige tus tratamientos y luego el día y la hora que te convengan. Puedes reservar varias zonas en una sola visita.",
+  "Prices, packages and this month’s offers. Add what you like and book it all together.": "Precios, paquetes y las ofertas del mes. Agrega lo que te guste y resérvalo todo junto.",
+  "How classes work and the full rewards table, including the rewards that unlock at higher classes.": "Cómo funcionan las clases y la tabla completa de recompensas, incluidas las que se desbloquean en clases más altas.",
+  "Your visits, packages, points and member card are all in one place.": "Tus citas, paquetes, puntos y tu tarjeta de socia, todo en un solo lugar.",
+  "Your member card": "Tu tarjeta de socia",
+  "Show it at the front desk and they’ll see your points straight away. Save it as a picture to keep it on your phone.": "Muéstrala en recepción y verán tus puntos al instante. Guárdala como imagen para tenerla en tu celular.",
+  "Points and class": "Puntos y clase",
+  "Your balance, your class and how much more you need to go up a class.": "Tu saldo, tu clase y cuánto te falta para subir de clase.",
+  "Your rewards": "Tus recompensas",
+  "Open this list to see which rewards you can ask for now, and how many points the others need.": "Abre esta lista para ver qué recompensas puedes pedir ya y cuántos puntos necesitan las demás.",
+  "Your visits": "Tus citas",
+  "Your next appointments appear here. You can cancel from here if your plans change.": "Aquí aparecen tus próximas citas. Puedes cancelarlas desde aquí si cambian tus planes.",
+  "Light or dark, Spanish or English": "Modo claro u oscuro, español o inglés",
+  "Change how the page looks and its language from these two buttons.": "Cambia el aspecto de la página y el idioma con estos dos botones.",
+  "You’re all set!": "¡Todo listo!",
+  "Book your first visit whenever you like. Every visit earns points.": "Reserva tu primera visita cuando quieras. Cada visita suma puntos.",
+  "Close the tour": "Cerrar el recorrido",
+  "Back": "Atrás",
+  "Next": "Siguiente",
+  "Finish": "Terminar",
+  "Step {i} of {n}": "Paso {i} de {n}",
+  "Take the tour": "Ver recorrido",
   // club card
   "Club Depilaser card QR code for {n}": "Código QR de la tarjeta Club Depilaser de {n}",
   "No. {c}": "Nº {c}",
@@ -1013,7 +1044,7 @@ function vAccount() {
       <p class="note">${[p.pending ? plural(p.pending, '{n} session booked', '{n} sessions booked') : '', left ? plural(left, '{n} session left to book', '{n} sessions left to book') : t('All sessions are booked')].filter(Boolean).join(' · ')}</p>
       ${left ? `<button class="sm pri" data-act="pkbook" data-id="${p.treatment_id}">${t('Book my next session')}</button>` : ''}</li>`; }).join('')}
       ${old.map(p => `<li class="done"><div class="pk-h"><b>${esc(iName({ treatment_id: p.treatment_id, name: p.name }))}</b><span class="chip ${p.status === 'completed' ? 'done' : 'cancelled'}">${p.status === 'completed' ? t('Completed') : t('Cancelled')}</span></div><p class="note">${t('{u} of {t} sessions used', { u: p.used, t: p.total })}</p></li>`).join('')}</ul></section>` : '';
-  const P = S.pts, ptsPanel = P ? `<section class="panel"><div class="bar"><h2>Club Depilaser</h2><a class="sm" href="#club">${t('How it works')}</a></div>
+  const P = S.pts, ptsPanel = P ? `<section class="panel"><div class="bar"><h2>Club Depilaser</h2><span class="bar-links"><button class="linkbtn" data-act="tour">${t('Take the tour')}</button><a class="sm" href="#club">${t('How it works')}</a></span></div>
     ${P.card && window.qrcode ? `<div class="mcard-wrap">${memberCard(P, u.name)}<div class="mcard-side"><p class="note">${t('Show this card at the front desk to see your points, class and packages straight away. You can save it as a picture, like a bank QR.')}</p>
       <div class="acts"><button class="pri" data-act="card-dl">${t('Save card as a picture')}</button><button class="sm" data-act="card-new">${S.adm.confirm === 'card' ? t('Tap again: the old card stops working') : t('Get a new card number')}</button></div>
       <p class="note">${t('Get a new number if you lost your phone or shared the picture. The old one stops working at once.')}</p></div></div>` : ''}${ptsCard(P, 'me')}
@@ -1021,7 +1052,7 @@ function vAccount() {
     <details class="rwlist"><summary>${t('Rewards you can get')}</summary><ul class="rws">${P.rewards.map(r => { const need = r.points - P.balance, why = r.unlocked === false ? t('Unlocks at {c}', { c: clsName(r.min_class) }) : r.left === 0 ? t('Already used this year') : need > 0 ? t('{n} to go', { n: ptsN(need) }) : t('Ask at the front desk');
       return `<li class="${r.unlocked === false ? 'locked' : ''}"><div><b>${esc(rwName(r))}</b> ${tierBadge(r.min_class)}${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}${r.per_year ? `<div class="note">${perYear(r.per_year)}</div>` : ''}</div><div class="rwp"><b>${rwCost(r)}</b><span class="note">${why}</span></div></li>`; }).join('')}</ul></details>
     ${P.history.length ? `<details class="rwlist"><summary>${t('Points history')}</summary><ul class="ptslog">${P.history.map(h => `<li><span class="note nw">${esc(dl(keyOf(new Date(h.created_at)), { day: 'numeric', month: 'short' }))}</span><span>${esc(ptsWhat(h))}</span>${ptsDelta(h.delta)}</li>`).join('')}</ul></details>` : ''}</section>` : '';
-  return `<div class="wrap page"><div class="acct-head"><h1>${t('Hello, {n}', { n: esc(u.name.split(' ')[0]) })}</h1><button data-act="out">${t('Sign out')}</button></div>${msgBox()}<div class="grid"><div>${ptsPanel}${pkPanel}<section class="panel"><div class="bar"><h2>${t('Upcoming visits')}</h2><a class="btn pri sm" href="#treatments">${t('Book again')}</a></div>
+  return `<div class="wrap page"><div class="acct-head"><h1>${t('Hello, {n}', { n: esc(u.name.split(' ')[0]) })}</h1><button data-act="out">${t('Sign out')}</button></div>${msgBox()}<div class="grid"><div>${ptsPanel}${pkPanel}<section class="panel upcoming"><div class="bar"><h2>${t('Upcoming visits')}</h2><a class="btn pri sm" href="#treatments">${t('Book again')}</a></div>
     ${up.length ? `<ul class="blist">${up.map(b => { const can = until(b.day, b.start) >= c.cancelHours * 60; return `<li><div class="t">${tl(b.start)}</div><div class="c"><div><b>${dlong(b.day)}</b><div class="note">${itemsList(b)}</div></div>${can ? `<button class="sm warn" data-act="mycancel" data-id="${b.id}">${S.adm.confirm === 'b' + b.id ? t('Tap again to cancel') : t('Cancel')}</button>` : `<span class="note">${t('Within {h} h: call to change', { h: +c.cancelHours })}</span>`}</div></li>`; }).join('')}</ul>` : `<p class="note">${t('No upcoming visits.')}</p>`}</section>
     ${past.length ? `<section class="panel"><h2>${t('Past visits')}</h2><ul class="blist">${past.map(b => `<li class="${esc(b.status)}"><div class="t">${dl(b.day, { day: 'numeric', month: 'short' })}</div><div class="c"><div class="who">${b.items.map(i => esc(iName(i)) + (i.session_no ? ` <span class="chip sess">${i.session_no}/${i.pkg_total}</span>` : '')).join(', ')}</div><span class="chip ${esc(b.status)}">${esc(stName(b.status === 'booked' ? 'done' : b.status))}</span></div></li>`).join('')}</ul></section>` : ''}</div>
   <aside class="panel"><h2>${t('Your details')}</h2><form data-form="profile"><label for="pf-n">${t('Name')}</label><input id="pf-n" value="${esc(u.name)}" required autocomplete="name"><label for="pf-p">${t('Mobile (WhatsApp)')}</label><input id="pf-p" type="tel" value="${esc(u.phone || '')}" autocomplete="tel" aria-describedby="pf-p-h"><p class="note" id="pf-p-h">${t('You sign in with this number.')}</p><label for="pf-e">${t('Email (optional)')}</label><input id="pf-e" type="email" value="${esc(u.email || '')}" autocomplete="email"><label class="check"><input type="checkbox" id="pf-wa"${u.wa_optin !== false ? ' checked' : ''}> ${t('Send me my appointment confirmations on WhatsApp')}</label><button class="sm">${t('Save details')}</button></form>
@@ -1334,7 +1365,7 @@ let keepAct = null;
 // A redraw can set off another one (removing a field that was just edited fires its change event).
 // That second redraw waits until the first is finished.
 let drawing = false;
-function draw() { if (drawing) return void queueMicrotask(draw); drawing = true; try { drawNow(); } finally { drawing = false; } }
+function draw() { if (drawing) return void queueMicrotask(draw); drawing = true; try { drawNow(); } finally { drawing = false; } fitTop(); welcomeCheck(); }
 function drawNow() {
   const c = cfg(), r = S.route;
   document.documentElement.lang = LANG;
@@ -1421,6 +1452,7 @@ document.addEventListener('click', e => {
     case 'bslot': S.bk.start = +d.n; draw(); document.querySelector(`[data-act="bslot"][data-n="${d.n}"]`)?.focus(); return announce(t('Selected {t}. Confirm your booking to finish.', { t: tl(+d.n) }));
     case 'torw': { const h = $('#club-rewards'); h?.scrollIntoView({ behavior: 'smooth' }); h?.focus({ preventScroll: true }); return; }
     case 'join': S.bk.tab = 'register'; location.hash = '#account'; return;
+    case 'tour': return tourStart();
     case 'tab': S.bk.tab = d.t; if (d.t === 'forgot') S.fp = { phone: val('l-e') && !val('l-e').includes('@') ? val('l-e') : '' }; draw(); return (document.querySelector('#view form input:not([tabindex="-1"])') || document.querySelector('[data-act="tab"][aria-pressed="true"]'))?.focus();
     case 'pwshow': { const el = document.getElementById(d.for), on = el.type === 'password'; el.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.textContent = on ? t('Hide') : t('Show'); return; }
     case 'pkbook': { const id = +d.id; if (!S.cart.includes(id)) S.cart = [...S.cart, id]; saveCart(); location.hash = '#book'; return; }
@@ -1493,6 +1525,154 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('change', e => { if (e.target.id === 'rd-r' && S.adm.rdPick) { S.adm.confirm = null; S.adm.rdPick = null; draw(); } }); // changing the reward cancels a pending confirmation
 
+/* ---------- top bar: switch to the Menu button whenever the links don't fit on one line ---------- */
+// Measured, not a fixed breakpoint: Spanish/English labels, a logged-in admin's extra link and the cart badge all change the width.
+function fitTop() {
+  const top = $('header.top'), wrap = top?.querySelector('.wrap'), menu = $('#menu'), brand = $('#logo'); if (!wrap || !menu || !brand) return;
+  const was = top.classList.contains('compact');
+  top.classList.add('measuring'); top.classList.remove('compact');
+  const cs = getComputedStyle(wrap), avail = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const need = brand.scrollWidth + parseFloat(cs.columnGap || 16) + menu.scrollWidth;
+  top.classList.remove('measuring');
+  const compact = need > avail - 2; top.classList.toggle('compact', compact);
+  if (was !== compact && !compact && S.menu) { S.menu = false; menu.classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); }
+}
+if (window.ResizeObserver) new ResizeObserver(() => fitTop()).observe(document.querySelector('header.top .wrap') || document.body); else addEventListener('resize', fitTop);
+document.fonts?.ready.then(fitTop);
+
+/* ---------- welcome card (after sign-up) + guided tour ---------- */
+const WKEY = id => 'spa-welcome-' + id;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let ovl = null, ovlBack = null, TS = null;
+
+function ovlOpen(html, cls) {
+  ovlClose(true); ovlBack = document.activeElement;
+  ovl = document.createElement('div'); ovl.className = 'ovl ' + cls; ovl.innerHTML = html; document.body.append(ovl);
+  [...document.body.children].forEach(el => { if (el !== ovl && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) el.inert = true; });
+  document.documentElement.classList.add('ovl-on');
+}
+function ovlClose(quiet) {
+  if (!ovl) return; const back = ovlBack;
+  ovl.remove(); ovl = null; [...document.body.children].forEach(el => { el.inert = false; }); document.documentElement.classList.remove('ovl-on');
+  if (TS) { TS = null; if (S.menu) { S.menu = false; draw(); } }
+  if (!quiet) (back && document.contains(back) ? back : $('#view'))?.focus?.({ preventScroll: true });
+}
+function welcomeCheck() {
+  const u = S.user; if (!u || u.role !== 'client' || ovl || S.route === 'book' || store.get(WKEY(u.id)) !== 'pending') return;
+  setTimeout(() => { if (!ovl && S.route !== 'book' && store.get(WKEY(u.id)) === 'pending') welcomeShow(); }, 350);
+}
+async function welcomeShow() {
+  const u = S.user; if (!u) return; if (!S.pts || !window.qrcode) { try { await loadMy(); } catch (e) {} }
+  const P = S.pts; if (!P || !P.card) return; store.set(WKEY(u.id), 'done');
+  const k = P.class.key, nx = P.next, first = esc(u.name.split(' ')[0]);
+  ovlOpen(`<div class="wel" role="dialog" aria-modal="true" aria-labelledby="wel-h" aria-describedby="wel-p">
+    <span class="wel-spark s1" aria-hidden="true"></span><span class="wel-spark s2" aria-hidden="true"></span><span class="wel-spark s3" aria-hidden="true"></span><span class="wel-spark s4" aria-hidden="true"></span>
+    <p class="wel-kick">${t('Welcome, {n}', { n: first })}</p><h2 id="wel-h">${t('You’re in Club Depilaser')}</h2>
+    <div class="wel-card ${esc(k)}">${memberCard(P, u.name)}<span class="wel-shine" aria-hidden="true"></span></div>
+    <p class="wel-txt" id="wel-p">${t('Your class is {c}. You earn {n} point for every {m} you pay.', { c: `<b>${esc(clsName(k))}</b>`, n: P.per10, m: money(10) })}${nx ? ' ' + t('Spend {m} in 12 months to reach {c}.', { m: money(nx.min), c: esc(clsName(nx.key)) }) : ''}</p>
+    <div class="wel-acts"><button class="pri" data-act="tour-go">${t('Show me around')}</button><button data-act="ovl-x">${t('Not now')}</button></div>
+    <p class="note wel-note">${t('You can take the tour again any time from My account.')}</p></div>`, 'wel-ovl');
+  ovl.querySelector('[data-act=tour-go]').focus({ preventScroll: true });
+}
+
+const TOUR = () => [
+  { sel: '#menu a.cta', nav: 1, h: t('Book here'), p: t('Choose your treatments, then the day and time that suit you. You can book several areas in one visit.') },
+  { sel: '#menu a[href="#treatments"]', nav: 1, h: t('Treatments & offers'), p: t('Prices, packages and this month’s offers. Add what you like and book it all together.') },
+  { sel: '#menu a[href="#club"]', nav: 1, h: 'Club Depilaser', p: t('How classes work and the full rewards table, including the rewards that unlock at higher classes.') },
+  { sel: '#menu a[href="#account"]', nav: 1, h: t('My account'), p: t('Your visits, packages, points and member card are all in one place.') },
+  { route: 'account', sel: '#view .mcard', h: t('Your member card'), p: t('Show it at the front desk and they’ll see your points straight away. Save it as a picture to keep it on your phone.') },
+  { route: 'account', sel: '#view .ptscard', h: t('Points and class'), p: t('Your balance, your class and how much more you need to go up a class.') },
+  { route: 'account', sel: '#view details.rwlist', h: t('Your rewards'), p: t('Open this list to see which rewards you can ask for now, and how many points the others need.') },
+  { route: 'account', sel: '#view .upcoming', h: t('Your visits'), p: t('Your next appointments appear here. You can cancel from here if your plans change.') },
+  { sel: '#menu [data-act=theme], #menu [data-act=lang]', nav: 1, h: t('Light or dark, Spanish or English'), p: t('Change how the page looks and its language from these two buttons.') },
+  { h: t('You’re all set!'), p: t('Book your first visit whenever you like. Every visit earns points.'), end: 1 },
+];
+function tourStart() {
+  if (!S.user) return; ovlClose(true);
+  TS = { steps: TOUR(), i: 0, seq: 0, dir: 1 };
+  ovlOpen(`<div class="tour-hole" aria-hidden="true"></div>
+    <div class="tour-tip" role="dialog" aria-modal="true" aria-labelledby="tour-h" aria-describedby="tour-p">
+      <button class="tour-x" data-act="ovl-x" aria-label="${t('Close the tour')}">×</button>
+      <p class="tour-n" aria-live="polite"></p><h2 id="tour-h"></h2><p id="tour-p"></p>
+      <div class="tour-foot"><span class="tour-dots" aria-hidden="true"></span><span class="tour-btns"><button class="sm" data-act="tour-back">${t('Back')}</button><button class="sm pri" data-act="tour-next"></button></span></div>
+    </div>`, 'tour-ovl');
+  tourGo(0, 1);
+}
+async function waitFor(sel, ms = 2500) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { const el = document.querySelector(sel), r = el?.getBoundingClientRect(); if (r && r.width && r.height) return el; await sleep(60); }
+  return null;
+}
+const headH = () => $('header.top')?.getBoundingClientRect().bottom || 0;
+async function tourGo(i, dir) {
+  if (!TS) return; const N = TS.steps.length; if (i < 0 || i >= N) return; TS.i = i; TS.dir = dir; const my = ++TS.seq, s = TS.steps[i];
+  ovl.classList.add('moving');
+  if (s.route && S.route !== s.route) location.hash = '#' + s.route;
+  const compact = $('header.top').classList.contains('compact');
+  if (s.nav && compact && !S.menu) { S.menu = true; draw(); } else if ((!s.nav || !compact) && S.menu) { S.menu = false; draw(); }
+  let el = s.sel ? await waitFor(s.sel, s.route ? 2500 : 800) : null; if (!TS || my !== TS.seq) return;
+  if (s.sel && !el) { const j = i + dir, ok = j >= 0 && j < N; return tourGo(ok ? j : i - dir, ok ? dir : -dir); } // not on this page (e.g. no visits yet): skip it
+  const tip = ovl.querySelector('.tour-tip');
+  tip.querySelector('.tour-n').textContent = t('Step {i} of {n}', { i: i + 1, n: N });
+  tip.querySelector('#tour-h').textContent = s.h; tip.querySelector('#tour-p').textContent = s.p;
+  tip.querySelector('.tour-dots').innerHTML = TS.steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
+  const back = tip.querySelector('[data-act=tour-back]'), next = tip.querySelector('[data-act=tour-next]');
+  back.hidden = i === 0; next.textContent = s.end ? t('Book now') : t('Next');
+  let fin = tip.querySelector('.tour-fin'); if (s.end && !fin) { fin = document.createElement('button'); fin.className = 'sm tour-fin'; fin.dataset.act = 'ovl-x'; fin.textContent = t('Finish'); next.before(fin); } else if (!s.end && fin) fin.remove();
+  if (el && s.nav) el.scrollIntoView({ block: 'nearest' }); // the dropdown menu scrolls on short screens
+  if (el && !s.nav) { // scroll the page so the item and the tip both fit
+    tip.style.maxHeight = ''; tip.style.width = Math.min(380, document.documentElement.clientWidth - 24) + 'px';
+    const r = el.getBoundingClientRect(), th = tip.offsetHeight, vh = innerHeight, H = headH(), M = 12; let y;
+    if (H + M + r.height + M + th + M <= vh) y = r.top - H - Math.max(M, (vh - H - r.height - th - M) / 3); // item under the bar, tip below it
+    else if (r.height + th + M * 3 <= vh) y = r.bottom - (vh - M); // tip above it (over the dimmed bar)
+    else y = r.top - H - M; // taller than the screen: show its top
+    scrollTo({ top: Math.max(0, scrollY + y), behavior: calm() ? 'auto' : 'smooth' }); await sleep(calm() ? 30 : 420); if (!TS || my !== TS.seq) return;
+  }
+  tourPaint(); ovl.classList.remove('moving'); next.focus({ preventScroll: true });
+}
+function tourPaint() {
+  if (!TS || !ovl) return; const s = TS.steps[TS.i], hole = ovl.querySelector('.tour-hole'), tip = ovl.querySelector('.tour-tip');
+  const el = s.sel && document.querySelector(s.sel), vw = document.documentElement.clientWidth, vh = innerHeight, M = 12;
+  let r = null;
+  if (el) { const bs = [...document.querySelectorAll(s.sel)].map(x => x.getBoundingClientRect()).filter(x => x.width), b = { top: Math.min(...bs.map(x => x.top)), bottom: Math.max(...bs.map(x => x.bottom)), left: Math.min(...bs.map(x => x.left)), right: Math.max(...bs.map(x => x.right)) }; b.width = b.right - b.left; b.height = b.bottom - b.top; const pad = s.nav ? 4 : 8; const t0 = Math.max(b.top - pad, 2), b0 = Math.min(b.bottom + pad, vh - 2); r = { top: t0, left: b.left - pad, width: b.width + pad * 2, height: Math.max(0, b0 - t0) }; r.bottom = r.top + r.height; r.right = r.left + r.width; // only the part on screen
+    const br = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; Object.assign(hole.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: Math.min(br + pad, r.height / 2) + 'px' }); hole.classList.remove('off'); }
+  else { Object.assign(hole.style, { top: vh / 2 + 'px', left: vw / 2 + 'px', width: '0px', height: '0px' }); hole.classList.add('off'); }
+  tip.style.maxHeight = ''; tip.style.width = Math.min(380, vw - M * 2) + 'px';
+  let th = tip.offsetHeight, tw = tip.offsetWidth, top, left;
+  if (!r) { top = (vh - th) / 2; left = (vw - tw) / 2; }
+  else {
+    const vt = Math.max(r.top, 0), vb = Math.min(r.bottom, vh), below = vh - vb - M, above = vt - M, right = vw - r.right - M, leftRoom = r.left - M;
+    const side = room => { const w = Math.min(380, room - M); if (w < 240) return false; tip.style.width = w + 'px'; th = tip.offsetHeight; tw = w; return th <= vh - M * 2; };
+    if (below >= th + 4) { top = vb + M; left = r.left + r.width / 2 - tw / 2; }
+    else if (above >= th + 4) { top = vt - M - th; left = r.left + r.width / 2 - tw / 2; }
+    else if (right >= leftRoom && side(right)) { left = r.right + M; top = (vt + vb) / 2 - th / 2; }
+    else if (side(leftRoom)) { left = r.left - M - tw; top = (vt + vb) / 2 - th / 2; }
+    else { tip.style.width = Math.min(380, vw - M * 2) + 'px'; tw = tip.offsetWidth; left = r.left + r.width / 2 - tw / 2;
+      if (below >= above) { tip.style.maxHeight = Math.max(150, below) + 'px'; top = vh - M - tip.offsetHeight; } else { tip.style.maxHeight = Math.max(150, above) + 'px'; top = M; } }
+    top = Math.min(Math.max(M, top), vh - tip.offsetHeight - M); left = Math.min(Math.max(M, left), vw - tw - M);
+  }
+  Object.assign(tip.style, { top: Math.max(M, top) + 'px', left: left + 'px' });
+}
+let tourRaf = 0, tourResize = 0;
+addEventListener('scroll', () => { if (TS && !tourRaf) tourRaf = requestAnimationFrame(() => { tourRaf = 0; tourPaint(); }); }, { passive: true });
+addEventListener('resize', () => { if (!TS) return; tourPaint(); clearTimeout(tourResize); tourResize = setTimeout(() => TS && tourGo(TS.i, TS.dir), 200); });
+document.addEventListener('keydown', e => {
+  if (!ovl) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return ovlClose(); }
+  if (TS && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); return e.key === 'ArrowRight' ? (TS.steps[TS.i].end ? null : tourGo(TS.i + 1, 1)) : tourGo(TS.i - 1, -1); }
+  if (e.key === 'Tab') { const f = [...ovl.querySelectorAll('button:not([hidden]),a[href]')].filter(x => x.offsetParent !== null); if (!f.length) return; const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === a || !ovl.contains(document.activeElement))) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && (document.activeElement === z || !ovl.contains(document.activeElement))) { e.preventDefault(); a.focus(); } }
+}, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || !ovl?.contains(b)) return; e.stopImmediatePropagation();
+  const a = b.dataset.act;
+  if (a === 'ovl-x') ovlClose();
+  else if (a === 'tour-go') tourStart();
+  else if (a === 'tour-back') tourGo(TS.i - 1, -1);
+  else if (a === 'tour-next') { if (TS.steps[TS.i].end) { ovlClose(true); location.hash = '#treatments'; } else tourGo(TS.i + 1, 1); }
+}, true);
+
 /* ---------- forms ---------- */
 document.addEventListener('submit', e => {
   e.preventDefault(); S.msg = null; const f = e.target, A = S.adm;
@@ -1502,7 +1682,7 @@ document.addEventListener('submit', e => {
     case 'reg': {
       const miss = [['r-n', t('Enter your full name.')], ['r-p', t('Enter your mobile number.')], ['r-w', t('Choose a password of 8 or more characters.')]].find(([id]) => id === 'r-w' ? raw(id).length < 8 : !val(id));
       if (miss) { say(miss[1], 1); return document.getElementById(miss[0])?.focus(); }
-      return run(async () => { S.user = (await api('register', 'POST', { name: val('r-n'), email: val('r-e'), phone: val('r-p'), password: raw('r-w'), wa: checked('r-wa'), website: val('r-web'), ft: Date.now() - (S.regShown || Date.now()) })).user; S.regShown = 0; S.bk.tab = 'login'; clear(['r-w']); await after(); }, t('Welcome! Your account is ready.')); }
+      return run(async () => { S.user = (await api('register', 'POST', { name: val('r-n'), email: val('r-e'), phone: val('r-p'), password: raw('r-w'), wa: checked('r-wa'), website: val('r-web'), ft: Date.now() - (S.regShown || Date.now()) })).user; S.regShown = 0; S.bk.tab = 'login'; clear(['r-w']); if (S.user?.role === 'client') store.set(WKEY(S.user.id), 'pending'); await after(); }, t('Welcome! Your account is ready.')); }
     case 'forgot': return run(async () => { const phone = val('f-p'); const r = await api('password/forgot', 'POST', { phone }); S.fp = { phone, sent: true, preview: r.waPreview || [] }; }, null).then(() => $('#f-c')?.focus());
     case 'reset': return run(async () => { S.user = (await api('password/reset', 'POST', { phone: S.fp.phone, code: val('f-c'), password: raw('f-w') })).user; S.fp = null; S.bk.tab = 'login'; await after(); }, t('Password changed. You’re signed in.'));
     case 'cpw': return run(async () => { await api('my/password', 'POST', { current: raw('c-o'), next: raw('c-n') }); S.user.must_change = false; clear(['c-o', 'c-n']); await loadMy(); if (isStaff()) location.hash = '#admin'; }, t('Password changed.'));
