@@ -354,8 +354,10 @@ fieldset.cabs{border:1px solid var(--line);border-radius:12px;padding:8px 14px 1
 
 /* Club Depilaser card */
 .mcard-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:14px}
-.mcard{border-radius:22px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 36px -20px rgba(20,25,30,.6)}
+.mcard{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 36px -20px rgba(20,25,30,.6)}
 .mc-top,.mc-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}.mc-bottom{align-items:flex-end}
+.mc-brandrow{display:flex;align-items:center;gap:9px}.mc-mark{width:34px;height:34px;flex:none}
+.mc-wm{position:absolute;z-index:-1;width:300px;height:300px;left:-80px;bottom:-96px;opacity:.12;pointer-events:none}
 .mc-brand{font-family:Cinzel,Georgia,serif;font-size:13px;letter-spacing:.12em}
 .mc-cls{font-size:12px;font-weight:600;letter-spacing:.1em;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}
 .mcard.pearl .mc-cls{background:rgba(61,54,45,.08);border-color:rgba(61,54,45,.25)}
