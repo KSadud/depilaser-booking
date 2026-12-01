@@ -250,14 +250,14 @@ for (const [c, d] of [['min_class', "TEXT DEFAULT 'pearl'"], ['per_year', 'INTEG
 db.prepare("UPDATE rewards SET active=0 WHERE name LIKE 'Horario de sábado%'").run(); // Saturday priority was dropped from the program
 if (db.prepare('SELECT 1 FROM rewards').get() && !db.prepare("SELECT 1 FROM rewards WHERE min_class='pearl'").get()) { // before Perla, 'gold' meant everyone
   db.prepare("UPDATE rewards SET min_class='pearl' WHERE min_class='gold' OR min_class IS NULL").run();
-  db.prepare("UPDATE rewards SET min_class='gold' WHERE name LIKE 'Control de piel con la especialista%' OR name LIKE 'Kit de cuidado: gel%'").run();
+  db.prepare("UPDATE rewards SET min_class='gold' WHERE name LIKE 'Control de piel con%especialista%' OR name LIKE 'Kit de cuidado: gel%'").run();
 }
 if (!db.prepare('SELECT 1 FROM rewards').get()) {
   const ins = db.prepare('INSERT INTO rewards (name, name_en, description, description_en, points, min_class, per_year, sort) VALUES (?,?,?,?,?,?,?,?)');
   [
     ['Sesión extra de zona pequeña', 'Extra small-area session', 'En un horario libre: axilas, bozo, mentón y similares.', 'In a free slot: underarms, upper lip, chin and similar.', 110, 'pearl', 0],
-    ['Sesión de zona pequeña para una amiga', 'Small-area session for a friend', 'Regala una sesión a alguien que aún no es clienta.', 'Give a session to someone who isn’t a client yet.', 110, 'pearl', 0],
-    ['Control de piel con la especialista (15 min)', 'Skin check with the specialist (15 min)', '', '', 150, 'gold', 0],
+    ['Sesión de zona pequeña para regalar', 'Small-area session for a friend', 'Regala una sesión a alguien que todavía no viene a Depilaser.', 'Give a session to someone who isn’t a client yet.', 110, 'pearl', 0],
+    ['Control de piel con especialista (15 min)', 'Skin check with the specialist (15 min)', '', '', 150, 'gold', 0],
     ['Sesión extra de zona mediana', 'Extra medium-area session', 'En un horario libre: rostro, brazos, bikini y similares.', 'In a free slot: face, arms, bikini and similar.', 220, 'platinum', 0],
     ['Bolso o botella Depilaser', 'Depilaser tote bag or water bottle', '', '', 250, 'pearl', 0],
     ['Kit de cuidado: gel calmante y FPS 50', 'After-care kit: soothing gel and SPF 50', '', '', 400, 'gold', 0],
@@ -265,12 +265,12 @@ if (!db.prepare('SELECT 1 FROM rewards').get()) {
     ['20% de descuento en un paquete para un familiar', '20% off a package for a family member', '', '', 350, 'diamond', 0],
     ['Sesión extra de zona grande', 'Extra large-area session', 'En un horario libre: piernas completas, espalda y similares.', 'In a free slot: full legs, back and similar.', 440, 'diamond', 0],
     ['Kit de cuidado premium', 'Premium after-care kit', 'Gel calmante, FPS 50 y crema hidratante en tamaño grande.', 'Soothing gel, SPF 50 and a large moisturiser.', 650, 'diamond', 0],
-    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Para socias con membresía.', 'For members.', 250, 'pearl', 0],
-    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Para socias con membresía.', 'For members.', 500, 'pearl', 0],
-    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Para socias con membresía.', 'For members.', 600, 'pearl', 0],
+    ['Pausar el plan un mes, manteniendo el precio', 'Pause the plan for a month, keeping its price', 'Solo con membresía.', 'For members.', 250, 'pearl', 0],
+    ['Subir al plan siguiente por un mes', 'Move up to the next plan for a month', 'Solo con membresía.', 'For members.', 500, 'pearl', 0],
+    ['Precio congelado por 12 meses', 'Price locked for 12 months', 'Solo con membresía.', 'For members.', 600, 'pearl', 0],
   ].forEach((r, i) => ins.run(...r, i));
   // These three only make sense with memberships, which aren't launched yet: they start switched off.
-  db.prepare("UPDATE rewards SET active=0 WHERE description='Para socias con membresía.'").run();
+  db.prepare("UPDATE rewards SET active=0 WHERE description IN ('Solo con membresía.', 'Para socias con membresía.')").run();
 }
 const rwSettings = () => {
   const r = settings().rewards || DEFAULTS.rewards; let classes = [...r.classes];
@@ -353,7 +353,7 @@ if (!db.prepare('SELECT 1 FROM slides').get()) {
   const ins = db.prepare('INSERT INTO slides (image, alt, alt_en, title, title_en, text, text_en, button, button_en, link, focus, sort, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
   [
     ['img/slides/ofertas.svg', 'Fondo dorado con destellos', 'Gold background with sparkles', 'Black Friday en Depilaser', 'Black Friday at Depilaser', 'Paquetes de depilación láser a precio especial, por tiempo limitado.', 'Laser hair removal packages at a special price, for a limited time.', 'Ver ofertas', 'See offers', '#treatments', 'right'],
-    ['img/slides/club.svg', 'Tarjeta de socia dorada', 'Gold member card', 'Únete a Club Depilaser', 'Join Club Depilaser', 'Gana puntos en cada visita y cámbialos por sesiones extra y más.', 'Earn points on every visit and swap them for extra sessions and more.', 'Únete gratis', 'Join free', '#club', 'right'],
+    ['img/slides/club.svg', 'Tarjeta de miembro dorada', 'Gold member card', 'Únete a Club Depilaser', 'Join Club Depilaser', 'Gana puntos en cada visita y cámbialos por sesiones extra y más.', 'Earn points on every visit and swap them for extra sessions and more.', 'Únete gratis', 'Join free', '#club', 'right'],
     ['img/slides/reserva.svg', 'Calendario con un horario marcado', 'Calendar with a time marked', 'Reserva en línea en un minuto', 'Book online in a minute', 'Elige tus zonas y un horario libre. Te confirmamos al instante.', 'Choose your areas and a free time. Confirmed instantly.', 'Reservar', 'Book now', '#book', 'right'],
   ].forEach((r, i) => ins.run(...r, i, Date.now()));
 }
@@ -882,5 +882,9 @@ app.post('/api/whatsapp/webhook', (req, res) => {
 
 app.use(express.static(path.join(__dirname, 'public')));
 setInterval(() => db.prepare('DELETE FROM sessions WHERE expires_at<?').run(Date.now()), 36e5).unref();
-if (require.main === module) app.listen(PORT, () => console.log(`Booking site on http://localhost:${PORT}`));
+if (require.main === module) // Gender-neutral wording (Dec 2026): rename seeded text that hasn't been edited in Admin.
+for (const [a, b] of [['Sesión de zona pequeña para una amiga', 'Sesión de zona pequeña para regalar'], ['Regala una sesión a alguien que aún no es clienta.', 'Regala una sesión a alguien que todavía no viene a Depilaser.'], ['Control de piel con la especialista (15 min)', 'Control de piel con especialista (15 min)'], ['Para socias con membresía.', 'Solo con membresía.'], ['Tarjeta de socia dorada', 'Tarjeta de miembro dorada']])
+  for (const [tb, cols] of [['rewards', ['name', 'description']], ['slides', ['alt']]]) for (const c of cols) db.prepare(`UPDATE ${tb} SET ${c}=? WHERE ${c}=?`).run(b, a);
+
+app.listen(PORT, () => console.log(`Booking site on http://localhost:${PORT}`));
 module.exports = app;
