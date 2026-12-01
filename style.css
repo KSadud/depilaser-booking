@@ -15,8 +15,8 @@
 :root{--ld1:#2b2b2b;--ld2:#f4ecd9;--ld3:#7a5c1c;--ld4:var(--plum)}
 /* Dark colours as plain values (no automatic colour switching), so the site's own toggle wins even where the host forces a colour scheme.
    Order: device setting, then the host's data-theme, then the visitor's own choice (data-mode). */
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]){color-scheme:dark;--bg:#262626;--ink:#f2efe9;--mute:#b3aea4;--plum:#4d4a46;--plum2:#c9a24b;--blush:#313130;--coral:#c9a24b;--gold-d:#c9a24b;--on-gold:#16130d;--line:#43413e;--card:#2f2f2f;--ok:#62d39e;--bad:#ff9d8c;--okbg:#24382d;--badbg:#43302c;--ld1:#1e1e1e;--ld2:#45392a;--ld3:#e2c98d;--ld4:var(--gold)}}
-:root[data-theme=dark]:not([data-mode=light]),:root[data-mode=dark]{color-scheme:dark;--bg:#262626;--ink:#f2efe9;--mute:#b3aea4;--plum:#4d4a46;--plum2:#c9a24b;--blush:#313130;--coral:#c9a24b;--gold-d:#c9a24b;--on-gold:#16130d;--line:#43413e;--card:#2f2f2f;--ok:#62d39e;--bad:#ff9d8c;--okbg:#24382d;--badbg:#43302c;--ld1:#1e1e1e;--ld2:#45392a;--ld3:#e2c98d;--ld4:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]){color-scheme:dark;--bg:#323232;--ink:#f2efe9;--mute:#bdb8ae;--plum:#5a5752;--plum2:#c9a24b;--blush:#484745;--coral:#c9a24b;--gold-d:#c9a24b;--on-gold:#16130d;--line:#504e4b;--card:#3c3c3c;--ok:#62d39e;--bad:#ff9d8c;--okbg:#24382d;--badbg:#43302c;--ld1:#2a2a2a;--ld2:#45392a;--ld3:#e2c98d;--ld4:var(--gold)}}
+:root[data-theme=dark]:not([data-mode=light]),:root[data-mode=dark]{color-scheme:dark;--bg:#323232;--ink:#f2efe9;--mute:#bdb8ae;--plum:#5a5752;--plum2:#c9a24b;--blush:#484745;--coral:#c9a24b;--gold-d:#c9a24b;--on-gold:#16130d;--line:#504e4b;--card:#3c3c3c;--ok:#62d39e;--bad:#ff9d8c;--okbg:#24382d;--badbg:#43302c;--ld1:#2a2a2a;--ld2:#45392a;--ld3:#e2c98d;--ld4:var(--gold)}
 :root[data-theme=light]:not([data-mode=dark]),:root[data-mode=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
@@ -274,9 +274,9 @@ fieldset.cabs{border:1px solid var(--line);border-radius:12px;padding:8px 14px 1
 .chip.cls.platinum{background:#e9ecef;color:#3d4750}
 .chip.cls.diamond{background:#e3eef8;color:#1d4f7a}
 :root[data-mode=dark] .chip.cls.gold,:root[data-theme=dark]:not([data-mode=light]) .chip.cls.gold{background:#45392a;color:#e2c98d}
-:root[data-mode=dark] .chip.cls.platinum,:root[data-theme=dark]:not([data-mode=light]) .chip.cls.platinum{background:#3a3f44;color:#d6dbe0}
+:root[data-mode=dark] .chip.cls.platinum,:root[data-theme=dark]:not([data-mode=light]) .chip.cls.platinum{background:#474d53;color:#d6dbe0}
 :root[data-mode=dark] .chip.cls.diamond,:root[data-theme=dark]:not([data-mode=light]) .chip.cls.diamond{background:#243848;color:#a9d0f0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]) .chip.cls.gold{background:#45392a;color:#e2c98d}:root:not([data-theme=light]):not([data-mode=light]) .chip.cls.platinum{background:#3a3f44;color:#d6dbe0}:root:not([data-theme=light]):not([data-mode=light]) .chip.cls.diamond{background:#243848;color:#a9d0f0}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]) .chip.cls.gold{background:#45392a;color:#e2c98d}:root:not([data-theme=light]):not([data-mode=light]) .chip.cls.platinum{background:#474d53;color:#d6dbe0}:root:not([data-theme=light]):not([data-mode=light]) .chip.cls.diamond{background:#243848;color:#a9d0f0}}
 .rwlist{margin-top:10px}.rwlist summary{cursor:pointer;min-height:32px;font-weight:500}
 .rws,.ptslog{list-style:none;margin:6px 0 0;padding:0}
 .rws li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.rws li:first-child{border-top:0}
@@ -350,8 +350,8 @@ fieldset.cabs{border:1px solid var(--line);border-radius:12px;padding:8px 14px 1
 .rws li.locked>div:first-child b{color:var(--mute)}
 .ptscls .kept{background:var(--blush);border-radius:10px;padding:6px 10px}
 .chip.cls.pearl{background:#f3efe8;color:#6b6257;box-shadow:inset 0 0 0 1px #e2dacd}
-:root[data-mode=dark] .chip.cls.pearl,:root[data-theme=dark]:not([data-mode=light]) .chip.cls.pearl{background:#3d3a36;color:#e8e2d8;box-shadow:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]) .chip.cls.pearl{background:#3d3a36;color:#e8e2d8;box-shadow:none}}
+:root[data-mode=dark] .chip.cls.pearl,:root[data-theme=dark]:not([data-mode=light]) .chip.cls.pearl{background:#4b4741;color:#e8e2d8;box-shadow:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-mode=light]) .chip.cls.pearl{background:#4b4741;color:#e8e2d8;box-shadow:none}}
 
 /* Club Depilaser card */
 .mcard-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:14px}
