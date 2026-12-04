@@ -585,16 +585,22 @@ const ES = {
   "Book here": "Reserva aquí",
   "Choose your treatments, then the day and time that suit you. You can book several areas in one visit.": "Elige tus tratamientos y luego el día y la hora que te convengan. Puedes reservar varias zonas en una sola visita.",
   "Prices, packages and this month’s offers. Add what you like and book it all together.": "Precios, paquetes y las ofertas del mes. Agrega lo que te guste y resérvalo todo junto.",
-  "How classes work and the full rewards table, including the rewards that unlock at higher classes.": "Cómo funcionan las clases y la tabla completa de recompensas, incluidas las que se desbloquean en clases más altas.",
-  "Your visits, packages, points and member card are all in one place.": "Tus citas, paquetes, puntos y tu tarjeta de miembro, todo en un solo lugar.",
+  "See how to earn points and which rewards you can get.": "Mira cómo ganar puntos y qué recompensas puedes obtener.",
+  "Here you’ll find your appointments, your points and your card.": "Aquí ves tus citas, tus puntos y tu tarjeta.",
   "Your member card": "Tu tarjeta de miembro",
   "Show it at the front desk and they’ll see your points straight away. Save it as a picture to keep it on your phone.": "Muéstrala en recepción y verán tus puntos al instante. Guárdala como imagen para tenerla en tu celular.",
   "Points and class": "Puntos y clase",
-  "Your balance, your class and how much more you need to go up a class.": "Tu saldo, tu clase y cuánto te falta para subir de clase.",
+  "Your points and your class.": "Tus puntos y tu clase.",
   "Your rewards": "Tus recompensas",
   "Open this list to see which rewards you can ask for now, and how many points the others need.": "Abre esta lista para ver qué recompensas puedes pedir ya y cuántos puntos necesitan las demás.",
   "Your visits": "Tus citas",
-  "Your next appointments appear here. You can cancel from here if your plans change.": "Aquí aparecen tus próximas citas. Puedes cancelarlas desde aquí si cambian tus planes.",
+  "Your next appointments appear here. You can cancel up to {h} hours before; after that it’s no longer possible, because we prepare your treatment in advance.": "Aquí aparecen tus próximas citas. Puedes cancelarlas hasta {h} horas antes; después ya no es posible, porque preparamos tu tratamiento con anticipación.",
+  "Appointments can only be cancelled up to {h} hours before, because we prepare everything for your treatment in advance.": "Las citas solo se pueden cancelar hasta {h} horas antes, porque preparamos todo para tu tratamiento con anticipación.",
+  "This visit is less than {h} hours away. Once booked, it can’t be cancelled.": "Esta cita es dentro de menos de {h} horas. Una vez reservada, no se podrá cancelar.",
+  "Payment is taken at the clinic.": "El pago se realiza en el local.",
+  "Please arrive 5 minutes early.": "Por favor llega 5 minutos antes.",
+  "This appointment can no longer be cancelled: there are less than {h} hours left before it.": "Esta cita ya no se puede cancelar: faltan menos de {h} horas.",
+  "Questions? Write to us on WhatsApp": "¿Dudas? Escríbenos por WhatsApp",
   "Light or dark, Spanish or English": "Modo claro u oscuro, español o inglés",
   "Change how the page looks and its language from these two buttons.": "Cambia el aspecto de la página y el idioma con estos dos botones.",
   "You’re all set!": "¡Todo listo!",
@@ -639,7 +645,7 @@ const SERVER_PATTERNS = [
   [/^The client already used this reward (once|\d+ times) in the last 12 months\.$/, a => `El cliente ya usó esta recompensa ${a === 'once' ? 'una vez' : a.replace(' times', ' veces')} en los últimos 12 meses.`],
   [/^Not enough points: this reward needs (\d+) and the client has (-?\d+)\.$/, (a, b) => `No alcanzan los puntos: esta recompensa necesita ${a} y el cliente tiene ${b}.`],
   [/^“(.+)” doesn’t look like a phone number\.$/, x => `“${x}” no parece un número de teléfono.`],
-  [/^Online cancellation closes (\d+) hours before your visit\. Please call us\.$/, h => `La cancelación en línea cierra ${h} horas antes de tu visita. Por favor llámanos.`],
+  [/^Appointments can only be cancelled at least (\d+) hours before\.$/, h => `Las citas solo se pueden cancelar con al menos ${h} horas de anticipación.`],
   [/^\w+ must be between (\d+) and (\d+)\.$/, (a, b) => `El valor debe estar entre ${a} y ${b}.`],
 ];
 let THEME = (() => { try { return localStorage.getItem('spa-theme'); } catch { return null; } })(); // 'light' | 'dark' | null = follow device
@@ -676,6 +682,9 @@ const dayName = i => cap1(new Date(2024, 0, 7 + i).toLocaleDateString(LOC(), { w
 const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
 const ceil15 = n => Math.ceil(n / 15) * 15;
 const until = (day, start) => (dateOf(day) - new Date()) / 6e4 + start;
+// The clinic's WhatsApp, for questions about a visit that can no longer be cancelled online.
+const waClinic = () => { const n = String(cfg().phone || '').replace(/\D/g, ''); return n.length >= 8 ? 'https://wa.me/' + n : null; };
+const cancelRule = h => `<p class="policy">${t('Appointments can only be cancelled up to {h} hours before, because we prepare everything for your treatment in advance.', { h })}</p>`;
 const when = x => x ? new Date(x).toLocaleString(LOC(), { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
 const stName = s => t({ booked: 'Booked', done: 'Done', 'no-show': 'No-show', cancelled: 'Cancelled' }[s] || s);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -1017,10 +1026,11 @@ function vBook() {
   <section class="panel"><h2>${t('Pick a day')}</h2><div class="strip">${days}</div>
     <h2 style="margin-top:20px">${t('Pick a time')}</h2>${!S.bk.day ? `<p class="note">${t('No free times in the next three weeks for this combination. Try fewer treatments or call us.')}</p>` : groups.length ? groups.map(([l, list], gi) => `<h3 id="sg${gi}">${l}</h3><div class="slots" role="group" aria-labelledby="sg${gi}">${list.map(n => `<button class="slot" data-act="bslot" data-n="${n}" aria-pressed="${n === S.bk.start}">${tl(n)}</button>`).join('')}</div>`).join('') : `<p class="note">${t('No times left on this day.')}</p>`}</section></div>
   <aside class="panel"><h2>${t('Confirm')}</h2>${sel ? `<div class="summary"><b>${dlong(S.bk.day)}</b><br>${t('Arrive by {t}', { t: tl(S.bk.start) })}<ul class="visit" style="margin-top:8px">${sched}</ul></div>` : `<p class="note">${t('Pick a day and time to continue.')}</p>`}
+    ${sel && until(S.bk.day, S.bk.start) < c.cancelHours * 60 ? `<p class="policy warn" role="note">${t('This visit is less than {h} hours away. Once booked, it can’t be cancelled.', { h: +c.cancelHours })}</p>` : cancelRule(+c.cancelHours)}
     <label for="bk-notes">${t('Anything we should know? (optional)')}</label><textarea id="bk-notes" placeholder="${t('Skin sensitivities, first visit, preferences…')}"></textarea>
     ${S.user ? `<p class="note" style="margin-top:12px">${t('Booking as')} <b>${esc(S.user.name)}</b> (${esc(S.user.phone || S.user.email || '')})</p>${c.wa && c.wa !== 'off' && S.user.role === 'client' ? `<label class="check wa-opt"><input type="checkbox" id="bk-wa"${S.user.wa_optin !== false ? ' checked' : ''}> <span>${WA_ICON}${S.user.phone ? t('Send me the confirmation on WhatsApp ({p})', { p: esc(S.user.phone) }) : t('Send me the confirmation on WhatsApp (add your phone in My account)')}</span></label>` : ''}<button class="pri" style="width:100%" data-act="confirm"${sel ? '' : ' disabled'}>${price || !ts.every(x => pkgFor(x)?.included) ? t('Confirm booking · {p}', { p: esc(money(price)) }) : t('Confirm booking · included in your package')}</button>`
       : `<h3>${t('Sign in to confirm')}</h3>${authForms('book')}`}
-    <p class="note" style="margin-top:14px">${t('Free cancellation online up to {h} hours before your visit. Payment is taken at the clinic.', { h: +c.cancelHours })}</p></aside></div></div>`;
+    <p class="note" style="margin-top:14px">${t('Payment is taken at the clinic.')}</p></aside></div></div>`;
 }
 function vBooked() {
   const b = S.last; if (!b) return vAccount();
@@ -1028,7 +1038,7 @@ function vBooked() {
   <div class="summary"><b>${dlong(b.day)}</b> · ${t('Arrive by {t}', { t: tl(b.start) })}<ul class="visit" style="margin-top:8px">${b.items.map(i => `<li><span>${esc(iName(i))}${i.session_no ? `<br><span class="note">${sessLabel(i.session_no, i.pkg_total)}</span>` : ''}</span><span class="note">${tl(i.start)}</span></li>`).join('')}</ul><div class="total"><span>${t('Total')}</span><span>${b.price || !b.items.every(i => i.session_no > 1) ? esc(money(b.price)) : t('Included in your package')}</span></div></div>
   ${S.lastWa?.sent ? `<p class="wa-note">${WA_ICON}<span>${t('We sent your confirmation by WhatsApp. Reply to that message to chat with us.')}</span></p>` : ''}
   ${S.lastWa?.preview?.length ? `<section class="wa-demo" aria-labelledby="wap"><h2 id="wap">${t('WhatsApp preview (demo)')}</h2><p class="note">${t('The demo sends nothing. These are the messages the live site sends at this moment:')}</p>${S.lastWa.preview.map(m => waBubble(m)).join('')}</section>` : ''}
-  <p class="note">${t('You can cancel online up to {h} hours before. Please arrive 5 minutes early.', { h: +cfg().cancelHours })}</p><div class="acts"><a class="btn pri" href="#account">${t('My bookings')}</a><a class="btn" href="#home">${t('Back to home')}</a></div></div></div>`;
+  ${cancelRule(+cfg().cancelHours)}<p class="note">${t('Please arrive 5 minutes early.')}</p><div class="acts"><a class="btn pri" href="#account">${t('My bookings')}</a><a class="btn" href="#home">${t('Back to home')}</a></div></div></div>`;
 }
 const pwForm = forced => `<form data-form="cpw"><label for="c-o">${forced ? t('Temporary password') : t('Current password')}</label><input id="c-o" type="password" required autocomplete="current-password"><label for="c-n">${t('New password')}</label><input id="c-n" type="password" minlength="8" required autocomplete="new-password"><button class="pri" style="margin-top:12px">${t('Change password')}</button></form>`;
 function vAccount() {
@@ -1053,7 +1063,7 @@ function vAccount() {
       return `<li class="${r.unlocked === false ? 'locked' : ''}"><div><b>${esc(rwName(r))}</b> ${tierBadge(r.min_class)}${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}${r.per_year ? `<div class="note">${perYear(r.per_year)}</div>` : ''}</div><div class="rwp"><b>${rwCost(r)}</b><span class="note">${why}</span></div></li>`; }).join('')}</ul></details>
     ${P.history.length ? `<details class="rwlist"><summary>${t('Points history')}</summary><ul class="ptslog">${P.history.map(h => `<li><span class="note nw">${esc(dl(keyOf(new Date(h.created_at)), { day: 'numeric', month: 'short' }))}</span><span>${esc(ptsWhat(h))}</span>${ptsDelta(h.delta)}</li>`).join('')}</ul></details>` : ''}</section>` : '';
   return `<div class="wrap page"><div class="acct-head"><h1>${t('Hello, {n}', { n: esc(u.name.split(' ')[0]) })}</h1><button data-act="out">${t('Sign out')}</button></div>${msgBox()}<div class="grid"><div>${ptsPanel}${pkPanel}<section class="panel upcoming"><div class="bar"><h2>${t('Upcoming visits')}</h2><a class="btn pri sm" href="#treatments">${t('Book again')}</a></div>
-    ${up.length ? `<ul class="blist">${up.map(b => { const can = until(b.day, b.start) >= c.cancelHours * 60; return `<li><div class="t">${tl(b.start)}</div><div class="c"><div><b>${dlong(b.day)}</b><div class="note">${itemsList(b)}</div></div>${can ? `<button class="sm warn" data-act="mycancel" data-id="${b.id}">${S.adm.confirm === 'b' + b.id ? t('Tap again to cancel') : t('Cancel')}</button>` : `<span class="note">${t('Within {h} h: call to change', { h: +c.cancelHours })}</span>`}</div></li>`; }).join('')}</ul>` : `<p class="note">${t('No upcoming visits.')}</p>`}</section>
+    ${up.length ? `<ul class="blist">${up.map(b => { const can = until(b.day, b.start) >= c.cancelHours * 60; return `<li><div class="t">${tl(b.start)}</div><div class="c"><div><b>${dlong(b.day)}</b><div class="note">${itemsList(b)}</div></div>${can ? `<button class="sm warn" data-act="mycancel" data-id="${b.id}">${S.adm.confirm === 'b' + b.id ? t('Tap again to cancel') : t('Cancel')}</button>` : `<span class="lockwrap"><button class="sm warn locked" data-act="mylock" data-id="${b.id}" aria-disabled="true" aria-expanded="${S.lockTip === b.id}" aria-controls="lock-${b.id}">${t('Cancel')}</button>${S.lockTip === b.id ? `<span class="bubble" id="lock-${b.id}" role="status"><span>${t('This appointment can no longer be cancelled: there are less than {h} hours left before it.', { h: +c.cancelHours })}</span>${waClinic() ? `<a class="btn sm wa-btn" href="${waClinic()}" target="_blank" rel="noopener noreferrer">${WA_ICON}${t('Questions? Write to us on WhatsApp')}</a>` : ''}</span>` : ''}</span>`}</div></li>`; }).join('')}</ul>` : `<p class="note">${t('No upcoming visits.')}</p>`}${cancelRule(+c.cancelHours)}</section>
     ${past.length ? `<section class="panel"><h2>${t('Past visits')}</h2><ul class="blist">${past.map(b => `<li class="${esc(b.status)}"><div class="t">${dl(b.day, { day: 'numeric', month: 'short' })}</div><div class="c"><div class="who">${b.items.map(i => esc(iName(i)) + (i.session_no ? ` <span class="chip sess">${i.session_no}/${i.pkg_total}</span>` : '')).join(', ')}</div><span class="chip ${esc(b.status)}">${esc(stName(b.status === 'booked' ? 'done' : b.status))}</span></div></li>`).join('')}</ul></section>` : ''}</div>
   <aside class="panel"><h2>${t('Your details')}</h2><form data-form="profile"><label for="pf-n">${t('Name')}</label><input id="pf-n" value="${esc(u.name)}" required autocomplete="name"><label for="pf-p">${t('Mobile (WhatsApp)')}</label><input id="pf-p" type="tel" value="${esc(u.phone || '')}" autocomplete="tel" aria-describedby="pf-p-h"><p class="note" id="pf-p-h">${t('You sign in with this number.')}</p><label for="pf-e">${t('Email (optional)')}</label><input id="pf-e" type="email" value="${esc(u.email || '')}" autocomplete="email"><label class="check"><input type="checkbox" id="pf-wa"${u.wa_optin !== false ? ' checked' : ''}> ${t('Send me my appointment confirmations on WhatsApp')}</label><button class="sm">${t('Save details')}</button></form>
     <details style="margin-top:16px"><summary style="cursor:pointer;min-height:32px">${t('Change password')}</summary>${pwForm(false)}</details>
@@ -1428,10 +1438,11 @@ async function route() {
 addEventListener('hashchange', route);
 $('#menuBtn').addEventListener('click', () => { S.menu = !S.menu; draw(); if (S.menu) $('#menu a')?.focus(); });
 $('#skip').addEventListener('click', e => { e.preventDefault(); const m = $('#view'); m.focus(); m.scrollIntoView(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.menu) { S.menu = false; draw(); $('#menuBtn').focus(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.lockTip) { const id = S.lockTip; S.lockTip = null; draw(); $(`[data-act="mylock"][data-id="${id}"]`)?.focus(); return; } if (e.key === 'Escape' && S.menu) { S.menu = false; draw(); $('#menuBtn').focus(); } });
 
 /* ---------- clicks ---------- */
 document.addEventListener('click', e => {
+  if (S.lockTip && !e.target.closest('.bubble, [data-act="mylock"]')) { S.lockTip = null; draw(); }
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; if (b.tagName === 'A') e.preventDefault();
   keepAct = b.matches('button') ? `[data-act="${b.dataset.act}"]` + ['id', 'k', 'n', 'c', 't', 's', 'm', 'd', 'i'].filter(k => b.dataset[k] != null).map(k => `[data-${k}="${CSS.escape(b.dataset[k])}"]`).join('') : null;
   const d = b.dataset, A = S.adm; if (b.tagName !== 'INPUT') S.msg = null;
@@ -1462,6 +1473,7 @@ document.addEventListener('click', e => {
     case 'fpagain': S.fp.sent = false; return draw();
     case 'confirm': { const day = S.bk.day, start = S.bk.start, items = [...S.cart];
       return run(async () => { const r = await api('my/bookings', 'POST', { items, day, start, notes: val('bk-notes'), wa: checked('bk-wa') }); await loadMy(); S.last = S.my.find(b => b.id === r.id); S.lastWa = { sent: !!r.wa, preview: r.waPreview || [] }; S.cart = []; saveCart(); S.bk.start = null; clear(['bk-notes']); location.hash = '#booked'; }, null).then(() => { if (S.msg?.err) loadCal().then(draw); }); }
+    case 'mylock': S.lockTip = S.lockTip === +d.id ? null : +d.id; return draw();
     case 'mycancel': if (!two('b' + d.id)) return; return run(async () => { await api(`my/bookings/${d.id}/cancel`, 'POST', {}); await loadMy(); }, t('Your visit is cancelled.'));
     case 'out': return run(async () => { await api('logout', 'POST', {}); S.user = null; S.my = []; S.bk.tab = 'login'; Object.assign(S.adm, { pts: null, psel: null, pq: '', rw: null, plog: null, editR: null, rdPick: null, data: null, clients: [], staff: [], settings: null, blocks: [], sel: null, q: '', editT: null, temp: null, stemp: null, confirm: null, day: TODAY, nb: { items: [], client: '', force: false, slots: [] } }); location.hash = '#home'; }, null);
     // admin
@@ -1579,12 +1591,12 @@ async function welcomeShow() {
 const TOUR = () => [
   { sel: '#menu a.cta', nav: 1, h: t('Book here'), p: t('Choose your treatments, then the day and time that suit you. You can book several areas in one visit.') },
   { sel: '#menu a[href="#treatments"]', nav: 1, h: t('Treatments & offers'), p: t('Prices, packages and this month’s offers. Add what you like and book it all together.') },
-  { sel: '#menu a[href="#club"]', nav: 1, h: 'Club Depilaser', p: t('How classes work and the full rewards table, including the rewards that unlock at higher classes.') },
-  { sel: '#menu a[href="#account"]', nav: 1, h: t('My account'), p: t('Your visits, packages, points and member card are all in one place.') },
+  { sel: '#menu a[href="#club"]', nav: 1, h: 'Club Depilaser', p: t('See how to earn points and which rewards you can get.') },
+  { sel: '#menu a[href="#account"]', nav: 1, h: t('My account'), p: t('Here you’ll find your appointments, your points and your card.') },
   { route: 'account', sel: '#view .mcard', h: t('Your member card'), p: t('Show it at the front desk and they’ll see your points straight away. Save it as a picture to keep it on your phone.') },
-  { route: 'account', sel: '#view .ptscard', h: t('Points and class'), p: t('Your balance, your class and how much more you need to go up a class.') },
+  { route: 'account', sel: '#view .ptscard', h: t('Points and class'), p: t('Your points and your class.') },
   { route: 'account', sel: '#view details.rwlist', h: t('Your rewards'), p: t('Open this list to see which rewards you can ask for now, and how many points the others need.') },
-  { route: 'account', sel: '#view .upcoming', h: t('Your visits'), p: t('Your next appointments appear here. You can cancel from here if your plans change.') },
+  { route: 'account', sel: '#view .upcoming', h: t('Your visits'), p: t('Your next appointments appear here. You can cancel up to {h} hours before; after that it’s no longer possible, because we prepare your treatment in advance.', { h: +cfg().cancelHours }) },
   { sel: '#menu [data-act=theme], #menu [data-act=lang]', nav: 1, h: t('Light or dark, Spanish or English'), p: t('Change how the page looks and its language from these two buttons.') },
   { h: t('You’re all set!'), p: t('Book your first visit whenever you like. Every visit earns points.'), end: 1 },
 ];

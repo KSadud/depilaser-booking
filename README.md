@@ -131,6 +131,10 @@ The picture is a fixed code, so anyone holding a copy could show it. That's why 
 
 Libraries included in `public/vendor/`: qrcode-generator 1.4.4 (MIT) to draw the QR, and jsQR 1.4.0 (Apache-2.0) to read it on browsers without a built-in barcode reader.
 
+## Cancellation rule (48 hours)
+
+Clients can cancel online only up to **48 hours** before an appointment, because treatments need preparation. The rule is shown when booking, on the confirmation page, in My account and in the tour. Inside the 48 hours the **Cancel** button stays visible but locked: tapping it explains why and offers a WhatsApp link to the clinic's phone (Admin → Settings → phone). If someone books a time less than 48 hours away, the booking page warns that it can't be cancelled. The server enforces the same rule; staff can still cancel any visit from the agenda. The number of hours is set in Admin → Hours & rules ("Online cancel up to"); sites still on the old 24-hour default move to 48 automatically.
+
 ## Welcome card and guided tour
 
 When a client creates an account she sees her new Club Depilaser card animate in (class, name, member number), with two choices: **Show me around** or **Not now**. If she signs up in the middle of booking, the welcome waits until the booking is finished. It shows once per account on that device.

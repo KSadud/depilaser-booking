@@ -54,7 +54,7 @@ const DEFAULTS = {
   name: 'Depilaser', tagline: 'Depilación láser médica con láser diodo. Piel suave, sin jalones. Reserva en un minuto.',
   about: 'Depilación láser médica en Santa Cruz. Cada visita empieza con una breve consulta, y cada cabina se limpia entre clientes.',
   phone: '+591 600 35789', email: '', address: 'Av. Alemana y 2do Anillo, Santa Cruz', cur: 'Bs', promos: [{ id: 1, name: 'Black Friday', name_en: 'Black Friday', starts: '2026-11-05', ends: '2026-11-29' }], waAlertTo: '', waCmb: [],
-  booths: 3, cancelHours: 24, leadHours: 2, windowDays: 60,
+  booths: 3, cancelHours: 48, leadHours: 2, windowDays: 60,
   // Rewards: points per Bs 10 paid, and the classes set by what a client spent in the last 12 months.
   rewards: { per10: 1, classes: [{ key: 'pearl', min: 0, mult: 1 }, { key: 'gold', min: 700, mult: 1.1 }, { key: 'platinum', min: 2500, mult: 1.25 }, { key: 'diamond', min: 4500, mult: 1.5 }] },
   hours: { 0: null, 1: ['09:00', '19:00'], 2: ['09:00', '19:00'], 3: ['09:00', '19:00'], 4: ['09:00', '19:00'], 5: ['09:00', '19:00'], 6: ['09:00', '15:00'] }
@@ -88,6 +88,12 @@ if (!db.prepare("SELECT 1 FROM users WHERE role='admin'").get()) {
 }
 
 // ---------- helpers ----------
+// Dec 2026: clients can cancel online only up to 48 hours before (treatments need preparation). Moves sites still on the old 24 h default once; a value set by hand later is kept.
+if (!db.prepare("SELECT 1 FROM settings WHERE key='mig_cancel48'").get()) {
+  const row = db.prepare("SELECT value FROM settings WHERE key='main'").get();
+  if (row) { const v = JSON.parse(row.value); if (v.cancelHours == null || v.cancelHours === 24) { v.cancelHours = 48; db.prepare("UPDATE settings SET value=? WHERE key='main'").run(JSON.stringify(v)); } }
+  db.prepare("INSERT INTO settings VALUES ('mig_cancel48', '1')").run();
+}
 const settings = () => {
   const s = { ...DEFAULTS, ...JSON.parse(db.prepare("SELECT value FROM settings WHERE key='main'").get().value) };
   // Older sites kept a single undated promotion name; turn it into the dated list.
@@ -639,7 +645,7 @@ app.post('/api/my/bookings', auth, wrap((req, res) => {
 app.post('/api/my/bookings/:id/cancel', auth, wrap((req, res) => {
   const b = db.prepare("SELECT * FROM bookings WHERE id=? AND client_id=? AND status='booked'").get(+req.params.id, req.user.id);
   if (!b) throw bad('That booking can’t be cancelled.');
-  if (minutesUntil(b.day, b.start) < settings().cancelHours * 60) throw bad(`Online cancellation closes ${settings().cancelHours} hours before your visit. Please call us.`);
+  if (minutesUntil(b.day, b.start) < settings().cancelHours * 60) throw bad(`Appointments can only be cancelled at least ${settings().cancelHours} hours before.`);
   setStatus(b.id, 'cancelled'); wa.cancelled(b.id); res.json({ ok: true });
 }));
 app.patch('/api/my/profile', auth, wrap((req, res) => {
