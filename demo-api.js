@@ -3,7 +3,7 @@
    Data lives in this browser's localStorage; nothing is sent anywhere. The real site uses server.js. */
 (function () {
   'use strict';
-  const KEY = 'depilaser-demo-v23', STEP = 15;
+  const KEY = 'depilaser-demo-v25', STEP = 15;
   let mem = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return mem; } };
   let full = false; const save = db => { mem = db; full = false; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { full = true; } };
@@ -27,7 +27,7 @@
   const DEFAULTS = {
     name: 'Depilaser', tagline: 'Depilación láser médica con láser diodo. Piel suave, sin jalones. Reserva en un minuto.',
     about: 'Depilación láser médica en Santa Cruz. Cada visita empieza con una breve consulta, y cada cabina se limpia entre clientes.',
-    phone: '+591 600 35789', email: '', address: 'Av. Alemana y 2do Anillo, Santa Cruz', cur: 'Bs', promos: [{ id: 1, name: 'Black Friday', name_en: 'Black Friday', starts: '2026-11-05', ends: '2026-11-29' }], waAlertTo: '+591 70000000', waCmb: [], booths: 3, cancelHours: 48, leadHours: 2, windowDays: 60,
+    phone: '+591 600 35789', email: '', address: 'Av. Alemana y 2do Anillo, Santa Cruz', cur: 'Bs', promos: [{ id: 1, name: 'Black Friday', name_en: 'Black Friday', starts: '2026-11-05', ends: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10) }] /* demo: the offer stays open so packages can be booked and paid */, waAlertTo: '+591 70000000', waCmb: [], booths: 3, cancelHours: 48, leadHours: 2, windowDays: 60,
     rewards: { per10: 1, classes: [{ key: 'pearl', min: 0, mult: 1 }, { key: 'gold', min: 700, mult: 1.1 }, { key: 'platinum', min: 2500, mult: 1.25 }, { key: 'diamond', min: 4500, mult: 1.5 }] },
     hours: { 0: null, 1: ['09:00', '19:00'], 2: ['09:00', '19:00'], 3: ['09:00', '19:00'], 4: ['09:00', '19:00'], 5: ['09:00', '19:00'], 6: ['09:00', '15:00'] }
   };
@@ -166,6 +166,10 @@
     alert: 'Nueva reserva: {{1}} reservó para el {{2}} a las {{3}} ({{4}}). Teléfono del cliente: {{5}}. Revisa la agenda en el sistema de Depilaser.',
     confirm: 'Hola {{1}}, tu cita en Depilaser está confirmada para el {{2}} a las {{3}}. Tratamientos: {{4}}. Te esperamos en {{5}}. Si necesitas cambiar tu cita, responde a este mensaje.',
     cancel: 'Cita cancelada: {{1}} canceló su cita del {{2}} a las {{3}}. El horario vuelve a estar disponible en la agenda.',
+    pending: '*Reserva recibida · pendiente de pago*\nHola {{1}}, apartamos tu horario del {{2}} a las {{3}} ({{4}}). Para confirmarlo, paga *{{5}}* hasta el {{6}} con el QR de Depilaser y envíanos el comprobante por aquí.',
+    paid: '*¡Tu cita está confirmada!*\nHola {{1}}, recibimos tu pago de {{2}}. Te esperamos el {{3}} a las {{4}}. Puedes cancelar hasta 48 horas antes.',
+    paidAlert: 'Pago registrado: {{1}} · {{2}} por {{3}}. Verificado por {{4}}. Cita del {{5}} a las {{6}} confirmada.',
+    released: 'Reserva liberada: {{1}} no pagó a tiempo su cita del {{2}} a las {{3}}. El horario volvió a la agenda.',
   };
   const waNorm = raw => { let d = String(raw || '').replace(/[^\d+]/g, ''); if (d.startsWith('+')) d = d.slice(1); else if (d.startsWith('00')) d = d.slice(2); else if (d.length <= 9) d = '591' + d.replace(/^0+/, ''); d = d.replace(/\D/g, ''); return d.length >= 10 && d.length <= 15 ? d : ''; };
 const signupCode = (db, phone) => { const d = String(phone).replace(/\D/g, ''); db.wa = db.wa || []; const m = { id: ++db.n, kind: 'reset', to_phone: waNorm(phone), template: 'codigo_acceso', body: '*0000* es tu código de verificación. Por tu seguridad, no lo compartas.', status: 'simulated', created_at: Date.now() }; db.wa.push(m); return { verify: true, phone, to: '•••• ' + d.slice(-4), minutes: 10, demoCode: '0000', waPreview: [{ kind: 'reset', to: m.to_phone, body: m.body }] }; };
@@ -173,7 +177,7 @@ const signupCode = (db, phone) => { const d = String(phone).replace(/\D/g, ''); 
   const waTime = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
   function waSend(db, bookingId, kind, to, p) {
     db.wa = db.wa || []; const phone = waNorm(to), body = WA[kind].replace(/\{\{(\d)\}\}/g, (_, i) => p[i - 1] ?? '');
-    const m = { id: ++db.n, booking_id: bookingId, kind, to_phone: phone || String(to || ''), template: { alert: 'nueva_reserva', confirm: 'confirmacion_cita', cancel: 'cita_cancelada' }[kind], body, status: phone ? 'simulated' : 'skipped', error: phone ? null : 'No valid phone number', created_at: Date.now() };
+    const m = { id: ++db.n, booking_id: bookingId, kind, to_phone: phone || String(to || ''), template: { alert: 'nueva_reserva', confirm: 'confirmacion_cita', cancel: 'cita_cancelada', pending: 'reserva_pendiente', paid: 'cita_pagada', paidAlert: 'pago_registrado', released: 'reserva_liberada' }[kind], body, status: phone ? 'simulated' : 'skipped', error: phone ? null : 'No valid phone number', created_at: Date.now() };
     db.wa.push(m); return m;
   }
   // CallMeBot: free text to the owner's own phone. The demo can't call it from the page, so each alert carries
@@ -194,7 +198,8 @@ const signupCode = (db, phone) => { const d = String(phone).replace(/\D/g, ''); 
     const cmb = cmbList(db), viaCmb = new Set(cmb.map(x => waNorm(x.phone)));
     for (const r of cmb) out.push(cmbSend(db, b.id, 'alert', r, [u.name, waDate(b.day), waTime(b.start), list, u.phone || '—', waNorm(u.phone)]));
     for (const to of String(db.settings.waAlertTo || '').split(',').map(x => x.trim()).filter(Boolean)) if (!viaCmb.has(waNorm(to))) out.push(waSend(db, b.id, 'alert', to, [u.name, waDate(b.day), waTime(b.start), list, u.phone || '—']));
-    if (confirm) out.push(waSend(db, b.id, 'confirm', u.phone, [String(u.name || '').split(' ')[0], waDate(b.day), waTime(b.start), list, db.settings.address || db.settings.name]));
+    if (b.pay_status === 'pending') out.push(waSend(db, b.id, 'pending', u.phone, [String(u.name || '').split(' ')[0], waDate(b.day), waTime(b.start), list, 'Bs ' + b.price, waDate(new Date(b.pay_due).toISOString().slice(0, 10)) + ' a las ' + waTime(new Date(b.pay_due).getHours() * 60 + new Date(b.pay_due).getMinutes())]));
+    else if (confirm) out.push(waSend(db, b.id, 'confirm', u.phone, [String(u.name || '').split(' ')[0], waDate(b.day), waTime(b.start), list, db.settings.address || db.settings.name]));
     return out;
   }
 
@@ -213,8 +218,12 @@ const signupCode = (db, phone) => { const d = String(phone).replace(/\D/g, ''); 
       }
       b.items.push(it); b.price += it.price;
     }
+    if (by === 'client' && b.price > 0) { b.pay_status = 'pending'; b.pay_due = payDue(b.created_at, day, start); }
     return b.id;
   }
+  // Payment deadline (demo of the planned flow): 24 h after booking or 48 h before the visit, whichever is first; visits less than 48 h away get 2 hours.
+  function payDue(created, day, start) { const visit = new Date(day + 'T00:00').getTime() + start * 6e4, cut = visit - 48 * 36e5; return cut - created < 2 * 36e5 ? created + 2 * 36e5 : Math.min(created + 24 * 36e5, cut); }
+  function releaseUnpaid(db) { const now = Date.now(); let n = 0; for (const b of db.bookings) if (b.status === 'booked' && b.pay_status === 'pending' && b.pay_due < now) { b.status = 'cancelled'; b.pay_status = 'released'; n++; const u = db.users.find(x => x.id === b.client_id) || {}; for (const to of String(db.settings.waAlertTo || '').split(',').map(x => x.trim()).filter(Boolean)) waSend(db, b.id, 'released', to, [u.name, waDate(b.day), waTime(b.start)]); } if (n) save(db); }
   // ---- packages
   const pendingOf = (db, pid) => db.bookings.filter(b => b.status === 'booked').reduce((n, b) => n + b.items.filter(i => i.package_id === pid).length, 0);
   const openPackage = (db, cid, tid) => (db.pkgs || (db.pkgs = [])).filter(p => p.client_id === cid && p.treatment_id === tid && p.status === 'active').find(p => p.used + pendingOf(db, p.id) < p.total);
@@ -305,13 +314,14 @@ const signupCode = (db, phone) => { const d = String(phone).replace(/\D/g, ''); 
     let db = load(); if (!db) db = await seed();
     const me = db.users.find(u => u.id === db.me) || null;
     const staff = me && ['admin', 'desk'].includes(me.role), admin = me && me.role === 'admin';
+    releaseUnpaid(db);
     const need = lvl => { if (!me) throw bad('Please sign in.', 401); if (lvl === 'staff' && !staff) throw bad('Staff only.', 403); if (lvl === 'admin' && !admin) throw bad('Staff only.', 403); };
     const id = +(path.split('/')[2] || 0), id3 = +(path.split('/')[2] || 0);
     const done = r => { save(db); return r; };
     const ids = s => String(s || '').split(',').filter(Boolean).map(Number);
     const R = (m, re) => method === m && re.test(path);
 
-    if (R('GET', /^config$/)) { const s = db.settings; return { settings: { name: s.name, tagline: s.tagline, about: s.about, phone: s.phone, email: s.email, address: s.address, cur: s.cur, hours: s.hours, cancelHours: s.cancelHours, leadHours: s.leadHours, windowDays: s.windowDays, promos: promosOf(db).filter(p => promoState(p) === 'active').map(({ name, name_en, ends }) => ({ name, name_en, ends })), today: todayKey(), wa: 'demo', verify: true }, slides: liveSlides(db), treatments: db.treatments.filter(t => onSale(db, t)).sort((a, b) => a.sort - b.sort) }; }
+    if (R('GET', /^config$/)) { const s = db.settings; return { settings: { name: s.name, tagline: s.tagline, about: s.about, phone: s.phone, email: s.email, address: s.address, cur: s.cur, hours: s.hours, cancelHours: s.cancelHours, leadHours: s.leadHours, windowDays: s.windowDays, promos: promosOf(db).filter(p => promoState(p) === 'active').map(({ name, name_en, ends }) => ({ name, name_en, ends })), today: todayKey(), wa: 'demo', verify: true, payments: true }, slides: liveSlides(db), treatments: db.treatments.filter(t => onSale(db, t)).sort((a, b) => a.sort - b.sort) }; }
     if (R('GET', /^me$/)) return { user: pub(me) };
     if (R('GET', /^availability$/)) return { slots: freeStarts(db, String(q.get('day')), treatsFrom(db, ids(q.get('items')), staff, me?.id), staff) };
     if (R('GET', /^calendar$/)) { const tr = treatsFrom(db, ids(q.get('items')), false, me?.id), out = {}; for (let i = 0; i < 21; i++) { const k = addDays(todayKey(), i); out[k] = freeStarts(db, k, tr, false).length; } return { counts: out }; }
@@ -361,6 +371,17 @@ const signupCode = (db, phone) => { const d = String(phone).replace(/\D/g, ''); 
     }
     if (R('POST', /^logout$/)) { db.me = null; return done({ ok: true }); }
 
+    if (R('GET', /^staff\/payments$/)) { need('staff'); return { payments: db.bookings.filter(b => b.status === 'booked' && b.pay_status === 'pending').sort((a, b) => a.pay_due - b.pay_due).map(b => withPkg(db, withClient(db, b))) }; }
+    if (R('POST', /^staff\/payments\/\d+$/)) {
+      need('staff'); const b = db.bookings.find(x => x.id === +path.split('/')[2]);
+      if (!b || b.status !== 'booked' || b.pay_status !== 'pending') throw bad('That booking has no payment pending.');
+      if (!body.verified) throw bad('Check the payment in the bank app first, then tick the box.');
+      if (+body.amount !== b.price) throw bad('The amount must be the full total of the visit.');
+      Object.assign(b, { pay_status: 'paid', paid_amount: b.price, paid_at: Date.now(), paid_by: me.name, paid_how: str(body.how, 40) || 'QR / transferencia', paid_ref: str(body.ref, 60) });
+      const u = db.users.find(x => x.id === b.client_id) || {}, sent = [waSend(db, b.id, 'paid', u.phone, [String(u.name || '').split(' ')[0], 'Bs ' + b.price, waDate(b.day), waTime(b.start)])];
+      for (const to of String(db.settings.waAlertTo || '').split(',').map(x => x.trim()).filter(Boolean)) sent.push(waSend(db, b.id, 'paidAlert', to, [u.name, 'Bs ' + b.price, b.paid_how, me.name, waDate(b.day), waTime(b.start)]));
+      return done({ ok: true, waPreview: sent.map(m => ({ kind: m.kind, to: m.to_phone, body: m.body })) });
+    }
     if (R('GET', /^my\/bookings$/)) { need(); return { bookings: sorted(db.bookings.filter(b => b.client_id === me.id).map(b => withPkg(db, withClient(db, b)))) }; }
     if (R('GET', /^my\/packages$/)) { need(); return { packages: pkgsOf(db, me.id).map(p => ({ ...p, treatment: db.treatments.find(t => t.id === p.treatment_id) })) }; }
     if (R('POST', /^my\/bookings$/)) { need(); if (me.role !== 'client') throw bad('Staff accounts book from the schedule.'); const bid = book(db, me.id, treatsFrom(db, body.items, false, me.id), String(body.day), +body.start, str(body.notes, 1000), 'client', false); const sent = waBooked(db, db.bookings.find(x => x.id === bid), body.wa !== false); return done({ id: bid, wa: body.wa !== false && !!waNorm(me.phone), waPreview: sent.map(m => ({ kind: m.kind, to: m.to_phone, body: m.body, via: m.template, link: m.link })) }); }

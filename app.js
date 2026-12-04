@@ -576,6 +576,48 @@ const ES = {
   "This reward is for the Platinum and Diamond class.": "Esta recompensa es para las clases Platino y Diamante.",
   "A reward costs between 0 and 100000 points.": "Una recompensa cuesta entre 0 y 100000 puntos.",
   "A free reward needs a limit of times per year.": "Una recompensa gratis necesita un límite de veces por año.",
+  // payment before the visit
+  "{h} h {m} min": "{h} h {m} min", "{m} min": "{m} min",
+  "Payment pending": "Pendiente de pago",
+  "Confirmed · paid": "Confirmada · pagada",
+  "Hello, here is the payment receipt for my visit on {d} at {t}.": "Hola, envío el comprobante de pago de mi cita del {d} a las {t}.",
+  "Payment": "Pago", "Total to pay": "Total a pagar",
+  "Paid in full before the visit. Pay by {d} to confirm it; otherwise the time is released.": "Se paga completo antes de la cita. Paga hasta el {d} para confirmarla; si no, el horario se libera.",
+  "Book · pay {p}": "Reservar · pagar {p}",
+  "Your time is held": "Tu horario está apartado",
+  "Pay to confirm your visit.": "Paga para confirmar tu cita.",
+  "Pay by": "Paga hasta el",
+  "Depilaser payment QR (example)": "QR de cobro de Depilaser (ejemplo)",
+  "Depilaser’s payment QR (example). Scan it with your bank app and enter the exact amount.": "QR de cobro de Depilaser (ejemplo). Escanéalo con la app de tu banco e ingresa el monto exacto.",
+  "Send the receipt by WhatsApp": "Enviar comprobante por WhatsApp",
+  "We confirm your visit once we see the payment in our account, and let you know by WhatsApp.": "Confirmamos tu cita cuando veamos el pago en nuestra cuenta, y te avisamos por WhatsApp.",
+  "Pay {p} by {d}": "Paga {p} hasta el {d}",
+  "How to pay": "Cómo pagar",
+  "Paid {p}": "Pagado {p}",
+  "Released (unpaid)": "Liberada (sin pago)",
+  "Payments": "Pagos",
+  "Payments pending": "Pagos pendientes",
+  "Nothing pending right now.": "Nada pendiente por ahora.",
+  "Booking received · payment pending": "Reserva recibida · pendiente de pago",
+  "Visit confirmed · paid": "Cita confirmada · pagada",
+  "Payment recorded (team alert)": "Pago registrado (aviso al equipo)",
+  "Booking released (team alert)": "Reserva liberada (aviso al equipo)",
+  "Sorted by deadline. When the deadline passes, the booking is released automatically.": "Ordenados por vencimiento. Al vencer el plazo, la reserva se libera sola.",
+  "Due {d}": "Vence en {d}",
+  "No payments pending. New online bookings appear here until they’re paid.": "No hay pagos pendientes. Las reservas en línea aparecen aquí hasta que se pagan.",
+  "Paid": "Pagado", "To pay": "Por pagar",
+  "Record payment": "Registrar pago",
+  "Amount received ({c})": "Monto recibido ({c})",
+  "Payment method": "Medio de pago", "QR / transfer": "QR / transferencia", "Cash": "Efectivo", "Card": "Tarjeta",
+  "Bank transaction no.": "N.º de operación del banco",
+  "I saw it credited in the bank app.": "Lo vi acreditado en la app del banco.",
+  "A photo of the receipt doesn’t confirm a payment.": "Una foto del comprobante no confirma un pago.",
+  "Record and confirm visit": "Registrar y confirmar cita",
+  "We save who recorded it and when. The client gets “Your visit is confirmed” by WhatsApp.": "Se guarda quién lo registró y cuándo. Llega «¡Tu cita está confirmada!» por WhatsApp.",
+  "Check the payment in the bank app first, then tick the box.": "Primero revisa el pago en la app del banco y marca la casilla.",
+  "Payment recorded. The visit is confirmed.": "Pago registrado. La cita está confirmada.",
+  "The amount must be the full total of the visit.": "El monto debe ser el total de la visita.",
+  "That booking has no payment pending.": "Esa reserva no tiene un pago pendiente.",
   // phone check at sign-up
   "Verify your number": "Verifica tu número",
   "Verification code": "Código de verificación",
@@ -699,6 +741,14 @@ const ceil15 = n => Math.ceil(n / 15) * 15;
 const until = (day, start) => (dateOf(day) - new Date()) / 6e4 + start;
 // The clinic's WhatsApp, for questions about a visit that can no longer be cancelled online.
 const waClinic = () => { const n = String(cfg().phone || '').replace(/\D/g, ''); return n.length >= 8 ? 'https://wa.me/' + n : null; };
+// Payment before the visit (shown when the server turns it on; the demo does). Full payment only for now.
+const payOn = () => !!cfg().payments;
+const atMin = d => d.getHours() * 60 + d.getMinutes();
+const dueText = ms => { const d = new Date(ms); return `${d.toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' })}, ${tl(atMin(d))}`; };
+const leftText = ms => { const m = Math.max(0, Math.round((ms - Date.now()) / 6e4)); return m >= 60 ? t('{h} h {m} min', { h: Math.floor(m / 60), m: m % 60 }) : t('{m} min', { m }); };
+const payDueGuess = (day, start) => { const now = Date.now(), visit = dateOf(day).getTime() + start * 6e4, cut = visit - 48 * 36e5; return cut - now < 2 * 36e5 ? now + 2 * 36e5 : Math.min(now + 24 * 36e5, cut); };
+const payChip = b => b.pay_status === 'pending' ? `<span class="chip paypend">${t('Payment pending')}</span>` : b.pay_status === 'paid' ? `<span class="chip paydone">${t('Confirmed · paid')}</span>` : '';
+const receiptLink = b => waClinic() ? `${waClinic()}?text=${encodeURIComponent(t('Hello, here is the payment receipt for my visit on {d} at {t}.', { d: dl(b.day, { weekday: 'long', day: 'numeric', month: 'long' }), t: tl(b.start) }))}` : null;
 const cancelRule = h => `<p class="policy">${t('Appointments can only be cancelled up to {h} hours before, because we prepare everything for your treatment in advance.', { h })}</p>`;
 const when = x => x ? new Date(x).toLocaleString(LOC(), { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
 const stName = s => t({ booked: 'Booked', done: 'Done', 'no-show': 'No-show', cancelled: 'Cancelled' }[s] || s);
@@ -1048,15 +1098,39 @@ function vBook() {
   <section class="panel"><h2>${t('Pick a day')}</h2><div class="strip">${days}</div>
     <h2 style="margin-top:20px">${t('Pick a time')}</h2>${!S.bk.day ? `<p class="note">${t('No free times in the next three weeks for this combination. Try fewer treatments or call us.')}</p>` : groups.length ? groups.map(([l, list], gi) => `<h3 id="sg${gi}">${l}</h3><div class="slots" role="group" aria-labelledby="sg${gi}">${list.map(n => `<button class="slot" data-act="bslot" data-n="${n}" aria-pressed="${n === S.bk.start}">${tl(n)}</button>`).join('')}</div>`).join('') : `<p class="note">${t('No times left on this day.')}</p>`}</section></div>
   <aside class="panel"><h2>${t('Confirm')}</h2>${sel ? `<div class="summary"><b>${dlong(S.bk.day)}</b><br>${t('Arrive by {t}', { t: tl(S.bk.start) })}<ul class="visit" style="margin-top:8px">${sched}</ul></div>` : `<p class="note">${t('Pick a day and time to continue.')}</p>`}
+    ${payOn() && sel && price > 0 ? `<div class="paybox"><h3>${t('Payment')}</h3><div class="total"><span>${t('Total to pay')}</span><b>${esc(money(price))}</b></div><p class="note">${t('Paid in full before the visit. Pay by {d} to confirm it; otherwise the time is released.', { d: `<b>${esc(dueText(payDueGuess(S.bk.day, S.bk.start)))}</b>` })}</p></div>` : ''}
     ${sel && until(S.bk.day, S.bk.start) < c.cancelHours * 60 ? `<p class="policy warn" role="note">${t('This visit is less than {h} hours away. Once booked, it can’t be cancelled.', { h: +c.cancelHours })}</p>` : cancelRule(+c.cancelHours)}
     <label for="bk-notes">${t('Anything we should know? (optional)')}</label><textarea id="bk-notes" placeholder="${t('Skin sensitivities, first visit, preferences…')}"></textarea>
-    ${S.user ? `<p class="note" style="margin-top:12px">${t('Booking as')} <b>${esc(S.user.name)}</b> (${esc(S.user.phone || S.user.email || '')})</p>${c.wa && c.wa !== 'off' && S.user.role === 'client' ? `<label class="check wa-opt"><input type="checkbox" id="bk-wa"${S.user.wa_optin !== false ? ' checked' : ''}> <span>${WA_ICON}${S.user.phone ? t('Send me the confirmation on WhatsApp ({p})', { p: esc(S.user.phone) }) : t('Send me the confirmation on WhatsApp (add your phone in My account)')}</span></label>` : ''}<button class="pri" style="width:100%" data-act="confirm"${sel ? '' : ' disabled'}>${price || !ts.every(x => pkgFor(x)?.included) ? t('Confirm booking · {p}', { p: esc(money(price)) }) : t('Confirm booking · included in your package')}</button>`
+    ${S.user ? `<p class="note" style="margin-top:12px">${t('Booking as')} <b>${esc(S.user.name)}</b> (${esc(S.user.phone || S.user.email || '')})</p>${c.wa && c.wa !== 'off' && S.user.role === 'client' ? `<label class="check wa-opt"><input type="checkbox" id="bk-wa"${S.user.wa_optin !== false ? ' checked' : ''}> <span>${WA_ICON}${S.user.phone ? t('Send me the confirmation on WhatsApp ({p})', { p: esc(S.user.phone) }) : t('Send me the confirmation on WhatsApp (add your phone in My account)')}</span></label>` : ''}<button class="pri" style="width:100%" data-act="confirm"${sel ? '' : ' disabled'}>${price || !ts.every(x => pkgFor(x)?.included) ? t(payOn() ? 'Book · pay {p}' : 'Confirm booking · {p}', { p: esc(money(price)) }) : t('Confirm booking · included in your package')}</button>`
       : `<h3>${t('Sign in to confirm')}</h3>${authForms('book')}`}
-    <p class="note" style="margin-top:14px">${t('Payment is taken at the clinic.')}</p></aside></div></div>`;
+    ${payOn() && price > 0 ? '' : `<p class="note" style="margin-top:14px">${t('Payment is taken at the clinic.')}</p>`}</aside></div></div>`;
+}
+const loadPays = async () => { S.adm.pays = (await api('staff/payments')).payments; if (!S.adm.pays.some(b => b.id === S.adm.paySel)) S.adm.paySel = S.adm.pays[0]?.id ?? null; };
+function vAdminPayments() {
+  const A = S.adm, list = A.pays || [], b = list.find(x => x.id === A.paySel);
+  const row = x => { const soon = x.pay_due - Date.now() < 2 * 36e5; return `<li><button class="payrow${x.id === A.paySel ? ' on' : ''}" data-act="paypick" data-id="${x.id}" aria-pressed="${x.id === A.paySel}"><b>${esc(x.client_name)}</b><span class="due${soon ? ' soon' : ''}">${t('Due {d}', { d: esc(leftText(x.pay_due)) })}</span><span class="note">${dl(x.day, { weekday: 'short', day: 'numeric', month: 'short' })} · ${tl(x.start)} · ${esc(x.items.map(i => iName(i)).join(' + '))}</span><span class="note r">${esc(money(x.price))}</span></button></li>`; };
+  const detail = !b ? `<p class="note">${t('No payments pending. New online bookings appear here until they’re paid.')}</p>` : `<div class="payd-h"><div><h2>${esc(b.client_name)}</h2><p class="note">${esc(b.client_phone || '')} · ${dlong(b.day)}, ${tl(b.start)} · ${esc(b.items.map(i => iName(i)).join(' + '))}</p></div>${payChip(b)}</div>
+    <div class="tiles"><div><span class="note">${t('Total')}</span><b>${esc(money(b.price))}</b></div><div><span class="note">${t('Paid')}</span><b>${esc(money(0))}</b></div><div><span class="note">${t('To pay')}</span><b class="gold">${esc(money(b.price))}</b></div></div>
+    <form data-form="pay" data-id="${b.id}"><h3>${t('Record payment')}</h3>
+      <div class="row"><div><label for="py-a">${t('Amount received ({c})', { c: esc(cfg().cur || 'Bs') })}</label><input id="py-a" inputmode="decimal" value="${b.price}"></div>
+      <div><label for="py-h">${t('Payment method')}</label><select id="py-h"><option>${t('QR / transfer')}</option><option>${t('Cash')}</option><option>${t('Card')}</option></select></div></div>
+      <label for="py-r">${t('Bank transaction no.')}</label><input id="py-r" autocomplete="off">
+      <label class="check paycheck"><input type="checkbox" id="py-v"> <span><b>${t('I saw it credited in the bank app.')}</b> ${t('A photo of the receipt doesn’t confirm a payment.')}</span></label>
+      <button class="pri" style="margin-top:14px">${t('Record and confirm visit')}</button>
+      <p class="note">${t('We save who recorded it and when. The client gets “Your visit is confirmed” by WhatsApp.')}</p></form>`;
+  const sent = A.paySent?.length ? `<section class="wa-demo"><h2>${t('WhatsApp preview (demo)')}</h2>${A.paySent.map(waBubble).join('')}</section>` : '';
+  return `${head()}<h2 style="margin-top:8px">${t('Payments pending')}</h2><p class="note">${t('Sorted by deadline. When the deadline passes, the booking is released automatically.')}</p>
+  <div class="paygrid"><ul class="paylist">${list.map(row).join('') || `<li class="note">${t('Nothing pending right now.')}</li>`}</ul><section class="panel payd">${detail}${sent}</section></div></div>`;
 }
 function vBooked() {
   const b = S.last; if (!b) return vAccount();
-  return `<div class="wrap page"><div class="panel" style="max-width:620px;margin:0 auto"><h1>${t('You’re booked')}</h1><p>${t('We look forward to seeing you, {n}.', { n: esc(S.user?.name?.split(' ')[0] || '') })}</p>
+  const pend = b.pay_status === 'pending' && b.status === 'booked', wa = pend && receiptLink(b);
+  const payPart = pend ? `<div class="payhead">${payChip(b)}<h1>${t('Your time is held')}</h1><p class="note">${t('Pay to confirm your visit.')}</p></div>
+    <div class="paydue"><span>${t('Pay by')}<br><b>${esc(dueText(b.pay_due))}</b></span><span class="left">${esc(leftText(b.pay_due))}</span></div>
+    <section class="payqrbox"><span class="lbl">${t('Total to pay')}</span><b class="amt">${esc(money(b.price))}</b>${window.qrcode ? qrSvg('DEPILASER-COBRO-EJEMPLO', t('Depilaser payment QR (example)'), '#1d1b17') : ''}<span class="note">${t('Depilaser’s payment QR (example). Scan it with your bank app and enter the exact amount.')}</span></section>
+    ${wa ? `<a class="btn wa-btn paywa" href="${wa}" target="_blank" rel="noopener noreferrer">${WA_ICON}${t('Send the receipt by WhatsApp')}</a>` : ''}
+    <p class="note">${t('We confirm your visit once we see the payment in our account, and let you know by WhatsApp.')}</p>` : '';
+  return `<div class="wrap page"><div class="panel" style="max-width:620px;margin:0 auto">${pend ? payPart : `<h1>${t('You’re booked')}</h1><p>${t('We look forward to seeing you, {n}.', { n: esc(S.user?.name?.split(' ')[0] || '') })}</p>`}
   <div class="summary"><b>${dlong(b.day)}</b> · ${t('Arrive by {t}', { t: tl(b.start) })}<ul class="visit" style="margin-top:8px">${b.items.map(i => `<li><span>${esc(iName(i))}${i.session_no ? `<br><span class="note">${sessLabel(i.session_no, i.pkg_total)}</span>` : ''}</span><span class="note">${tl(i.start)}</span></li>`).join('')}</ul><div class="total"><span>${t('Total')}</span><span>${b.price || !b.items.every(i => i.session_no > 1) ? esc(money(b.price)) : t('Included in your package')}</span></div></div>
   ${S.lastWa?.sent ? `<p class="wa-note">${WA_ICON}<span>${t('We sent your confirmation by WhatsApp. Reply to that message to chat with us.')}</span></p>` : ''}
   ${S.lastWa?.preview?.length ? `<section class="wa-demo" aria-labelledby="wap"><h2 id="wap">${t('WhatsApp preview (demo)')}</h2><p class="note">${t('The demo sends nothing. These are the messages the live site sends at this moment:')}</p>${S.lastWa.preview.map(m => waBubble(m)).join('')}</section>` : ''}
@@ -1085,15 +1159,15 @@ function vAccount() {
       return `<li class="${r.unlocked === false ? 'locked' : ''}"><div><b>${esc(rwName(r))}</b> ${tierBadge(r.min_class)}${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}${r.per_year ? `<div class="note">${perYear(r.per_year)}</div>` : ''}</div><div class="rwp"><b>${rwCost(r)}</b><span class="note">${why}</span></div></li>`; }).join('')}</ul></details>
     ${P.history.length ? `<details class="rwlist"><summary>${t('Points history')}</summary><ul class="ptslog">${P.history.map(h => `<li><span class="note nw">${esc(dl(keyOf(new Date(h.created_at)), { day: 'numeric', month: 'short' }))}</span><span>${esc(ptsWhat(h))}</span>${ptsDelta(h.delta)}</li>`).join('')}</ul></details>` : ''}</section>` : '';
   return `<div class="wrap page"><div class="acct-head"><h1>${t('Hello, {n}', { n: esc(u.name.split(' ')[0]) })}</h1><button data-act="out">${t('Sign out')}</button></div>${msgBox()}${cartTreats().length ? `<div class="resume" role="note"><span>${t('Your visit in progress is saved: {x}.', { x: esc(cartTreats().map(x => x.name).join(', ')) })}</span><a class="btn pri sm" href="#book">${t('Continue booking')}</a></div>` : ''}<div class="grid"><div>${ptsPanel}${pkPanel}<section class="panel upcoming"><div class="bar"><h2>${t('Upcoming visits')}</h2><a class="btn pri sm" href="#treatments">${t('Book again')}</a></div>
-    ${up.length ? `<ul class="blist">${up.map(b => { const can = until(b.day, b.start) >= c.cancelHours * 60; return `<li><div class="t">${tl(b.start)}</div><div class="c"><div><b>${dlong(b.day)}</b><div class="note">${itemsList(b)}</div></div>${can ? `<button class="sm warn" data-act="mycancel" data-id="${b.id}">${S.adm.confirm === 'b' + b.id ? t('Tap again to cancel') : t('Cancel')}</button>` : `<span class="lockwrap"><button class="sm warn locked" data-act="mylock" data-id="${b.id}" aria-disabled="true" aria-expanded="${S.lockTip === b.id}" aria-controls="lock-${b.id}">${t('Cancel')}</button>${S.lockTip === b.id ? `<span class="bubble" id="lock-${b.id}" role="status"><span>${t('This appointment can no longer be cancelled: there are less than {h} hours left before it.', { h: +c.cancelHours })}</span>${waClinic() ? `<a class="btn sm wa-btn" href="${waClinic()}" target="_blank" rel="noopener noreferrer">${WA_ICON}${t('Questions? Write to us on WhatsApp')}</a>` : ''}</span>` : ''}</span>`}</div></li>`; }).join('')}</ul>` : `<p class="note">${t('No upcoming visits.')}</p>`}${cancelRule(+c.cancelHours)}</section>
-    ${past.length ? `<section class="panel"><h2>${t('Past visits')}</h2><ul class="blist">${past.map(b => `<li class="${esc(b.status)}"><div class="t">${dl(b.day, { day: 'numeric', month: 'short' })}</div><div class="c"><div class="who">${b.items.map(i => esc(iName(i)) + (i.session_no ? ` <span class="chip sess">${i.session_no}/${i.pkg_total}</span>` : '')).join(', ')}</div><span class="chip ${esc(b.status)}">${esc(stName(b.status === 'booked' ? 'done' : b.status))}</span></div></li>`).join('')}</ul></section>` : ''}</div>
+    ${up.length ? `<ul class="blist">${up.map(b => { const can = until(b.day, b.start) >= c.cancelHours * 60; return `<li><div class="t">${tl(b.start)}</div><div class="c"><div><b>${dlong(b.day)}</b><div class="note">${itemsList(b)}</div>${payChip(b) ? `<div class="paystate">${payChip(b)}${b.pay_status === 'pending' ? `<span class="note">${t('Pay {p} by {d}', { p: esc(money(b.price)), d: esc(dueText(b.pay_due)) })}</span> <button class="linkbtn" data-act="payview" data-id="${b.id}">${t('How to pay')}</button>` : `<span class="note">${t('Paid {p}', { p: esc(money(b.paid_amount || b.price)) })}</span>`}</div>` : ''}</div>${can ? `<button class="sm warn" data-act="mycancel" data-id="${b.id}">${S.adm.confirm === 'b' + b.id ? t('Tap again to cancel') : t('Cancel')}</button>` : `<span class="lockwrap"><button class="sm warn locked" data-act="mylock" data-id="${b.id}" aria-disabled="true" aria-expanded="${S.lockTip === b.id}" aria-controls="lock-${b.id}">${t('Cancel')}</button>${S.lockTip === b.id ? `<span class="bubble" id="lock-${b.id}" role="status"><span>${t('This appointment can no longer be cancelled: there are less than {h} hours left before it.', { h: +c.cancelHours })}</span>${waClinic() ? `<a class="btn sm wa-btn" href="${waClinic()}" target="_blank" rel="noopener noreferrer">${WA_ICON}${t('Questions? Write to us on WhatsApp')}</a>` : ''}</span>` : ''}</span>`}</div></li>`; }).join('')}</ul>` : `<p class="note">${t('No upcoming visits.')}</p>`}${cancelRule(+c.cancelHours)}</section>
+    ${past.length ? `<section class="panel"><h2>${t('Past visits')}</h2><ul class="blist">${past.map(b => `<li class="${esc(b.status)}"><div class="t">${dl(b.day, { day: 'numeric', month: 'short' })}</div><div class="c"><div class="who">${b.items.map(i => esc(iName(i)) + (i.session_no ? ` <span class="chip sess">${i.session_no}/${i.pkg_total}</span>` : '')).join(', ')}</div><span class="chip ${esc(b.status)}">${b.pay_status === 'released' ? t('Released (unpaid)') : esc(stName(b.status === 'booked' ? 'done' : b.status))}</span></div></li>`).join('')}</ul></section>` : ''}</div>
   <aside class="panel"><h2>${t('Your details')}</h2><form data-form="profile"><label for="pf-n">${t('Name')}</label><input id="pf-n" value="${esc(u.name)}" required autocomplete="name"><label for="pf-p">${t('Mobile (WhatsApp)')}</label><input id="pf-p" type="tel" value="${esc(u.phone || '')}" autocomplete="tel" aria-describedby="pf-p-h"><p class="note" id="pf-p-h">${t('You sign in with this number.')}</p><label for="pf-e">${t('Email (optional)')}</label><input id="pf-e" type="email" value="${esc(u.email || '')}" autocomplete="email"><label class="check"><input type="checkbox" id="pf-wa"${u.wa_optin !== false ? ' checked' : ''}> ${t('Send me my appointment confirmations on WhatsApp')}</label><button class="sm">${t('Save details')}</button></form>
     <details style="margin-top:16px"><summary style="cursor:pointer;min-height:32px">${t('Change password')}</summary>${pwForm(false)}</details>
     ${isAdmin() ? `<div class="acts" style="margin-top:16px"><a class="btn pri" href="#admin">${t('Open admin')}</a></div>` : ''}</aside></div></div>`;
 }
 
 /* ---------- admin ---------- */
-const subnav = () => `<nav class="subnav" aria-label="${t('Admin')}">${[['admin', 'Schedule'], ['admin-clients', 'Clients'], ['admin-points', 'Points'], ['admin-rewards', 'Rewards'], ['admin-treatments', 'Treatments'], ['admin-hours', 'Hours & blocks'], ['admin-team', 'Team'], ['admin-whatsapp', 'WhatsApp'], ['admin-slides', 'Slideshow'], ['admin-settings', 'Website']].map(([k, l]) => `<a href="#${k}"${S.route === k ? ' aria-current="page"' : ''}>${t(l)}</a>`).join('')}</nav>`;
+const subnav = () => `<nav class="subnav" aria-label="${t('Admin')}">${[['admin', 'Schedule'], ...(payOn() ? [['admin-payments', 'Payments']] : []), ['admin-clients', 'Clients'], ['admin-points', 'Points'], ['admin-rewards', 'Rewards'], ['admin-treatments', 'Treatments'], ['admin-hours', 'Hours & blocks'], ['admin-team', 'Team'], ['admin-whatsapp', 'WhatsApp'], ['admin-slides', 'Slideshow'], ['admin-settings', 'Website']].map(([k, l]) => `<a href="#${k}"${S.route === k ? ' aria-current="page"' : ''}>${t(l)}</a>`).join('')}</nav>`;
 const timeOpts = (from, to, sel) => { let o = ''; for (let n = from; n <= to; n += 15) o += `<option value="${n}"${n === sel ? ' selected' : ''}>${tl(n)}</option>`; return o; };
 // Blocks: which cabins, why, and a required note.
 const BLOCK_KINDS = { staff: 'Staff absent', equipment: 'Equipment fault', maintenance: 'Maintenance', training: 'Training', break: 'Lunch or break', holiday: 'Holiday or closure', other: 'Other' };
@@ -1120,7 +1194,7 @@ function readBlock(p) {
 // After blocking, list bookings that no longer have a free cabin.
 const clashMsg = (base, r) => ({ t: base + (r.clashes?.length ? ' ' + t('Heads up: these bookings no longer have a free cabin, move them or let the clients know: {l}.', { l: r.clashes.map(c => `${c.name} (${dl(c.day, { weekday: 'short', day: 'numeric' })}, ${tl(c.start)})`).join('; ') }) : ''), warn: !!r.clashes?.length });
 const boothOpts = n => Array.from({ length: n }, (_, i) => `<option value="${i}">${i ? t('{i} of {n}', { i, n }) : t('None (blocked)')}</option>`).join('');
-const deskNav = () => `<nav class="subnav" aria-label="${t('Front desk')}">${[['admin', 'Schedule'], ['admin-points', 'Points']].map(([k, l]) => `<a href="#${k}"${S.route === k ? ' aria-current="page"' : ''}>${t(l)}</a>`).join('')}</nav>`;
+const deskNav = () => `<nav class="subnav" aria-label="${t('Front desk')}">${[['admin', 'Schedule'], ...(payOn() ? [['admin-payments', 'Payments']] : []), ['admin-points', 'Points']].map(([k, l]) => `<a href="#${k}"${S.route === k ? ' aria-current="page"' : ''}>${t(l)}</a>`).join('')}</nav>`;
 const head = () => isDesk() ? `<div class="wrap page"><h1>${t('Front desk')}</h1>${deskNav()}${msgBox()}` : `<div class="wrap page"><h1>${t('Admin')}</h1>${subnav()}${msgBox()}`;
 function vAdmin() {
   const d = S.adm.data; if (!d) return '';
@@ -1141,7 +1215,7 @@ function vAdmin() {
   <div class="stats"><div class="stat"><b>${live.length}</b>${t('bookings')}</div><div class="stat"><b>${capT ? Math.round(used / capT * 100) : 0}%</b>${t('booth time booked')}</div><div class="stat"><b>${d.booths}</b>${t('booths')}</div><div class="stat"><b>${blocked}</b>${t('blocked or reduced slots')}</div>${isDesk() ? '' : `<div class="stat"><b>${esc(money(live.reduce((a, b) => a + b.price, 0)))}</b>${t('booked value')}</div>`}</div>
   <div class="grid${isDesk() ? ' desk' : ''}"><div><section class="panel"><div class="bar"><h2>${t('Booth use')}</h2><span class="note">${t('booked / available booths, every 15 min')}</span></div><div style="overflow-x:auto"><table class="tl"><caption class="sr-only">${t('Booth use')}: ${t('booked / available booths, every 15 min')}</caption><thead class="sr-only"><tr><th scope="col">${t('Time')}</th><th scope="col">${t('Booths in use')}</th><th scope="col">${t('Starting')}</th><th scope="col">${t('Actions')}</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
     ${`<form data-form="blockrange"><h3 id="brh">${t('Block cabins on this day')}</h3><p class="note">${t('For a staff member who didn’t come in, equipment that isn’t working, or a break. Bookings already made stay; the site stops offering the blocked cabins.')}</p><div class="row"><div><label for="br-f">${t('From')}</label><select id="br-f">${timeOpts(d.hours[0], d.hours[1] - 15, d.hours[0])}</select></div><div><label for="br-t">${t('To')}</label><select id="br-t">${timeOpts(d.hours[0] + 15, d.hours[1], d.hours[1])}</select></div></div>${blockFields('br', d.booths)}<button class="pri" style="margin-top:12px">${t('Block this time')}</button></form>`}</section></div>
-  <div><section class="panel"><h2>${t('Bookings')}</h2>${bs.length ? `<ul class="blist">${bs.map(b => `<li class="${esc(b.status)}"><div class="t">${tl(b.start)}</div><div class="c"><div class="who"><b>${esc(b.client_name)}</b> <span class="note nw">${esc(b.client_phone || '')}</span><div class="note">${itemsList(b)}</div>${b.notes ? `<div class="note">“${esc(b.notes)}”</div>` : ''}</div><div class="acts"><span class="chip ${esc(b.status)}">${esc(stName(b.status))}</span>${isDesk() ? '' : b.status === 'booked' ? btn(b, 'done', 'Done') + btn(b, 'no-show', 'No-show') + btn(b, 'cancelled', 'Cancel', 1) : btn(b, 'booked', 'Undo')}</div></div></li>`).join('')}</ul>` : `<p class="note">${t('No bookings on this day.')}</p>`}</section>
+  <div><section class="panel"><h2>${t('Bookings')}</h2>${bs.length ? `<ul class="blist">${bs.map(b => `<li class="${esc(b.status)}"><div class="t">${tl(b.start)}</div><div class="c"><div class="who"><b>${esc(b.client_name)}</b> <span class="note nw">${esc(b.client_phone || '')}</span><div class="note">${itemsList(b)}</div>${b.notes ? `<div class="note">“${esc(b.notes)}”</div>` : ''}</div><div class="acts">${b.status === 'booked' && b.pay_status === 'pending' ? payChip(b) : ''}<span class="chip ${esc(b.status)}">${esc(stName(b.status))}</span>${isDesk() ? '' : b.status === 'booked' ? btn(b, 'done', 'Done') + btn(b, 'no-show', 'No-show') + btn(b, 'cancelled', 'Cancel', 1) : btn(b, 'booked', 'Undo')}</div></div></li>`).join('')}</ul>` : `<p class="note">${t('No bookings on this day.')}</p>`}</section>
   <section class="panel nbpanel"><h2>${t('New booking')}</h2>${`
     <div class="tabs" role="group" aria-label="${t('Client')}"><button class="sm" data-act="nbmode" data-m="new" aria-pressed="${nb.mode === 'new'}">${t('New walk-in')}</button><button class="sm" data-act="nbmode" data-m="existing" aria-pressed="${nb.mode !== 'new'}">${t('Existing client')}</button></div>
     ${nb.mode === 'new' ? `<div class="row"><div><label for="wi-n">${t('Name')}</label><input id="wi-n" autocomplete="off"></div><div><label for="wi-p">${t('Phone')}</label><input id="wi-p" type="tel" autocomplete="off"></div></div>`
@@ -1342,7 +1416,7 @@ async function shrinkImage(file) {
   return { data, small: bmp.width < 1200 ? bmp.width : 0 };
 }
 const WA_ICON = '<svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Zm0 1.8a7.7 7.7 0 1 1-3.9 14.3l-.3-.2-2.9.8.8-2.8-.2-.3A7.7 7.7 0 0 1 12 4.3Zm-3.1 3.9c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.2 5 4.3 2.5 1 3 .8 3.5.7.6 0 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4l-.5-.3-1.7-.8c-.3-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5Z"/></svg>';
-const WA_KIND = { alert: 'Booking alert to the business', confirm: 'Confirmation to the client', cancel: 'Cancellation alert', reply: 'Client’s reply', reset: 'Verification code' };
+const WA_KIND = { alert: 'Booking alert to the business', confirm: 'Confirmation to the client', cancel: 'Cancellation alert', reply: 'Client’s reply', reset: 'Verification code', pending: 'Booking received · payment pending', paid: 'Visit confirmed · paid', paidAlert: 'Payment recorded (team alert)', released: 'Booking released (team alert)' };
 const WA_ST = { simulated: 'Simulated', sending: 'Sending', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Failed', skipped: 'Not sent', received: 'Received' };
 const waPhone = p => { const d = String(p || ''); return d.startsWith('591') && d.length === 11 ? `+591 ${d.slice(3, 6)} ${d.slice(6)}` : d && /^\d+$/.test(d) ? '+' + d : d; };
 const waBubble = m => `<div class="wa-msg ${m.kind === 'reply' ? 'in' : 'out'}"><div class="wa-meta"><b>${t(WA_KIND[m.kind] || m.kind)}</b>${(m.template || m.via) === 'callmebot' ? ' · CallMeBot' : ''} · ${m.kind === 'reply' ? t('from {p}', { p: esc(waPhone(m.to || m.to_phone)) }) : t('to {p}', { p: esc(waPhone(m.to || m.to_phone)) })}</div><p class="wa-b" lang="es">${esc(m.body || '').replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</p>${m.link ? `<a class="btn sm wa-real" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">${WA_ICON}${t('Send it for real to your WhatsApp')}</a>` : ''}</div>`;
@@ -1390,7 +1464,7 @@ function vClub() {
   </div>`;
 }
 /* ---------- render ---------- */
-const ROUTES = { home: vHome, treatments: vTreatments, club: vClub, book: vBook, booked: vBooked, account: vAccount, admin: vAdmin, 'admin-clients': vAdminClients, 'admin-treatments': vAdminTreatments, 'admin-hours': vAdminHours, 'admin-team': vAdminTeam, 'admin-whatsapp': vAdminWhatsApp, 'admin-settings': vAdminSettings, 'admin-points': vAdminPoints, 'admin-rewards': vAdminRewards, 'admin-slides': vAdminSlides };
+const ROUTES = { home: vHome, treatments: vTreatments, club: vClub, book: vBook, booked: vBooked, account: vAccount, admin: vAdmin, 'admin-clients': vAdminClients, 'admin-treatments': vAdminTreatments, 'admin-hours': vAdminHours, 'admin-team': vAdminTeam, 'admin-whatsapp': vAdminWhatsApp, 'admin-settings': vAdminSettings, 'admin-points': vAdminPoints, 'admin-rewards': vAdminRewards, 'admin-slides': vAdminSlides, 'admin-payments': vAdminPayments };
 const TITLES = { club: 'Club Depilaser', treatments: 'Treatments & offers', book: 'Book now', booked: 'You’re booked', account: 'My account' };
 let drawnRoute = null;
 let keepAct = null;
@@ -1440,7 +1514,7 @@ async function route() {
   const h = location.hash.slice(1) || 'home';
   S.route = ROUTES[h] ? h : 'home'; S.menu = false; S.msg = null; S.adm.confirm = null;
   if (S.route.startsWith('admin') && isStaff() && S.user.must_change) S.route = 'account';
-  else if (S.route.startsWith('admin') && !(['admin', 'admin-points'].includes(S.route) ? isStaff() : isAdmin())) { S.route = 'account'; S.msg = { t: S.user ? t('That area is for staff only.') : t('Sign in with a staff account to open admin.'), err: true }; }
+  else if (S.route.startsWith('admin') && !(['admin', 'admin-points', 'admin-payments'].includes(S.route) ? isStaff() : isAdmin())) { S.route = 'account'; S.msg = { t: S.user ? t('That area is for staff only.') : t('Sign in with a staff account to open admin.'), err: true }; }
   await run(async () => {
     if (S.route === 'book') await loadCal();
     if (S.route === 'account') await loadMy();
@@ -1449,6 +1523,7 @@ async function route() {
     if (S.route === 'admin-clients') await loadAdminBasics();
     if (S.route === 'admin-points') { await loadAdminBasics(); await loadPts(); }
     if (S.route === 'admin-rewards') await loadRw();
+    if (S.route === 'admin-payments') await loadPays();
     if (S.route === 'admin-slides') S.adm.slides = (await api('admin/slides')).slides;
     if (S.route === 'admin-treatments') { S.adm.treatments = (await api('admin/treatments')).treatments; S.adm.promos = (await api('admin/promos')).promos; }
     if (S.route === 'admin-hours' || S.route === 'admin-settings') await loadSettings();
@@ -1497,6 +1572,8 @@ document.addEventListener('click', e => {
     case 'vresend': return run(async () => { const r = await api('register/resend', 'POST', { phone: S.ver.phone }); if (r.waPreview) S.ver.preview = r.waPreview; }, t('We sent you a new code.')).then(() => $('#v-c')?.focus());
     case 'confirm': { const day = S.bk.day, start = S.bk.start, items = [...S.cart];
       return run(async () => { const r = await api('my/bookings', 'POST', { items, day, start, notes: val('bk-notes'), wa: checked('bk-wa') }); await loadMy(); S.last = S.my.find(b => b.id === r.id); S.lastWa = { sent: !!r.wa, preview: r.waPreview || [] }; S.cart = []; saveCart(); S.bk.start = null; clear(['bk-notes']); location.hash = '#booked'; }, null).then(() => { if (S.msg?.err) loadCal().then(draw); }); }
+    case 'payview': S.last = S.my.find(b => b.id === +d.id); location.hash = '#booked'; return;
+    case 'paypick': S.adm.paySel = +d.id; S.adm.paySent = null; return draw();
     case 'mylock': S.lockTip = S.lockTip === +d.id ? null : +d.id; return draw();
     case 'mycancel': if (!two('b' + d.id)) return; return run(async () => { await api(`my/bookings/${d.id}/cancel`, 'POST', {}); await loadMy(); }, t('Your visit is cancelled.'));
     case 'out': return run(async () => { await api('logout', 'POST', {}); S.user = null; S.my = []; S.bk.tab = 'login'; Object.assign(S.adm, { pts: null, psel: null, pq: '', rw: null, plog: null, editR: null, rdPick: null, data: null, clients: [], staff: [], settings: null, blocks: [], sel: null, q: '', editT: null, temp: null, stemp: null, confirm: null, day: TODAY, nb: { items: [], client: '', force: false, slots: [] } }); location.hash = '#home'; }, null);
@@ -1723,6 +1800,10 @@ document.addEventListener('submit', e => {
       return run(async () => { const r = await api('register', 'POST', { name: val('r-n'), email: val('r-e'), phone: val('r-p'), password: raw('r-w'), wa: checked('r-wa'), website: val('r-web'), ft: Date.now() - (S.regShown || Date.now()) }); clear(['r-w']);
         if (r.verify) { S.ver = { phone: r.phone, to: r.to, minutes: r.minutes, preview: r.waPreview || [], demo: r.demoCode }; return; }
         await signedUp(r.user); }, null).then(() => $('#v-c')?.focus()); }
+    case 'pay': {
+      if (!checked('py-v')) { say(t('Check the payment in the bank app first, then tick the box.'), 1); return $('#py-v')?.focus(); }
+      const id = +f.dataset.id;
+      return run(async () => { const r = await api(`staff/payments/${id}`, 'POST', { amount: +val('py-a').replace(',', '.'), how: $('#py-h').value, ref: val('py-r'), verified: true }); await loadPays(); S.adm.paySent = r.waPreview || []; }, t('Payment recorded. The visit is confirmed.')); }
     case 'verify': {
       const code = val('v-c').replace(/\D/g, ''); if (code.length !== 4) { say(t('Enter the 4-digit code.'), 1); return $('#v-c')?.focus(); }
       return run(async () => { await signedUp((await api('register/verify', 'POST', { phone: S.ver.phone, code })).user); }, t('Welcome! Your account is ready.')); }

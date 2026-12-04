@@ -447,5 +447,30 @@ button.locked{opacity:.55;cursor:help}
 .linkrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:12px}
 .resume{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--blush);border:1px solid var(--line)}
 
+/* payment before the visit */
+.chip.paypend{background:#fbefe2;color:#8a4512;border:1px solid #ecc9a3}
+.chip.paydone{background:#e5f2e9;color:#22603a;border:1px solid #b7d9c2}
+.paystate{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+.paybox{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.paybox h3{margin:0 0 6px;font-size:15px}.paybox .total{display:flex;justify-content:space-between;font-size:17px;margin-bottom:6px}
+.payhead{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.payhead h1{margin:0}
+.paydue{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;padding:12px 14px;border-radius:14px;background:#fbefe2;border:1px solid #ecc9a3;color:#5a3410}
+.paydue .left{font-size:22px;font-weight:600;color:#8a4512;font-variant-numeric:tabular-nums}
+.payqrbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:center}
+.payqrbox .lbl{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d)}.payqrbox .amt{font-size:30px}
+.payqrbox svg{width:180px;height:180px;border-radius:8px}
+.paywa{display:flex;justify-content:center;margin:14px 0 8px;background:#1f9d55;border-color:#1f9d55;color:#fff}.paywa .wa-i{fill:#fff}
+.paygrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start;margin-top:14px}
+@media(max-width:860px){.paygrid{grid-template-columns:1fr}}
+.paylist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.payrow{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.payrow.on{border:2px solid var(--gold);padding:11px 13px}.payrow .due{font-size:13px;font-weight:600;color:#8a4512;text-align:end}.payrow .due.soon{color:#b42318}.payrow .r{text-align:end}
+.payd-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.payd-h h2{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.tiles div{background:var(--blush);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.tiles b{font-size:20px}.tiles b.gold{color:var(--gold-d)}
+.paycheck{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fbefe2;color:#5a3410;align-items:flex-start}
+:root[data-mode=dark] .paydue,:root[data-mode=dark] .paycheck,:root[data-mode=dark] .chip.paypend{background:#4a3524;color:#f6d9bd;border-color:#6d4a2c}
+:root[data-mode=dark] .paydue .left,:root[data-mode=dark] .payrow .due{color:#f3b884}
+:root[data-mode=dark] .chip.paydone{background:#21402c;color:#bfe5cb;border-color:#2f5a3e}
+
 /* demo chip */
 .demo-chip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;padding:10px 14px;border:1px dashed var(--gold);border-radius:14px;color:var(--mute);font-size:13px}
