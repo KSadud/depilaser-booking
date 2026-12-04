@@ -3,7 +3,7 @@
    Data lives in this browser's localStorage; nothing is sent anywhere. The real site uses server.js. */
 (function () {
   'use strict';
-  const KEY = 'depilaser-demo-v21', STEP = 15;
+  const KEY = 'depilaser-demo-v22', STEP = 15;
   let mem = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return mem; } };
   let full = false; const save = db => { mem = db; full = false; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { full = true; } };
@@ -27,7 +27,7 @@
   const DEFAULTS = {
     name: 'Depilaser', tagline: 'Depilación láser médica con láser diodo. Piel suave, sin jalones. Reserva en un minuto.',
     about: 'Depilación láser médica en Santa Cruz. Cada visita empieza con una breve consulta, y cada cabina se limpia entre clientes.',
-    phone: '+591 600 35789', email: '', address: 'Av. Alemana y 2do Anillo, Santa Cruz', cur: 'Bs', promos: [{ id: 1, name: 'Black Friday', name_en: 'Black Friday', starts: '2026-11-05', ends: '2026-11-29' }], waAlertTo: '+591 70000000', waCmb: [], booths: 3, cancelHours: 24, leadHours: 2, windowDays: 60,
+    phone: '+591 600 35789', email: '', address: 'Av. Alemana y 2do Anillo, Santa Cruz', cur: 'Bs', promos: [{ id: 1, name: 'Black Friday', name_en: 'Black Friday', starts: '2026-11-05', ends: '2026-11-29' }], waAlertTo: '+591 70000000', waCmb: [], booths: 3, cancelHours: 48, leadHours: 2, windowDays: 60,
     rewards: { per10: 1, classes: [{ key: 'pearl', min: 0, mult: 1 }, { key: 'gold', min: 700, mult: 1.1 }, { key: 'platinum', min: 2500, mult: 1.25 }, { key: 'diamond', min: 4500, mult: 1.5 }] },
     hours: { 0: null, 1: ['09:00', '19:00'], 2: ['09:00', '19:00'], 3: ['09:00', '19:00'], 4: ['09:00', '19:00'], 5: ['09:00', '19:00'], 6: ['09:00', '15:00'] }
   };
@@ -354,7 +354,7 @@
     if (R('POST', /^my\/bookings\/\d+\/cancel$/)) {
       need(); const b = db.bookings.find(x => x.id === id3 && x.client_id === me.id && x.status === 'booked');
       if (!b) throw bad('That booking can’t be cancelled.');
-      if (minutesUntil(b.day, b.start) < db.settings.cancelHours * 60) throw bad(`Online cancellation closes ${db.settings.cancelHours} hours before your visit. Please call us.`);
+      if (minutesUntil(b.day, b.start) < db.settings.cancelHours * 60) throw bad(`Appointments can only be cancelled at least ${db.settings.cancelHours} hours before.`);
       setStatus(db, b, 'cancelled'); const u = me, p = [u.name, waDate(b.day), waTime(b.start)], cmb = cmbList(db), viaCmb = new Set(cmb.map(x => waNorm(x.phone))); cmb.forEach(r => cmbSend(db, b.id, 'cancel', r, p)); for (const to of String(db.settings.waAlertTo || '').split(',').map(x => x.trim()).filter(Boolean)) if (!viaCmb.has(waNorm(to))) waSend(db, b.id, 'cancel', to, p); return done({ ok: true });
     }
     if (R('PATCH', /^my\/profile$/)) {
