@@ -442,5 +442,10 @@ button.locked{opacity:.55;cursor:help}
 .bubble .wa-btn .wa-i{fill:#fff}
 @media(prefers-reduced-motion:no-preference){.bubble{animation:rise .2s ease-out both}}
 
+/* sign-up code */
+.codein{font-size:28px;letter-spacing:.5em;text-align:center;font-variant-numeric:tabular-nums;max-width:220px;padding-inline:.5em 0}
+.linkrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:12px}
+.resume{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--blush);border:1px solid var(--line)}
+
 /* demo chip */
 .demo-chip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;padding:10px 14px;border:1px dashed var(--gold);border-radius:14px;color:var(--mute);font-size:13px}

@@ -123,6 +123,8 @@ const ES = {
   "Staff accounts need an email to sign in.": "Las cuentas del personal necesitan un email para iniciar sesión.",
   "Too many codes requested. Wait an hour or ask us at the front desk.": "Pediste demasiados códigos. Espera una hora o pídelo en recepción.",
   "That code has expired. Ask for a new one.": "Ese código venció. Pide uno nuevo.",
+  "We just sent a code to this number. Wait a minute before asking for another.": "Acabamos de enviar un código a este número. Espera un minuto antes de pedir otro.",
+  "Start again: fill in the form to get a code.": "Vuelve a empezar: completa el formulario para recibir un código.",
   "That code isn’t right. Check the WhatsApp message and try again.": "Ese código no es correcto. Revisa el mensaje de WhatsApp e intenta de nuevo.",
   "Password reset code": "Código para cambiar contraseña",
   "Test mode: the hello_world sample can’t carry a code. Set WA_TEMPLATES=custom once the codigo_acceso template is approved.": "Modo de prueba: el ejemplo hello_world no puede llevar un código. Usa WA_TEMPLATES=custom cuando Meta apruebe la plantilla codigo_acceso.",
@@ -574,6 +576,19 @@ const ES = {
   "This reward is for the Platinum and Diamond class.": "Esta recompensa es para las clases Platino y Diamante.",
   "A reward costs between 0 and 100000 points.": "Una recompensa cuesta entre 0 y 100000 puntos.",
   "A free reward needs a limit of times per year.": "Una recompensa gratis necesita un límite de veces por año.",
+  // phone check at sign-up
+  "Verify your number": "Verifica tu número",
+  "Verification code": "Código de verificación",
+  "We sent a 4-digit code by WhatsApp to {p}. It works for {m} minutes.": "Te enviamos un código de 4 dígitos por WhatsApp al {p}. Vale por {m} minutos.",
+  "Demo: this is the WhatsApp message the client receives. The code is always {c}.": "Demo: este es el mensaje de WhatsApp que recibe la persona. El código siempre es {c}.",
+  "Your account is created once the number is verified.": "Tu cuenta se crea cuando verificamos el número.",
+  "Verify and create account": "Verificar y crear cuenta",
+  "Change number": "Cambiar número",
+  "Enter the 4-digit code.": "Escribe el código de 4 dígitos.",
+  "We sent you a new code.": "Te enviamos un código nuevo.",
+  "You’ll sign in with this number. We’ll send a code to it by WhatsApp to check it’s yours.": "Iniciarás sesión con este número. Te enviaremos un código por WhatsApp para confirmar que es tuyo.",
+  "Your visit in progress is saved: {x}.": "Tu reserva en curso está guardada: {x}.",
+  "Continue booking": "Continuar reserva",
   // welcome + tour
   "Welcome, {n}": "Te damos la bienvenida, {n}",
   "You’re in Club Depilaser": "Ya eres parte del Club Depilaser",
@@ -779,9 +794,16 @@ function authForms(where) {
   const tab = S.bk.tab || 'login', c = cfg();
   if (tab === 'register' && !S.regShown) S.regShown = Date.now();
   const tabs = `<div class="tabs" role="group" aria-label="${t('Sign in or create account')}"><button class="sm" data-act="tab" data-t="login" aria-pressed="${tab === 'login'}">${t('Sign in')}</button><button class="sm" data-act="tab" data-t="register" aria-pressed="${tab === 'register'}">${t('Create account')}</button></div>`;
+  if (tab === 'register' && S.ver) { const V = S.ver; return `<form data-form="verify" data-where="${where}" novalidate>
+    <h2 class="sub">${t('Verify your number')}</h2>
+    <p>${t('We sent a 4-digit code by WhatsApp to {p}. It works for {m} minutes.', { p: `<b class="nw">${esc(V.to)}</b>`, m: V.minutes || 10 })}</p>
+    ${V.preview?.length ? `<div class="wa-demo"><p class="note">${t('Demo: this is the WhatsApp message the client receives. The code is always {c}.', { c: `<b>${esc(V.demo)}</b>` })}</p>${V.preview.map(waBubble).join('')}</div>` : ''}
+    <label for="v-c">${t('Code')}</label><input id="v-c" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" required aria-describedby="v-c-h"><p class="note" id="v-c-h">${t('Your account is created once the number is verified.')}</p>
+    <button class="pri" style="width:100%;margin-top:16px">${t('Verify and create account')}</button>
+    <p class="linkrow"><button type="button" class="linkbtn" data-act="vresend">${t('Send a new code')}</button><button type="button" class="linkbtn" data-act="vback">${t('Change number')}</button></p></form>`; }
   if (tab === 'register') return `${tabs}<form data-form="reg" data-where="${where}" novalidate>
-    <label for="r-n">${t('Full name')}</label><input id="r-n" required autocomplete="name">
-    <label for="r-p">${t('Mobile (WhatsApp)')}</label><input id="r-p" type="tel" required autocomplete="tel" inputmode="tel" placeholder="7123 4567" aria-describedby="r-p-h"><p class="note" id="r-p-h">${t('You’ll sign in with this number. We use it for your appointment confirmations.')}</p>
+    <label for="r-n">${t('Full name')}</label><input id="r-n" required autocomplete="name" value="${esc(S.regVals?.n || '')}">
+    <label for="r-p">${t('Mobile (WhatsApp)')}</label><input id="r-p" type="tel" required autocomplete="tel" inputmode="tel" placeholder="7123 4567" aria-describedby="r-p-h" value="${esc(S.regVals?.p || '')}"><p class="note" id="r-p-h">${t('You’ll sign in with this number. We’ll send a code to it by WhatsApp to check it’s yours.')}</p>
     <label for="r-e">${t('Email (optional)')}</label><input id="r-e" type="email" autocomplete="email" aria-describedby="r-e-h"><p class="note" id="r-e-h">${t('Another way to sign in and to recover your account.')}</p>
     ${pwField('r-w', t('Password, 8 or more characters'), 'new-password')}
     <div class="hp" aria-hidden="true"><label for="r-web">Website</label><input id="r-web" tabindex="-1" autocomplete="off"></div>
@@ -1062,7 +1084,7 @@ function vAccount() {
     <details class="rwlist"><summary>${t('Rewards you can get')}</summary><ul class="rws">${P.rewards.map(r => { const need = r.points - P.balance, why = r.unlocked === false ? t('Unlocks at {c}', { c: clsName(r.min_class) }) : r.left === 0 ? t('Already used this year') : need > 0 ? t('{n} to go', { n: ptsN(need) }) : t('Ask at the front desk');
       return `<li class="${r.unlocked === false ? 'locked' : ''}"><div><b>${esc(rwName(r))}</b> ${tierBadge(r.min_class)}${rwDesc(r) ? `<div class="note">${esc(rwDesc(r))}</div>` : ''}${r.per_year ? `<div class="note">${perYear(r.per_year)}</div>` : ''}</div><div class="rwp"><b>${rwCost(r)}</b><span class="note">${why}</span></div></li>`; }).join('')}</ul></details>
     ${P.history.length ? `<details class="rwlist"><summary>${t('Points history')}</summary><ul class="ptslog">${P.history.map(h => `<li><span class="note nw">${esc(dl(keyOf(new Date(h.created_at)), { day: 'numeric', month: 'short' }))}</span><span>${esc(ptsWhat(h))}</span>${ptsDelta(h.delta)}</li>`).join('')}</ul></details>` : ''}</section>` : '';
-  return `<div class="wrap page"><div class="acct-head"><h1>${t('Hello, {n}', { n: esc(u.name.split(' ')[0]) })}</h1><button data-act="out">${t('Sign out')}</button></div>${msgBox()}<div class="grid"><div>${ptsPanel}${pkPanel}<section class="panel upcoming"><div class="bar"><h2>${t('Upcoming visits')}</h2><a class="btn pri sm" href="#treatments">${t('Book again')}</a></div>
+  return `<div class="wrap page"><div class="acct-head"><h1>${t('Hello, {n}', { n: esc(u.name.split(' ')[0]) })}</h1><button data-act="out">${t('Sign out')}</button></div>${msgBox()}${cartTreats().length ? `<div class="resume" role="note"><span>${t('Your visit in progress is saved: {x}.', { x: esc(cartTreats().map(x => x.name).join(', ')) })}</span><a class="btn pri sm" href="#book">${t('Continue booking')}</a></div>` : ''}<div class="grid"><div>${ptsPanel}${pkPanel}<section class="panel upcoming"><div class="bar"><h2>${t('Upcoming visits')}</h2><a class="btn pri sm" href="#treatments">${t('Book again')}</a></div>
     ${up.length ? `<ul class="blist">${up.map(b => { const can = until(b.day, b.start) >= c.cancelHours * 60; return `<li><div class="t">${tl(b.start)}</div><div class="c"><div><b>${dlong(b.day)}</b><div class="note">${itemsList(b)}</div></div>${can ? `<button class="sm warn" data-act="mycancel" data-id="${b.id}">${S.adm.confirm === 'b' + b.id ? t('Tap again to cancel') : t('Cancel')}</button>` : `<span class="lockwrap"><button class="sm warn locked" data-act="mylock" data-id="${b.id}" aria-disabled="true" aria-expanded="${S.lockTip === b.id}" aria-controls="lock-${b.id}">${t('Cancel')}</button>${S.lockTip === b.id ? `<span class="bubble" id="lock-${b.id}" role="status"><span>${t('This appointment can no longer be cancelled: there are less than {h} hours left before it.', { h: +c.cancelHours })}</span>${waClinic() ? `<a class="btn sm wa-btn" href="${waClinic()}" target="_blank" rel="noopener noreferrer">${WA_ICON}${t('Questions? Write to us on WhatsApp')}</a>` : ''}</span>` : ''}</span>`}</div></li>`; }).join('')}</ul>` : `<p class="note">${t('No upcoming visits.')}</p>`}${cancelRule(+c.cancelHours)}</section>
     ${past.length ? `<section class="panel"><h2>${t('Past visits')}</h2><ul class="blist">${past.map(b => `<li class="${esc(b.status)}"><div class="t">${dl(b.day, { day: 'numeric', month: 'short' })}</div><div class="c"><div class="who">${b.items.map(i => esc(iName(i)) + (i.session_no ? ` <span class="chip sess">${i.session_no}/${i.pkg_total}</span>` : '')).join(', ')}</div><span class="chip ${esc(b.status)}">${esc(stName(b.status === 'booked' ? 'done' : b.status))}</span></div></li>`).join('')}</ul></section>` : ''}</div>
   <aside class="panel"><h2>${t('Your details')}</h2><form data-form="profile"><label for="pf-n">${t('Name')}</label><input id="pf-n" value="${esc(u.name)}" required autocomplete="name"><label for="pf-p">${t('Mobile (WhatsApp)')}</label><input id="pf-p" type="tel" value="${esc(u.phone || '')}" autocomplete="tel" aria-describedby="pf-p-h"><p class="note" id="pf-p-h">${t('You sign in with this number.')}</p><label for="pf-e">${t('Email (optional)')}</label><input id="pf-e" type="email" value="${esc(u.email || '')}" autocomplete="email"><label class="check"><input type="checkbox" id="pf-wa"${u.wa_optin !== false ? ' checked' : ''}> ${t('Send me my appointment confirmations on WhatsApp')}</label><button class="sm">${t('Save details')}</button></form>
@@ -1320,10 +1342,10 @@ async function shrinkImage(file) {
   return { data, small: bmp.width < 1200 ? bmp.width : 0 };
 }
 const WA_ICON = '<svg class="wa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Zm0 1.8a7.7 7.7 0 1 1-3.9 14.3l-.3-.2-2.9.8.8-2.8-.2-.3A7.7 7.7 0 0 1 12 4.3Zm-3.1 3.9c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.2 5 4.3 2.5 1 3 .8 3.5.7.6 0 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4l-.5-.3-1.7-.8c-.3-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5Z"/></svg>';
-const WA_KIND = { alert: 'Booking alert to the business', confirm: 'Confirmation to the client', cancel: 'Cancellation alert', reply: 'Client’s reply', reset: 'Password reset code' };
+const WA_KIND = { alert: 'Booking alert to the business', confirm: 'Confirmation to the client', cancel: 'Cancellation alert', reply: 'Client’s reply', reset: 'Verification code' };
 const WA_ST = { simulated: 'Simulated', sending: 'Sending', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Failed', skipped: 'Not sent', received: 'Received' };
 const waPhone = p => { const d = String(p || ''); return d.startsWith('591') && d.length === 11 ? `+591 ${d.slice(3, 6)} ${d.slice(6)}` : d && /^\d+$/.test(d) ? '+' + d : d; };
-const waBubble = m => `<div class="wa-msg ${m.kind === 'reply' ? 'in' : 'out'}"><div class="wa-meta"><b>${t(WA_KIND[m.kind] || m.kind)}</b>${(m.template || m.via) === 'callmebot' ? ' · CallMeBot' : ''} · ${m.kind === 'reply' ? t('from {p}', { p: esc(waPhone(m.to || m.to_phone)) }) : t('to {p}', { p: esc(waPhone(m.to || m.to_phone)) })}</div><p class="wa-b" lang="es">${esc(m.body || '')}</p>${m.link ? `<a class="btn sm wa-real" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">${WA_ICON}${t('Send it for real to your WhatsApp')}</a>` : ''}</div>`;
+const waBubble = m => `<div class="wa-msg ${m.kind === 'reply' ? 'in' : 'out'}"><div class="wa-meta"><b>${t(WA_KIND[m.kind] || m.kind)}</b>${(m.template || m.via) === 'callmebot' ? ' · CallMeBot' : ''} · ${m.kind === 'reply' ? t('from {p}', { p: esc(waPhone(m.to || m.to_phone)) }) : t('to {p}', { p: esc(waPhone(m.to || m.to_phone)) })}</div><p class="wa-b" lang="es">${esc(m.body || '').replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</p>${m.link ? `<a class="btn sm wa-real" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">${WA_ICON}${t('Send it for real to your WhatsApp')}</a>` : ''}</div>`;
 function vAdminWhatsApp() {
   const w = S.adm.wa; if (!w) return `${head()}</div>`;
   const st = w.status, demo = cfg().wa === 'demo';
@@ -1471,6 +1493,8 @@ document.addEventListener('click', e => {
       return run(async () => { await api('admin/packages/' + p.id, 'PATCH', { used: p.used + +d.d }); A.clients = (await api('admin/clients')).clients; }, t('Sessions updated.')); }
     case 'pkcancel': if (!two('k' + d.id)) return; return run(async () => { await api('admin/packages/' + d.id, 'PATCH', { status: 'cancelled' }); A.clients = (await api('admin/clients')).clients; }, t('Package cancelled.'));
     case 'fpagain': S.fp.sent = false; return draw();
+    case 'vback': S.ver = null; draw(); return $('#r-n')?.focus();
+    case 'vresend': return run(async () => { const r = await api('register/resend', 'POST', { phone: S.ver.phone }); if (r.waPreview) S.ver.preview = r.waPreview; }, t('We sent you a new code.')).then(() => $('#v-c')?.focus());
     case 'confirm': { const day = S.bk.day, start = S.bk.start, items = [...S.cart];
       return run(async () => { const r = await api('my/bookings', 'POST', { items, day, start, notes: val('bk-notes'), wa: checked('bk-wa') }); await loadMy(); S.last = S.my.find(b => b.id === r.id); S.lastWa = { sent: !!r.wa, preview: r.waPreview || [] }; S.cart = []; saveCart(); S.bk.start = null; clear(['bk-notes']); location.hash = '#booked'; }, null).then(() => { if (S.msg?.err) loadCal().then(draw); }); }
     case 'mylock': S.lockTip = S.lockTip === +d.id ? null : +d.id; return draw();
@@ -1524,7 +1548,7 @@ document.addEventListener('change', e => {
   if (x.dataset.nb) { S.adm.nb[x.dataset.nb] = x.value; }
   if (x.id === 'b-all') { const f = $('#b-f'), to = $('#b-t'); if (x.checked) { f.value = 0; to.value = 1440; } f.disabled = to.disabled = x.checked; }
 });
-document.addEventListener('input', e => { if (e.target.id === 'q') { S.adm.q = e.target.value; draw(); } if (e.target.id === 'pq') { S.adm.pq = e.target.value; draw(); } });
+document.addEventListener('input', e => { if (e.target.id === 'v-c') { const v = e.target.value.replace(/\D/g, '').slice(0, 4); if (v !== e.target.value) e.target.value = v; if (v.length === 4) e.target.form?.requestSubmit(); return; } if (e.target.id === 'q') { S.adm.q = e.target.value; draw(); } if (e.target.id === 'pq') { S.adm.pq = e.target.value; draw(); } });
 document.addEventListener('change', async e => {
   const A = S.adm, id = e.target.id; if (!id?.startsWith('sl-') || S.route !== 'admin-slides') return;
   const keepText = () => { A.slPrev = { title: val('sl-t'), text: val('sl-x'), button: val('sl-b') }; };
@@ -1682,19 +1706,26 @@ document.addEventListener('click', e => {
   if (a === 'ovl-x') ovlClose();
   else if (a === 'tour-go') tourStart();
   else if (a === 'tour-back') tourGo(TS.i - 1, -1);
-  else if (a === 'tour-next') { if (TS.steps[TS.i].end) { ovlClose(true); location.hash = '#treatments'; } else tourGo(TS.i + 1, 1); }
+  else if (a === 'tour-next') { if (TS.steps[TS.i].end) { ovlClose(true); location.hash = cartTreats().length ? '#book' : '#treatments'; } else tourGo(TS.i + 1, 1); }
 }, true);
 
 /* ---------- forms ---------- */
 document.addEventListener('submit', e => {
   e.preventDefault(); S.msg = null; const f = e.target, A = S.adm;
+  const signedUp = async user => { S.user = user; S.ver = null; S.regVals = null; S.regShown = 0; S.bk.tab = 'login'; if (user?.role === 'client') store.set(WKEY(user.id), 'pending'); if (S.route !== 'account') location.hash = '#account'; await loadMy(); };
   const after = async () => { if (f.dataset.where === 'book') await loadSlots(); else { await loadMy(); if (isStaff() && S.route === 'account' && !S.user.must_change) location.hash = '#admin'; } };
   switch (f.dataset.form) {
     case 'login': return run(async () => { S.user = (await api('login', 'POST', { login: val('l-e'), password: raw('l-w') })).user; clear(['l-w']); await after(); }, null);
     case 'reg': {
       const miss = [['r-n', t('Enter your full name.')], ['r-p', t('Enter your mobile number.')], ['r-w', t('Choose a password of 8 or more characters.')]].find(([id]) => id === 'r-w' ? raw(id).length < 8 : !val(id));
       if (miss) { say(miss[1], 1); return document.getElementById(miss[0])?.focus(); }
-      return run(async () => { S.user = (await api('register', 'POST', { name: val('r-n'), email: val('r-e'), phone: val('r-p'), password: raw('r-w'), wa: checked('r-wa'), website: val('r-web'), ft: Date.now() - (S.regShown || Date.now()) })).user; S.regShown = 0; S.bk.tab = 'login'; clear(['r-w']); if (S.user?.role === 'client') store.set(WKEY(S.user.id), 'pending'); await after(); }, t('Welcome! Your account is ready.')); }
+      S.regVals = { n: val('r-n'), p: val('r-p'), e: val('r-e') };
+      return run(async () => { const r = await api('register', 'POST', { name: val('r-n'), email: val('r-e'), phone: val('r-p'), password: raw('r-w'), wa: checked('r-wa'), website: val('r-web'), ft: Date.now() - (S.regShown || Date.now()) }); clear(['r-w']);
+        if (r.verify) { S.ver = { phone: r.phone, to: r.to, minutes: r.minutes, preview: r.waPreview || [], demo: r.demoCode }; return; }
+        await signedUp(r.user); }, null).then(() => $('#v-c')?.focus()); }
+    case 'verify': {
+      const code = val('v-c').replace(/\D/g, ''); if (code.length !== 4) { say(t('Enter the 4-digit code.'), 1); return $('#v-c')?.focus(); }
+      return run(async () => { await signedUp((await api('register/verify', 'POST', { phone: S.ver.phone, code })).user); }, t('Welcome! Your account is ready.')); }
     case 'forgot': return run(async () => { const phone = val('f-p'); const r = await api('password/forgot', 'POST', { phone }); S.fp = { phone, sent: true, preview: r.waPreview || [] }; }, null).then(() => $('#f-c')?.focus());
     case 'reset': return run(async () => { S.user = (await api('password/reset', 'POST', { phone: S.fp.phone, code: val('f-c'), password: raw('f-w') })).user; S.fp = null; S.bk.tab = 'login'; await after(); }, t('Password changed. You’re signed in.'));
     case 'cpw': return run(async () => { await api('my/password', 'POST', { current: raw('c-o'), next: raw('c-n') }); S.user.must_change = false; clear(['c-o', 'c-n']); await loadMy(); if (isStaff()) location.hash = '#admin'; }, t('Password changed.'));

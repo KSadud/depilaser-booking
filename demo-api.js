@@ -3,7 +3,7 @@
    Data lives in this browser's localStorage; nothing is sent anywhere. The real site uses server.js. */
 (function () {
   'use strict';
-  const KEY = 'depilaser-demo-v22', STEP = 15;
+  const KEY = 'depilaser-demo-v23', STEP = 15;
   let mem = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return mem; } };
   let full = false; const save = db => { mem = db; full = false; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { full = true; } };
@@ -168,6 +168,7 @@
     cancel: 'Cita cancelada: {{1}} canceló su cita del {{2}} a las {{3}}. El horario vuelve a estar disponible en la agenda.',
   };
   const waNorm = raw => { let d = String(raw || '').replace(/[^\d+]/g, ''); if (d.startsWith('+')) d = d.slice(1); else if (d.startsWith('00')) d = d.slice(2); else if (d.length <= 9) d = '591' + d.replace(/^0+/, ''); d = d.replace(/\D/g, ''); return d.length >= 10 && d.length <= 15 ? d : ''; };
+const signupCode = (db, phone) => { const d = String(phone).replace(/\D/g, ''); db.wa = db.wa || []; const m = { id: ++db.n, kind: 'reset', to_phone: waNorm(phone), template: 'codigo_acceso', body: '*0000* es tu código de verificación. Por tu seguridad, no lo compartas.', status: 'simulated', created_at: Date.now() }; db.wa.push(m); return { verify: true, phone, to: '•••• ' + d.slice(-4), minutes: 10, demoCode: '0000', waPreview: [{ kind: 'reset', to: m.to_phone, body: m.body }] }; };
   const waDate = day => new Intl.DateTimeFormat('es-BO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'));
   const waTime = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
   function waSend(db, bookingId, kind, to, p) {
@@ -310,7 +311,7 @@
     const ids = s => String(s || '').split(',').filter(Boolean).map(Number);
     const R = (m, re) => method === m && re.test(path);
 
-    if (R('GET', /^config$/)) { const s = db.settings; return { settings: { name: s.name, tagline: s.tagline, about: s.about, phone: s.phone, email: s.email, address: s.address, cur: s.cur, hours: s.hours, cancelHours: s.cancelHours, leadHours: s.leadHours, windowDays: s.windowDays, promos: promosOf(db).filter(p => promoState(p) === 'active').map(({ name, name_en, ends }) => ({ name, name_en, ends })), today: todayKey(), wa: 'demo' }, slides: liveSlides(db), treatments: db.treatments.filter(t => onSale(db, t)).sort((a, b) => a.sort - b.sort) }; }
+    if (R('GET', /^config$/)) { const s = db.settings; return { settings: { name: s.name, tagline: s.tagline, about: s.about, phone: s.phone, email: s.email, address: s.address, cur: s.cur, hours: s.hours, cancelHours: s.cancelHours, leadHours: s.leadHours, windowDays: s.windowDays, promos: promosOf(db).filter(p => promoState(p) === 'active').map(({ name, name_en, ends }) => ({ name, name_en, ends })), today: todayKey(), wa: 'demo', verify: true }, slides: liveSlides(db), treatments: db.treatments.filter(t => onSale(db, t)).sort((a, b) => a.sort - b.sort) }; }
     if (R('GET', /^me$/)) return { user: pub(me) };
     if (R('GET', /^availability$/)) return { slots: freeStarts(db, String(q.get('day')), treatsFrom(db, ids(q.get('items')), staff, me?.id), staff) };
     if (R('GET', /^calendar$/)) { const tr = treatsFrom(db, ids(q.get('items')), false, me?.id), out = {}; for (let i = 0; i < 21; i++) { const k = addDays(todayKey(), i); out[k] = freeStarts(db, k, tr, false).length; } return { counts: out }; }
@@ -323,7 +324,19 @@
       if (same?.password_hash) throw bad('There’s already an account with this phone number. Sign in, or use “Forgot your password?”.', 409);
       if (same) throw bad('We already have a client record with this phone from an earlier visit. To protect your details, ask us at the front desk or on WhatsApp to activate your access.', 409);
       if (email && db.users.some(u => u.email === email)) throw bad('An account with that email already exists. Sign in instead, or ask us to set up your login.', 409);
-      const salt = rid(), u = { id: ++db.n, role: 'client', name, email, phone, wa_optin: body.wa === false ? 0 : 1, notes: '', salt, password_hash: await hash(pw, salt), must_change: 0, created_at: Date.now(), last_login: Date.now() };
+      // Step 1 of 2: the real site sends a 4-digit code by WhatsApp; in the demo the code is always 0000.
+      const salt = rid(); db.signups = db.signups || {};
+      db.signups[waNorm(phone)] = { name, email, phone, wa_optin: body.wa === false ? 0 : 1, salt, password_hash: await hash(pw, salt), exp: Date.now() + 10 * 6e4, tries: 0 };
+      return done(signupCode(db, phone));
+    }
+    if (R('POST', /^register\/resend$/)) { const p = (db.signups || {})[waNorm(body.phone)]; if (!p) throw bad('Start again: fill in the form to get a code.'); p.exp = Date.now() + 10 * 6e4; p.tries = 0; return done({ ok: true, ...signupCode(db, p.phone) }); }
+    if (R('POST', /^register\/verify$/)) {
+      const key = waNorm(body.phone), p = (db.signups || {})[key], code = str(body.code, 10).replace(/\D/g, '');
+      if (!p || p.exp < Date.now() || p.tries >= 5) throw bad('That code has expired. Ask for a new one.');
+      if (code !== '0000') { p.tries++; save(db); throw bad('That code isn’t right. Check the WhatsApp message and try again.'); }
+      if (byPhone(db, p.phone)) throw bad('There’s already an account with this phone number. Sign in, or use “Forgot your password?”.', 409);
+      delete db.signups[key];
+      const u = { id: ++db.n, role: 'client', name: p.name, email: p.email, phone: p.phone, wa_optin: p.wa_optin, notes: '', salt: p.salt, password_hash: p.password_hash, must_change: 0, created_at: Date.now(), last_login: Date.now() };
       db.users.push(u); db.me = u.id; return done({ user: pub(u) });
     }
     if (R('POST', /^login$/)) {
