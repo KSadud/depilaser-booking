@@ -110,6 +110,7 @@ const wa = createWhatsApp(db, settings);
 for (const [c, def] of [['phone_key', "TEXT DEFAULT ''"], ['wa_optin', 'INTEGER DEFAULT 1']])
   if (!db.prepare('PRAGMA table_info(users)').all().some(x => x.name === c)) db.exec(`ALTER TABLE users ADD COLUMN ${c} ${def}`);
 db.exec(`CREATE INDEX IF NOT EXISTS users_phone ON users(phone_key);
+CREATE TABLE IF NOT EXISTS signup_codes (phone_key TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT, phone TEXT NOT NULL, wa_optin INTEGER NOT NULL, password_hash TEXT NOT NULL, code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, sent_at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, sends INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS reset_codes (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0);`);
 for (const u of db.prepare("SELECT id, phone FROM users WHERE phone<>'' AND (phone_key IS NULL OR phone_key='')").all()) db.prepare('UPDATE users SET phone_key=? WHERE id=?').run(wa.normalize(u.phone), u.id);
 // Packages: a treatment with sessions > 1 is sold as a package; each visit uses one session.
@@ -422,7 +423,7 @@ const ids = q => String(q || '').split(',').filter(Boolean).map(Number);
 // public
 app.get('/api/config', (req, res) => {
   const s = settings();
-  res.json({ settings: { name: s.name, tagline: s.tagline, about: s.about, phone: s.phone, email: s.email, address: s.address, cur: s.cur, hours: s.hours, cancelHours: s.cancelHours, leadHours: s.leadHours, windowDays: s.windowDays, promos: s.promos.filter(p => promoState(p) === 'active').map(({ name, name_en, ends }) => ({ name, name_en, ends })), today: todayKey(), wa: wa.configured() ? 'on' : 'off' },
+  res.json({ settings: { name: s.name, tagline: s.tagline, about: s.about, phone: s.phone, email: s.email, address: s.address, cur: s.cur, hours: s.hours, cancelHours: s.cancelHours, leadHours: s.leadHours, windowDays: s.windowDays, promos: s.promos.filter(p => promoState(p) === 'active').map(({ name, name_en, ends }) => ({ name, name_en, ends })), today: todayKey(), wa: wa.configured() ? 'on' : 'off', verify: verifyOn() },
     slides: liveSlides(),
     treatments: activeTreatments().map(({ id, name, category, description, name_en, category_en, description_en, mins, buffer, price, sessions }) => ({ id, name, category, description, name_en, category_en, description_en, mins, buffer, price, sessions })) });
 });
@@ -438,27 +439,74 @@ app.get('/api/calendar', wrap((req, res) => { // free start counts for the next 
 }));
 
 // accounts
-// Sign-up. Bots are kept out without a visible captcha: a hidden field people never fill in, a minimum time
-// on the form, and a cap on sign-ups per connection. (A captcha such as Cloudflare Turnstile can be added if spam appears.)
-const signups = new Map();
-app.post('/api/register', wrap((req, res) => {
+// Sign-up happens in two steps when WhatsApp is connected: the form, then a 4-digit code sent to that number by WhatsApp.
+// The account is only created once the code is right, so nobody can open accounts with numbers that aren't theirs.
+// Bots are also kept out without a visible captcha: a hidden field people never fill in, a minimum time on the form,
+// and caps per connection and per number. Without WhatsApp connected there's no way to send the code, so sign-up
+// stays one step (Admin → WhatsApp says so).
+const signups = new Map(), codeAsks = new Map();
+const CODE_MIN = 10, CODE_GAP = 60e3; // code lasts 10 minutes; a new one at most once a minute
+const verifyOn = () => { const w = wa.status(); return w.connected && w.mode !== 'hello'; }; // test mode (hello_world) can't carry a code
+const maskPhone = p => { const d = String(p).replace(/\D/g, '').slice(-8); return d.length < 4 ? p : '•••• ' + d.slice(-4); };
+function checkSignup(req) {
   const b = req.body, name = str(b.name, 100), phone = str(b.phone, 40), email = str(b.email).toLowerCase() || null, pw = String(b.password || '');
-  const ip = req.ip, now = Date.now(), recent = (signups.get(ip) || []).filter(t => now - t < 36e5);
+  const recent = (signups.get(req.ip) || []).filter(t => Date.now() - t < 36e5);
   if (str(b.website) || !(+b.ft >= 2500)) throw bad('Something went wrong. Please try again.'); // honeypot filled or form sent faster than a person can type
   if (recent.length >= 5) throw bad('Too many new accounts from this connection. Try again later or ask us at the front desk.', 429);
   if (!name) throw bad('Enter your full name.');
   if (!wa.normalize(phone)) throw bad('Enter a valid mobile number, e.g. 7123 4567.');
   if (email && !okEmail(email)) throw bad('That email doesn’t look right.');
   if (pw.length < 8 || pw.length > 200) throw bad('Use 8 or more characters for your password.');
+  checkFree(phone, email);
+  return { name, phone, email, pw, wa_optin: b.wa === false ? 0 : 1 };
+}
+function checkFree(phone, email) {
   const same = clientByPhone(phone);
   if (same?.password_hash) throw bad('There’s already an account with this phone number. Sign in, or use “Forgot your password?”.', 409);
   if (same) throw bad('We already have a client record with this phone from an earlier visit. To protect your details, ask us at the front desk or on WhatsApp to activate your access.', 409);
   if (email && db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) throw bad('An account with that email already exists. Sign in instead, or ask us to set up your login.', 409);
+}
+function createClient(req, res, d) {
+  const now = Date.now();
   const id = db.prepare('INSERT INTO users (name, email, phone, phone_key, wa_optin, password_hash, created_at) VALUES (?,?,?,?,?,?,?)')
-    .run(name, email, phone, wa.normalize(phone), b.wa === false ? 0 : 1, bcrypt.hashSync(pw, 12), now).lastInsertRowid;
-  signups.set(ip, [...recent, now]);
+    .run(d.name, d.email, d.phone, wa.normalize(d.phone), d.wa_optin, d.password_hash, now).lastInsertRowid;
+  signups.set(req.ip, [...(signups.get(req.ip) || []).filter(t => now - t < 36e5), now]);
   startSession(res, id); res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(id)) });
+}
+function sendSignupCode(req, key, phone) {
+  const now = Date.now(), k = req.ip + '|' + key, recent = (codeAsks.get(k) || []).filter(t => now - t < 36e5);
+  if (recent.length >= 5) throw bad('Too many codes requested. Wait an hour or ask us at the front desk.', 429);
+  codeAsks.set(k, [...recent, now]);
+  const code = String(crypto.randomInt(0, 1e4)).padStart(4, '0');
+  db.prepare('UPDATE signup_codes SET code_hash=?, expires_at=?, sent_at=?, tries=0 WHERE phone_key=?').run(sha(key + ':' + code), now + CODE_MIN * 6e4, now, key);
+  wa.resetCode({ phone }, code); // same WhatsApp template as password codes: "*1234* es tu código de verificación"
+}
+app.post('/api/register', wrap((req, res) => {
+  const d = checkSignup(req), hash = bcrypt.hashSync(d.pw, 12);
+  if (!verifyOn()) return createClient(req, res, { ...d, password_hash: hash });
+  const key = wa.normalize(d.phone), prev = db.prepare('SELECT sent_at FROM signup_codes WHERE phone_key=?').get(key);
+  if (prev && Date.now() - prev.sent_at < CODE_GAP) throw bad('We just sent a code to this number. Wait a minute before asking for another.', 429);
+  db.prepare('INSERT OR REPLACE INTO signup_codes (phone_key, name, email, phone, wa_optin, password_hash, code_hash, expires_at, sent_at) VALUES (?,?,?,?,?,?,?,?,?)')
+    .run(key, d.name, d.email, d.phone, d.wa_optin, hash, '', 0, 0);
+  sendSignupCode(req, key, d.phone);
+  res.json({ verify: true, phone: d.phone, to: maskPhone(d.phone), minutes: CODE_MIN });
 }));
+app.post('/api/register/resend', wrap((req, res) => {
+  const key = wa.normalize(req.body.phone), p = key && db.prepare('SELECT * FROM signup_codes WHERE phone_key=?').get(key);
+  if (!p) throw bad('Start again: fill in the form to get a code.');
+  if (Date.now() - p.sent_at < CODE_GAP) throw bad('We just sent a code to this number. Wait a minute before asking for another.', 429);
+  sendSignupCode(req, key, p.phone); res.json({ ok: true, to: maskPhone(p.phone), minutes: CODE_MIN });
+}));
+app.post('/api/register/verify', wrap((req, res) => {
+  const key = wa.normalize(req.body.phone), code = str(req.body.code, 10).replace(/\D/g, '');
+  const p = key && db.prepare('SELECT * FROM signup_codes WHERE phone_key=?').get(key);
+  if (!p || p.expires_at < Date.now() || p.tries >= 5) throw bad('That code has expired. Ask for a new one.');
+  if (p.code_hash !== sha(key + ':' + code)) { db.prepare('UPDATE signup_codes SET tries=tries+1 WHERE phone_key=?').run(key); throw bad('That code isn’t right. Check the WhatsApp message and try again.'); }
+  checkFree(p.phone, p.email); // someone may have taken the number or email in the meantime
+  db.prepare('DELETE FROM signup_codes WHERE phone_key=?').run(key);
+  createClient(req, res, p);
+}));
+setInterval(() => db.prepare('DELETE FROM signup_codes WHERE sent_at < ?').run(Date.now() - 864e5), 36e5).unref();
 app.post('/api/login', wrap((req, res) => {
   const id = str(req.body.login ?? req.body.email).toLowerCase(), key = req.ip + '|' + id; // phone or email
   if (limited(key)) throw bad('Too many tries. Wait a few minutes and try again.', 429);

@@ -131,6 +131,14 @@ The picture is a fixed code, so anyone holding a copy could show it. That's why 
 
 Libraries included in `public/vendor/`: qrcode-generator 1.4.4 (MIT) to draw the QR, and jsQR 1.4.0 (Apache-2.0) to read it on browsers without a built-in barcode reader.
 
+## Phone check at sign-up
+
+When WhatsApp is connected (Meta's API with the `codigo_acceso` template approved, `WA_TEMPLATES=custom`), creating an account takes two steps: the form, then a **4-digit code** sent to that number by WhatsApp. The account only exists once the code is right, so nobody can open accounts with numbers that aren't theirs. Codes last 10 minutes, allow 5 tries, and a new one can be asked for once a minute (5 per hour). The hidden bot field, minimum form time and per-connection limits still apply.
+
+Without WhatsApp connected there's no way to deliver a code, so sign-up stays one step until it is. In the demo the code is always **0000**.
+
+After creating an account, people always land on **My account** with the welcome card, even if they started on the booking page. The visit they were building stays saved, with a **Continue booking** button.
+
 ## Cancellation rule (48 hours)
 
 Clients can cancel online only up to **48 hours** before an appointment, because treatments need preparation. The rule is shown when booking, on the confirmation page, in My account and in the tour. Inside the 48 hours the **Cancel** button stays visible but locked: tapping it explains why and offers a WhatsApp link to the clinic's phone (Admin → Settings → phone). If someone books a time less than 48 hours away, the booking page warns that it can't be cancelled. The server enforces the same rule; staff can still cancel any visit from the agenda. The number of hours is set in Admin → Hours & rules ("Online cancel up to"); sites still on the old 24-hour default move to 48 automatically.
